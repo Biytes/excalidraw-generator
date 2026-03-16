@@ -1,0 +1,77 @@
+{
+  "title": "Wallet SDK — Core Data Flow",
+  "subtitle": "Hooks → Store → Composable → UI",
+  "layers": [
+    {
+      "name": "Brands",
+      "style": "dashed",
+      "color": "gray",
+      "items": [
+        { "text": "AU", "color": "blue" },
+        { "text": "VT", "color": "green" },
+        { "text": "Moneta", "color": "orange" }
+      ]
+    },
+    {
+      "name": "UI",
+      "style": "dashed",
+      "color": "gray",
+      "items": [
+        { "text": "H5 View\n<=768px / Vant", "color": "purple", "fillStyle": "cross-hatch" },
+        { "text": "Web View\n>768px / HTTab", "color": "purple", "fillStyle": "cross-hatch" },
+        { "text": "In-app\nNative WebView", "color": "teal", "fillStyle": "cross-hatch" }
+      ]
+    },
+    {
+      "name": "Wallet SDK",
+      "color": "blue",
+      "sublayers": [
+        {
+          "label": "Composable (UI Adapter)",
+          "color": "purple",
+          "fullWidth": true,
+          "items": [{ "text": "H5  |  Shared  |  Web", "color": "purple" }]
+        },
+        {
+          "name": "Store",
+          "label": "Store — Single Source of Truth",
+          "color": "green",
+          "items": [
+            { "text": "Base Store\nBase | KYC | Manager | Guard", "color": "green" },
+            { "text": "Biz Store\nBasic | Card | Earn", "color": "green" }
+          ]
+        },
+        {
+          "name": "Hooks",
+          "label": "Hooks — Producers (independent, no cross-dep)",
+          "color": "orange",
+          "items": [
+            { "text": "KYC", "color": "orange" },
+            { "text": "Home", "color": "yellow" },
+            { "text": "Deposit", "color": "yellow" },
+            { "text": "Convert", "color": "yellow" },
+            { "text": "Card", "color": "yellow" },
+            { "text": "Earn", "color": "yellow" }
+          ]
+        },
+        {
+          "label": "API Layer",
+          "color": "teal",
+          "fullWidth": true,
+          "items": [{ "text": "API Layer", "color": "teal" }]
+        },
+        {
+          "label": "",
+          "color": "gray",
+          "fullWidth": true,
+          "items": [{ "text": "Provider  |  Adapters  |  Request  |  Utils", "color": "gray" }]
+        }
+      ]
+    }
+  ],
+  "arrows": [
+    { "from": "UI", "to": "Wallet SDK", "label": "uses" },
+    { "from": "Brands", "to": "UI", "label": "" }
+  ],
+  "note": "Key insight:\nH5 recharge → Store updates → Web balance auto-refresh\nAll hooks are independent, no cross-dependency"
+}

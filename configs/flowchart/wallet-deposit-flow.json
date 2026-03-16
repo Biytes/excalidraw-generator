@@ -1,0 +1,35 @@
+{
+  "title": "Wallet Deposit Flow",
+  "nodes": [
+    { "id": "start", "type": "diamond", "text": "Start", "color": "green", "fontSize": 16 },
+    { "id": "kyc-check", "type": "diamond", "text": "KYC\nVerified?", "color": "orange" },
+    { "id": "kyc-redirect", "type": "rect", "text": "Redirect to\nKYC Verify", "color": "red", "branch": true, "branchDirection": "left", "width": 160, "height": 50 },
+    { "id": "select-coin", "type": "rect", "text": "Select Coin\n& Network", "color": "blue" },
+    { "id": "get-address", "type": "rect", "text": "Fetch Deposit\nAddress (API)", "color": "blue" },
+    { "id": "addr-check", "type": "diamond", "text": "Address\nObtained?", "color": "orange" },
+    { "id": "error-toast", "type": "rect", "text": "Show Error\nToast & Retry", "color": "red", "branch": true, "branchDirection": "right", "width": 180, "height": 50 },
+    { "id": "show-qr", "type": "rect", "text": "Display QR Code\n& Address", "color": "purple" },
+    { "id": "copy-addr", "type": "rect", "text": "User Copies\nAddress / Scans QR", "color": "purple", "fontSize": 13 },
+    { "id": "wait-confirm", "type": "rect", "text": "Blockchain Confirms\nStore Updates Balance", "color": "teal", "fontSize": 13 },
+    { "id": "end", "type": "diamond", "text": "Done", "color": "green", "fontSize": 16 }
+  ],
+  "edges": [
+    { "from": "start", "to": "kyc-check" },
+    { "from": "kyc-check", "to": "kyc-redirect", "label": "No", "color": "red", "direction": "left" },
+    { "from": "kyc-check", "to": "select-coin", "label": "Yes", "color": "green" },
+    { "from": "select-coin", "to": "get-address" },
+    { "from": "get-address", "to": "addr-check" },
+    { "from": "addr-check", "to": "error-toast", "label": "No", "color": "red", "direction": "right" },
+    { "from": "addr-check", "to": "show-qr", "label": "Yes", "color": "green" },
+    { "from": "show-qr", "to": "copy-addr" },
+    { "from": "copy-addr", "to": "wait-confirm" },
+    { "from": "wait-confirm", "to": "end" }
+  ],
+  "legend": [
+    { "label": "API / Data", "color": "blue" },
+    { "label": "User Action / UI", "color": "purple" },
+    { "label": "Decision", "color": "orange", "shape": "diamond" },
+    { "label": "Error / Redirect", "color": "red" },
+    { "label": "External / Blockchain", "color": "teal" }
+  ]
+}

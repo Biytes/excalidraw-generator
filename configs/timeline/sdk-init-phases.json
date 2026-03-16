@@ -1,0 +1,11 @@
+{
+  "title": "Wallet SDK Initialization Phases",
+  "phases": [
+    { "name": "Provider", "color": "blue", "annotation": "createWalletSDK\nProvider()", "side": "top" },
+    { "name": "Manager", "color": "orange", "annotation": "initializeAll()\nenableWallet\nenableEarn / Card", "side": "bottom" },
+    { "name": "KYC", "color": "green", "annotation": "KYC verification\ncheck level", "side": "top" },
+    { "name": "Store Init", "color": "purple", "annotation": "Base + Biz Store\nH5/Web shared state\nstoreToRefs()", "side": "bottom" },
+    { "name": "Ready", "color": "teal", "annotation": "SDK fully loaded\nUI can render", "side": "top", "done": true }
+  ],
+  "note": "Each phase must complete before the next begins.\nFailure at KYC -> redirect to verification page."
+}

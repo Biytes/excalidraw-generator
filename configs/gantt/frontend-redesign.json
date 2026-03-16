@@ -1,0 +1,40 @@
+{
+  "title": "Frontend Redesign",
+  "subtitle": "2026 Q2  |  3 Phases  |  ~45 days",
+  "today": "2026-04-10",
+  "timeRange": ["2026-03-28", "2026-05-15"],
+  "months": [
+    { "label": "Apr", "date": "2026-04-01" },
+    { "label": "May", "date": "2026-05-01" }
+  ],
+  "layout": { "canvasWidth": 1200 },
+  "legend": [
+    { "label": "Done", "color": "done" },
+    { "label": "Active", "color": "active" },
+    { "label": "Pending", "color": "blue" }
+  ],
+  "groups": [
+    {
+      "name": "Design",
+      "tasks": [
+        { "name": "Design System", "start": "2026-04-01", "end": "2026-04-08", "status": "done", "done": true },
+        { "name": "Page Mockups", "start": "2026-04-08", "end": "2026-04-15", "status": "done", "done": true }
+      ]
+    },
+    {
+      "name": "Core",
+      "tasks": [
+        { "name": "Router Refactor", "start": "2026-04-08", "end": "2026-04-18", "status": "active" },
+        { "name": "State Migration", "start": "2026-04-18", "end": "2026-04-28", "status": "pending" }
+      ]
+    },
+    {
+      "name": "Pages",
+      "tasks": [
+        { "name": "Dashboard", "start": "2026-04-20", "end": "2026-04-30", "status": "blue" },
+        { "name": "Settings", "start": "2026-04-30", "end": "2026-05-05", "status": "blue" },
+        { "name": "Profile", "start": "2026-05-05", "end": "2026-05-12", "status": "blue" }
+      ]
+    }
+  ]
+}

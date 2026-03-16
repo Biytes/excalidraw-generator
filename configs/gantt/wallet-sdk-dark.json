@@ -1,0 +1,49 @@
+{
+  "title": "Wallet SDK Migration Plan",
+  "subtitle": "2026 Q1-Q2  |  5 Phases  |  ~60 days",
+  "theme": "dark",
+  "today": "2026-03-16",
+  "timeRange": ["2026-02-27", "2026-05-02"],
+  "months": [
+    { "label": "Mar", "date": "2026-03-01" },
+    { "label": "Apr", "date": "2026-04-01" }
+  ],
+  "layout": { "canvasWidth": 1400 },
+  "groups": [
+    {
+      "name": "Provider",
+      "tasks": [
+        { "name": "createProvider", "shortName": "Provider", "start": "2026-03-01", "end": "2026-03-06", "status": "done", "done": true },
+        { "name": "Config Injection", "shortName": "Config", "start": "2026-03-06", "end": "2026-03-09", "status": "done", "done": true }
+      ]
+    },
+    {
+      "name": "Manager",
+      "tasks": [
+        { "name": "WalletManager", "start": "2026-03-09", "end": "2026-03-16", "status": "active" },
+        { "name": "KYC Manager", "start": "2026-03-16", "end": "2026-03-21", "status": "active" }
+      ]
+    },
+    {
+      "name": "Store",
+      "tasks": [
+        { "name": "Base Store", "start": "2026-03-21", "end": "2026-03-27", "status": "pending" },
+        { "name": "Biz Store", "start": "2026-03-27", "end": "2026-04-04", "status": "pending" }
+      ]
+    },
+    {
+      "name": "Hooks",
+      "tasks": [
+        { "name": "useWalletSDK", "shortName": "SDK", "start": "2026-04-04", "end": "2026-04-08", "status": "blue" },
+        { "name": "useAssets / useTx", "shortName": "Hooks", "start": "2026-04-08", "end": "2026-04-13", "status": "blue" }
+      ]
+    },
+    {
+      "name": "UI",
+      "tasks": [
+        { "name": "H5 Pages", "start": "2026-04-13", "end": "2026-04-23", "status": "purple" },
+        { "name": "Web Components", "start": "2026-04-23", "end": "2026-04-30", "status": "purple" }
+      ]
+    }
+  ]
+}

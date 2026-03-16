@@ -1,0 +1,45 @@
+{
+  "title": "Wallet SDK Module Map",
+  "root": {
+    "text": "Wallet SDK",
+    "color": "blue",
+    "children": [
+      {
+        "text": "Provider",
+        "color": "teal",
+        "children": [
+          { "text": "createProvider" },
+          { "text": "Config Injection" },
+          { "text": "Theme" }
+        ]
+      },
+      {
+        "text": "Manager",
+        "color": "green",
+        "children": [
+          { "text": "WalletManager" },
+          { "text": "KYC Manager" },
+          { "text": "Auth Manager" }
+        ]
+      },
+      {
+        "text": "Store",
+        "color": "orange",
+        "children": [
+          { "text": "Base Store" },
+          { "text": "Biz Store" }
+        ]
+      },
+      {
+        "text": "Hooks",
+        "color": "purple",
+        "children": [
+          { "text": "useWalletSDK" },
+          { "text": "useAssets" },
+          { "text": "useDeposit" },
+          { "text": "useConvert" }
+        ]
+      }
+    ]
+  }
+}

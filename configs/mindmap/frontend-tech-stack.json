@@ -1,0 +1,122 @@
+{
+  "title": "Frontend Tech Stack",
+  "layout": { "levelGap": 160, "siblingGap": 8, "nodeW": 120 },
+  "root": {
+    "text": "Frontend",
+    "color": "blue",
+    "width": 160,
+    "children": [
+      {
+        "text": "Framework",
+        "color": "green",
+        "children": [
+          {
+            "text": "Vue 3",
+            "color": "green",
+            "children": [
+              { "text": "Composition API" },
+              { "text": "SFC / <script setup>" },
+              { "text": "Teleport / Suspense" }
+            ]
+          },
+          {
+            "text": "Nuxt 3",
+            "color": "teal",
+            "children": [
+              { "text": "SSR / SSG" },
+              { "text": "Auto Import" },
+              { "text": "File-based Routing" }
+            ]
+          }
+        ]
+      },
+      {
+        "text": "State",
+        "color": "orange",
+        "children": [
+          {
+            "text": "Pinia",
+            "color": "orange",
+            "children": [
+              { "text": "defineStore" },
+              { "text": "Plugins" },
+              { "text": "DevTools" }
+            ]
+          },
+          {
+            "text": "VueUse",
+            "color": "yellow",
+            "children": [
+              { "text": "useStorage" },
+              { "text": "useFetch" }
+            ]
+          }
+        ]
+      },
+      {
+        "text": "UI & Style",
+        "color": "purple",
+        "children": [
+          {
+            "text": "UnoCSS",
+            "color": "purple",
+            "children": [
+              { "text": "Attributify" },
+              { "text": "Icons Preset" }
+            ]
+          },
+          {
+            "text": "Components",
+            "color": "purple",
+            "children": [
+              { "text": "Headless UI" },
+              { "text": "Radix Vue" },
+              { "text": "Custom Design System" }
+            ]
+          }
+        ]
+      },
+      {
+        "text": "Build & DX",
+        "color": "teal",
+        "children": [
+          {
+            "text": "Vite",
+            "color": "teal",
+            "children": [
+              { "text": "HMR" },
+              { "text": "Plugin System" }
+            ]
+          },
+          {
+            "text": "TypeScript",
+            "color": "blue",
+            "children": [
+              { "text": "Strict Mode" },
+              { "text": "Path Aliases" }
+            ]
+          },
+          {
+            "text": "Testing",
+            "color": "red",
+            "children": [
+              { "text": "Vitest" },
+              { "text": "Playwright" },
+              { "text": "Storybook" }
+            ]
+          }
+        ]
+      },
+      {
+        "text": "Infra",
+        "color": "red",
+        "children": [
+          { "text": "CI/CD (GitHub Actions)" },
+          { "text": "Docker" },
+          { "text": "CDN / S3" },
+          { "text": "Sentry (Monitoring)" }
+        ]
+      }
+    ]
+  }
+}

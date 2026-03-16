@@ -1,0 +1,55 @@
+{
+  "title": "Data Pipeline Migration",
+  "subtitle": "Kafka → Flink  |  6 sprints",
+  "today": "2026-04-01",
+  "timeRange": ["2026-03-01", "2026-05-30"],
+  "months": [
+    { "label": "Mar", "date": "2026-03-01" },
+    { "label": "Apr", "date": "2026-04-01" },
+    { "label": "May", "date": "2026-05-01" }
+  ],
+  "layout": { "canvasWidth": 1400 },
+  "legend": [
+    { "label": "Done", "color": "done" },
+    { "label": "Active", "color": "active" },
+    { "label": "Blocked", "color": "red" },
+    { "label": "Pending", "color": "pending" }
+  ],
+  "groups": [
+    {
+      "name": "Infra",
+      "tasks": [
+        { "name": "Flink Cluster", "start": "2026-03-03", "end": "2026-03-17", "status": "done", "done": true },
+        { "name": "Monitoring", "start": "2026-03-17", "end": "2026-03-28", "status": "done", "done": true }
+      ]
+    },
+    {
+      "name": "Ingestion",
+      "tasks": [
+        { "name": "Kafka Connect", "start": "2026-03-10", "end": "2026-03-24", "status": "done", "done": true },
+        { "name": "Schema Registry", "start": "2026-03-24", "end": "2026-04-07", "status": "active" }
+      ]
+    },
+    {
+      "name": "Processing",
+      "tasks": [
+        { "name": "Stream Jobs", "start": "2026-04-01", "end": "2026-04-21", "status": "active" },
+        { "name": "Batch Backfill", "start": "2026-04-21", "end": "2026-05-05", "status": "pending" }
+      ]
+    },
+    {
+      "name": "Validation",
+      "tasks": [
+        { "name": "Data Quality", "start": "2026-04-14", "end": "2026-04-28", "status": "red" },
+        { "name": "Reconciliation", "start": "2026-04-28", "end": "2026-05-12", "status": "pending" }
+      ]
+    },
+    {
+      "name": "Cutover",
+      "tasks": [
+        { "name": "Shadow Mode", "start": "2026-05-05", "end": "2026-05-16", "status": "pending" },
+        { "name": "Full Switch", "start": "2026-05-16", "end": "2026-05-23", "status": "pending" }
+      ]
+    }
+  ]
+}

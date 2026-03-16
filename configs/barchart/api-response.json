@@ -1,0 +1,15 @@
+{
+  "title": "Wallet SDK — API Response Time",
+  "subtitle": "Average latency per module (ms)",
+  "yLabel": "ms",
+  "yMax": 500,
+  "barColor": "blue",
+  "data": [
+    { "label": "KYC", "value": 120 },
+    { "label": "Deposit", "value": 340, "color": "red" },
+    { "label": "Convert", "value": 280, "color": "orange" },
+    { "label": "Card", "value": 190 },
+    { "label": "Earn", "value": 150 },
+    { "label": "Home", "value": 95, "color": "green" }
+  ]
+}
