@@ -144,13 +144,66 @@ bash $SKILL_DIR/render.sh
 }
 ```
 
-**字段说明**：
+**Basic 字段说明**：
 - `status`：决定颜色（done/active/pending/blue/green/...）
 - `done: true`：在任务名后加 ✓
 - `today`：画一条红色虚线标记今天
 - `timeRange`：手动指定时间轴范围（可选，默认从数据推断）
 - `months`：时间轴上的月份标签
+- `shortName`：bar 太窄放不下全名时，bar 内显示 shortName，全名缩小标注在 bar 上方
 - 文字自动缩小字体适配窄条，最小 9px
+
+#### Advanced — 按需加字段（跨季度多阶段排期）
+
+所有 Advanced 字段都是可选的，不加就不渲染，不影响 Basic 用法。
+
+```json
+{
+  "title": "Product Launch Plan",
+  "theme": "dark",
+  "timeRange": ["2025-10-28", "2026-04-10"],
+  "phases": [
+    { "name": "技术开发", "start": "2025-11-01", "end": "2026-01-31", "color": "blue" },
+    { "name": "QA测试", "start": "2026-01-04", "end": "2026-02-28", "color": "orange" }
+  ],
+  "columns": [
+    { "date": "2025-11-01", "label": "Nov", "desc": "产品设计" },
+    { "date": "2025-12-01", "label": "Dec", "desc": "功能开发" }
+  ],
+  "separators": true,
+  "groups": [
+    {
+      "name": "Core Module",
+      "label": "开发 (11.29-1.09)\n测试 (1.06-1.31)",
+      "tasks": [
+        { "name": "技术开发", "start": "2025-11-29", "end": "2026-01-09", "color": "blue" }
+      ],
+      "subtasks": [
+        { "name": "前端: 支付", "start": "2025-11-29", "end": "2026-01-09", "color": "blue", "row": 1 },
+        { "name": "后端: 账户", "start": "2025-12-12", "end": "2025-12-31", "color": "orange", "row": 1 },
+        { "name": "支付联调", "start": "2026-01-02", "end": "2026-01-30", "color": "orange", "row": 2 }
+      ]
+    }
+  ]
+}
+```
+
+**Advanced 字段说明**：
+- `phases`：顶部阶段条，虚线框半透明背景，可重叠。渲染在 title 和 columns 之间
+- `columns`：增强版 months，每列有 `date`/`label`/`desc`，画垂直虚线分隔。向后兼容 `months`
+- `separators`：组间分隔线。`true` = 每组之间都画，`[0, 2]` = 指定组后画
+- `label`（group 字段）：替代 `name` 作为左侧显示，支持 `\n` 换行多行标签
+- `subtasks`（group 字段）：主任务下方的子任务行，bar 更窄字体更小。`row` 指定行号（从 1 开始），同 row 的 subtask 并排显示（注意时间不要重叠）
+- `theme`：`"dark"` 暗黑模式，背景和文字颜色自动适配
+
+**Advanced layout 参数**（均有默认值）：
+- `subRowHeight`（默认 38）：subtask 行高
+- `subBarHeight`（默认 24）：subtask bar 高度
+- `subBarFontSize`（默认 10）：subtask 字号
+- `phaseH`（默认 40）：阶段条高度
+- `phaseGap`（默认 12）：阶段条和下方的间距
+- `separatorWidth`（默认 2）：分隔线粗细
+- `columnDescFontSize`（默认 10）：columns desc 字号
 
 ### timeline（时间线）
 

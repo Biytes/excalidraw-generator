@@ -1,0 +1,97 @@
+{
+  "title": "Product Launch Plan",
+  "theme": "light",
+  "timeRange": ["2025-10-25", "2026-04-15"],
+  "phases": [
+    { "name": "技术开发", "start": "2025-11-01", "end": "2026-01-31", "color": "blue", "startCol": "202511", "endCol": "202601" },
+    { "name": "QA测试", "start": "2026-01-04", "end": "2026-02-28", "color": "orange", "startCol": "202601", "endCol": "202603" },
+    { "name": "内部体验", "start": "2026-02-28", "end": "2026-04-10", "color": "green", "startCol": "202603", "endCol": "202604" }
+  ],
+  "columns": [
+    { "date": "2025-11-01", "label": "202511", "desc": "产品设计、方案搭建" },
+    { "date": "2025-12-01", "label": "202512", "desc": "功能开发实现" },
+    { "date": "2026-01-01", "label": "202601", "desc": "全场景测试覆盖" },
+    { "date": "2026-02-01", "label": "202602", "desc": "全场景测试覆盖" },
+    { "date": "2026-03-01", "label": "202603", "desc": "UAT测试验证、内部体验" },
+    { "date": "2026-04-01", "label": "202604" }
+  ],
+  "separators": true,
+  "groupBackgrounds": [0, 1],
+  "layout": {
+    "canvasWidth": 1800,
+    "labelWidth": 160,
+    "barPad": 6,
+    "weeklyGrid": true,
+    "columnLabelAlign": "right",
+    "axisExtend": true,
+    "phasePlacement": "columns"
+  },
+  "groups": [
+    {
+      "name": "CoreModule",
+      "label": "开发 (11.29-1.09)\n测试 (1.06-1.31)",
+      "label2": "模块排期最长路径",
+      "tasks": [
+        { "name": "产品UI设计定稿", "start": "2025-11-01", "end": "2025-11-30", "color": "purple", "row": 1, "endLabel": "11.30" },
+        { "name": "QA测试", "start": "2026-01-04", "end": "2026-01-31", "color": "orange", "row": 1, "startLabel": "1.04", "endLabel": "1.31" },
+        { "name": "技术开发", "start": "2025-11-29", "end": "2026-01-09", "color": "blue", "row": 2, "startLabel": "11.29", "endLabel": "1.09" },
+        { "name": "UI 设计验收", "start": "2026-01-31", "end": "2026-02-15", "color": "gray", "row": 2 }
+      ],
+      "subtasks": [
+        { "name": "前端: 支付", "start": "2025-11-29", "end": "2026-01-09", "color": "blue", "row": 1, "startLabel": "11.29", "endLabel": "1.09" },
+        { "name": "后端: 账户", "start": "2025-12-12", "end": "2025-12-31", "color": "orange", "row": 2, "startLabel": "12.12", "endLabel": "12.31" },
+        { "name": "支付", "start": "2026-01-02", "end": "2026-01-30", "color": "orange", "row": 2, "startLabel": "1.02", "endLabel": "1.30" }
+      ]
+    },
+    {
+      "name": "BizModule",
+      "label": "开发 (11.29-2.09)\n测试 (1.04-2.27)\nUAT (2.28-3.13)",
+      "label2": "模块排期最长路径",
+      "tasks": [
+        { "name": "产品UI设计定稿", "start": "2025-11-01", "end": "2025-11-30", "color": "purple", "row": 1, "endLabel": "11.30" },
+        { "name": "QA测试", "start": "2026-02-06", "end": "2026-02-27", "color": "orange", "row": 1, "startLabel": "2.06", "endLabel": "2.27" },
+        { "name": "技术开发", "start": "2025-12-01", "end": "2026-02-03", "color": "blue", "row": 2, "startLabel": "12.01", "endLabel": "2.03" }
+      ],
+      "subtasks": [
+        { "name": "其他产品功能", "start": "2025-12-01", "end": "2025-12-31", "color": "blue", "row": 1, "startLabel": "12.01", "endLabel": "12.31" },
+        { "name": "其他功能测试", "start": "2026-01-04", "end": "2026-01-31", "color": "orange", "row": 1, "startLabel": "1.04", "endLabel": "1.31" },
+        { "name": "资产产品设计定稿", "start": "2025-12-20", "end": "2026-01-08", "color": "yellow", "row": 2, "endLabel": "1.08" },
+        { "name": "资产开发", "start": "2026-01-08", "end": "2026-01-31", "color": "blue", "row": 2, "endLabel": "1.31" },
+        { "name": "资产测试", "start": "2026-02-02", "end": "2026-02-12", "color": "orange", "row": 2, "startLabel": "2.02", "endLabel": "2.12" },
+        { "name": "金融产品设计定稿", "start": "2025-12-25", "end": "2026-01-08", "color": "yellow", "row": 3, "endLabel": "1.08" },
+        { "name": "金融开发", "start": "2026-02-02", "end": "2026-02-09", "color": "blue", "row": 3, "startLabel": "2.02" },
+        { "name": "金融测试", "start": "2026-02-06", "end": "2026-02-27", "color": "orange", "row": 4, "startLabel": "2.06", "endLabel": "2.27" }
+      ]
+    },
+    {
+      "name": "KLine",
+      "label": "K线开发 (11.24-12.29)\nK线测试 (1.04-1.30)",
+      "tasks": [
+        { "name": "前端K线组件", "start": "2025-11-24", "end": "2025-12-29", "color": "blue", "startLabel": "11.24", "endLabel": "12.29" },
+        { "name": "组件测试", "start": "2026-01-04", "end": "2026-01-30", "color": "orange", "startLabel": "1.04", "endLabel": "1.30" }
+      ]
+    },
+    {
+      "name": "API",
+      "label": "慢接口治理持续进行",
+      "tasks": [
+        { "name": "后端慢接口治理", "start": "2025-11-01", "end": "2026-02-28", "color": "red", "startLabel": "11.01", "endLabel": "持续进行中" }
+      ]
+    },
+    {
+      "name": "UAT",
+      "label": "UAT & 上线",
+      "tasks": [
+        { "name": "UAT", "start": "2026-03-06", "end": "2026-03-09", "color": "green", "startLabel": "3.06", "endLabel": "3.09" },
+        { "name": "销售与客服体验", "start": "2026-03-10", "end": "2026-03-30", "color": "green", "endLabel": "3.30" }
+      ]
+    }
+  ],
+  "legend": [
+    { "label": "开发", "color": "blue" },
+    { "label": "测试", "color": "orange" },
+    { "label": "设计", "color": "purple" },
+    { "label": "UAT", "color": "green" },
+    { "label": "慢接口", "color": "red" }
+  ]
+}

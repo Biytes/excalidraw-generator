@@ -1,178 +1,568 @@
 #!/usr/bin/env node
 /**
- * Excalidraw 甘特图生成器
+ * Excalidraw 甘特图生成器（模块化架构）
+ *
+ * 渐进式 config：
+ *   Basic:    title + groups/tasks              → 5 行出图
+ *   Medium:   + today + months + legend          → 标记增强
+ *   Advanced: + phases + columns + subtasks + separators → 跨季度多阶段
  *
  * 用法:
  *   node gantt.js                     → 渲染 configs/gantt/ 下所有 JSON
  *   node gantt.js wallet-sdk          → 渲染 configs/gantt/wallet-sdk.json
- *   node gantt.js /path/to/custom.json
  */
 
 const fs = require('fs');
 const path = require('path');
-const { resetSeed, setStyle, setTheme, themeColor, getColor, text, rect, line, ellipse, wrapExcalidraw } = require('../lib/elements');
+const { resetSeed, setStyle, setTheme, isDark, themeColor, getColor, text, rect, line, ellipse, wrapExcalidraw } = require('../lib/elements');
 
 // ─── 默认布局 ───
 const DEFAULT_LAYOUT = {
   canvasWidth: 1400,
   labelWidth: 120,
   paddingRight: 40,
-  titleY: 20, subtitleY: 60, axisY: 118, monthLabelY: 95,
-  firstRowY: 134, rowHeight: 70, barHeight: 32, barGap: 5,
-  dateFontSize: 10, barFontSize: 12,
+  rowHeight: 82,
+  barHeight: 38,
+  barGap: 5,
+  barPad: 0,               // bar 距虚线的 padding（0=不加，6=推荐）
+  dateFontSize: 10,
+  barFontSize: 14,
+  // Advanced
+  subRowHeight: 42,
+  subBarHeight: 26,
+  subBarFontSize: 10,
+  phaseH: 44,
+  phaseGap: 12,
+  separatorWidth: 2,
+  columnDescFontSize: 10,
+  weeklyGrid: false,        // 启用周网格线（每月4等分）
+  columnLabelAlign: 'center', // 列标签对齐：right 或 center
+  axisExtend: false,        // 横线延伸到左侧标签区
+  phasePlacement: 'dates',  // phase 定位：columns（按列边界）或 dates（按日期）
 };
 
 const toTs = (d) => new Date(d).getTime();
 const fmtDate = (d) => { const dt = new Date(d); return `${dt.getMonth()+1}/${dt.getDate()}`; };
 
-function generateGantt(config) {
-  resetSeed();
-  if (config.style) setStyle(config.style);
-  if (config.theme) setTheme(config.theme);
+// ─── 渲染上下文 ───
+function createCtx(config) {
   const L = { ...DEFAULT_LAYOUT, ...config.layout };
   const canvasLeft = L.labelWidth + 20;
   const canvasRight = L.canvasWidth - L.paddingRight;
-  const elements = [];
 
   // 时间范围
   const allDates = [];
-  config.groups.forEach(g => g.tasks.forEach(t => { allDates.push(t.start, t.end); }));
+  config.groups.forEach(g => {
+    (g.tasks || []).forEach(t => { allDates.push(t.start, t.end); });
+    (g.subtasks || []).forEach(t => { allDates.push(t.start, t.end); });
+  });
+  if (config.phases) config.phases.forEach(p => { allDates.push(p.start, p.end); });
   const sorted = [...allDates].sort();
   const minDate = config.timeRange?.[0] || sorted[0];
   const maxDate = config.timeRange?.[1] || sorted[sorted.length - 1];
   const pad = (toTs(maxDate) - toTs(minDate)) * 0.02;
   const minTs = toTs(minDate) - pad;
   const maxTs = toTs(maxDate) + pad;
-  const xOf = (d) => canvasLeft + ((toTs(d) - minTs) / (maxTs - minTs)) * (canvasRight - canvasLeft);
 
-  // 标题
+  return {
+    elements: [],
+    curY: 20,
+    axisY: 0,
+    groupTops: [],
+    groupBottoms: [],
+    L,
+    canvasLeft,
+    canvasRight,
+    xOf: (d) => canvasLeft + ((toTs(d) - minTs) / (maxTs - minTs)) * (canvasRight - canvasLeft),
+  };
+}
+
+// ─── 模块化渲染函数 ───
+
+function renderTitle(ctx, config) {
   if (config.title) {
     const tw = config.title.length * 18;
-    elements.push(text('title', (canvasLeft + canvasRight) / 2 - tw / 2, L.titleY, tw, 35, config.title, {
+    const cx = (ctx.canvasLeft + ctx.canvasRight) / 2;
+    ctx.elements.push(text('title', cx - tw / 2, ctx.curY, tw, 35, config.title, {
       fontSize: 28, fontFamily: 1, color: themeColor('title'),
     }));
+    ctx.curY += 42;
   }
   if (config.subtitle) {
     const sw = config.subtitle.length * 9;
-    elements.push(text('subtitle', (canvasLeft + canvasRight) / 2 - sw / 2, L.subtitleY, sw, 20, config.subtitle, {
+    const cx = (ctx.canvasLeft + ctx.canvasRight) / 2;
+    ctx.elements.push(text('subtitle', cx - sw / 2, ctx.curY, sw, 20, config.subtitle, {
       fontSize: 14, color: themeColor('subtitle'),
     }));
+    ctx.curY += 28;
+  }
+  ctx.curY += 10;
+}
+
+function renderPhases(ctx, config) {
+  if (!config.phases) return;
+  const phaseY = ctx.curY;
+  const placement = ctx.L.phasePlacement || 'dates';
+  const cols = config.columns || config.months;
+
+  // 预计算列位置映射（用于 columns 定位模式）
+  const colXMap = {};
+  if (cols) {
+    cols.forEach(col => { colXMap[col.label] = ctx.xOf(col.date); });
   }
 
-  // 月份 + 时间轴
-  if (config.months) {
-    config.months.forEach((m, i) => {
-      elements.push(text(`month_${i}`, xOf(m.date) - 20, L.monthLabelY, 40, 18, m.label, {
-        fontSize: 13, color: themeColor('muted'),
-      }));
-    });
-  }
-  elements.push(line('axis', canvasLeft, L.axisY, [[0, 0], [canvasRight - canvasLeft, 0]], {
-    stroke: themeColor('axis'), strokeWidth: 1, roughness: 0,
-  }));
+  const G = ctx.L.phaseGap / 2;
 
-  // Groups & Bars
-  config.groups.forEach((group, gi) => {
-    const rowY = L.firstRowY + gi * L.rowHeight;
-    elements.push(text(`row_${gi}`, 20, rowY + 6, L.labelWidth, 20, group.name, {
-      fontSize: 14, textAlign: 'right', color: themeColor('label'),
-    }));
+  config.phases.forEach((phase, i) => {
+    const c = getColor(phase.color || 'blue');
+    let x1, x2;
 
-    const datesToRender = [];
-    const sharedDates = new Set();
-    for (let i = 0; i < group.tasks.length - 1; i++) {
-      if (group.tasks[i].end === group.tasks[i + 1].start) sharedDates.add(group.tasks[i].end);
+    if (placement === 'columns' && phase.startCol && phase.endCol && colXMap[phase.startCol] !== undefined) {
+      // 按列边界定位
+      x1 = colXMap[phase.startCol] + G;
+      x2 = colXMap[phase.endCol] ? colXMap[phase.endCol] - G : ctx.canvasRight;
+    } else {
+      // 按日期定位（旧模式）
+      x1 = ctx.xOf(phase.start);
+      x2 = ctx.xOf(phase.end);
     }
 
-    group.tasks.forEach((task, ti) => {
-      const c = getColor(task.status || task.color || 'active');
-      const x1 = xOf(task.start), x2 = xOf(task.end);
-      const gap = ti < group.tasks.length - 1 ? L.barGap : 0;
-      const barW = Math.max(x2 - x1 - gap, 20);
-      const barId = `bar_${gi}_${ti}`, txtId = `${barId}_t`;
+    const w = Math.max(x2 - x1, 40);
+    const phaseId = `phase_${i}`;
+    const txtId = `${phaseId}_t`;
+    ctx.elements.push(rect(phaseId, x1, phaseY, w, ctx.L.phaseH, {
+      stroke: c.stroke, bg: c.bg, strokeStyle: 'dashed', strokeWidth: 2,
+      opacity: placement === 'columns' ? 85 : 50, textId: txtId,
+    }));
+    ctx.elements.push(text(txtId, x1 + 10, phaseY + ctx.L.phaseH / 2 - 8, w - 20, 16, phase.name, {
+      fontSize: placement === 'columns' ? 22 : 14,
+      fontFamily: 1, color: c.text || c.stroke, containerId: phaseId,
+      textAlign: 'center', verticalAlign: 'middle',
+    }));
+  });
+  ctx.curY += ctx.L.phaseH + ctx.L.phaseGap;
+}
 
-      const fullLabel = task.done ? `${task.name}  \u2713` : task.name;
-      const availW = barW - 10;
-      let fontSize = L.barFontSize;
-      let estTextW = fullLabel.length * fontSize * 0.62;
+function renderColumns(ctx, config) {
+  // columns 或 months（向后兼容）
+  const cols = config.columns || config.months;
+  if (!cols) return;
 
-      // 判断是否放得下
-      const fitsAtMin = fullLabel.length * 9 * 0.62 <= availW;
-      const useShort = !fitsAtMin && task.shortName;
+  const align = ctx.L.columnLabelAlign || 'center';
+  ctx.colDotY = ctx.curY;  // 记录圆点 Y 坐标，供竖线用
 
-      let barLabel, barFontSize;
-      if (useShort) {
-        // bar 内放短名
-        barLabel = task.shortName;
-        barFontSize = L.barFontSize;
-        // 短名也可能需要缩
-        const shortW = barLabel.length * barFontSize * 0.62;
-        if (shortW > availW) {
-          barFontSize = Math.max(9, Math.floor(availW / (barLabel.length * 0.62)));
-        }
-      } else {
-        barLabel = fullLabel;
-        barFontSize = fontSize;
-        if (estTextW > availW && fontSize > 9) {
-          barFontSize = Math.max(9, Math.floor(availW / (fullLabel.length * 0.62)));
-        }
-      }
-
-      elements.push(rect(barId, x1, rowY, barW, L.barHeight, { stroke: c.stroke, bg: c.bg, textId: txtId }));
-      elements.push(text(txtId, x1 + 5, rowY + 6, availW, 20, barLabel, {
-        fontSize: barFontSize, color: c.text, containerId: barId, textAlign: 'center', verticalAlign: 'middle',
+  cols.forEach((col, i) => {
+    const x = ctx.xOf(col.date);
+    // 顶部圆点
+    ctx.elements.push(ellipse(`col_dot_${i}`, x - 3, ctx.curY - 2, 6, 6, {
+      stroke: themeColor('colDot'), bg: themeColor('colDot'),
+    }));
+    // 标签
+    if (align === 'right') {
+      // 虚线右侧，大号字
+      const labelColor = isDark() ? '#d0d8e0' : '#333';
+      ctx.elements.push(text(`col_${i}`, x + 8, ctx.curY + 14, 80, 28, col.label, {
+        fontSize: 22, fontFamily: 3, color: labelColor, textAlign: 'left',
       }));
-
-      // 全名标注在 bar 上方（仅 shortName 模式）
-      if (useShort) {
-        const annoFontSize = 8;
-        const annoW = fullLabel.length * annoFontSize * 0.62 + 10;
-        elements.push(text(`anno_${gi}_${ti}`, x1, rowY - 14, annoW, 12, fullLabel, {
-          fontSize: annoFontSize, color: themeColor('muted'), textAlign: 'left',
+    } else {
+      // 居中（旧模式）
+      ctx.elements.push(text(`col_${i}`, x - 30, ctx.curY + 6, 60, 20, col.label, {
+        fontSize: 14, fontFamily: 1, color: themeColor('muted'), textAlign: 'center',
+      }));
+    }
+    // 描述（columns 专有）
+    if (col.desc) {
+      if (align === 'right') {
+        const dw = col.desc.length * 7 + 10;
+        const descColor = isDark() ? '#708090' : '#999';
+        ctx.elements.push(text(`col_desc_${i}`, x + 8, ctx.curY + 40, dw, 16, col.desc, {
+          fontSize: 11, fontFamily: 3, color: descColor, textAlign: 'left',
+        }));
+      } else {
+        const dw = col.desc.length * ctx.L.columnDescFontSize * 0.62 + 10;
+        ctx.elements.push(text(`col_desc_${i}`, x - dw / 2, ctx.curY + 26, dw, 14, col.desc, {
+          fontSize: ctx.L.columnDescFontSize, color: themeColor('muted'), textAlign: 'center',
         }));
       }
-
-      datesToRender.push({ date: task.start, x: x1, side: 'left' });
-      datesToRender.push({ date: task.end, x: x2, side: 'right' });
-    });
-
-    const rendered = new Set();
-    datesToRender.forEach(({ date, x, side }) => {
-      if (rendered.has(date)) return;
-      rendered.add(date);
-      const isShared = sharedDates.has(date);
-      const lx = isShared ? x - 14 : (side === 'left' ? x - 3 : x - 22);
-      elements.push(text(`d_${gi}_${date.replace(/-/g, '')}`, lx, rowY + L.barHeight + 4, 28, 14, fmtDate(date), {
-        fontSize: L.dateFontSize, color: themeColor('muted'),
-      }));
-    });
+    }
   });
 
-  // Today
-  if (config.today) {
-    const tx = xOf(config.today);
-    const bottomY = L.firstRowY + config.groups.length * L.rowHeight;
-    elements.push(line('today', tx, L.axisY, [[0, 0], [0, bottomY - L.axisY]], {
-      stroke: themeColor('todayLine'), strokeWidth: 2, strokeStyle: 'dashed',
-    }));
-    elements.push(text('today_lbl', tx - 22, bottomY + 5, 44, 16, 'Today', {
-      fontSize: 12, color: themeColor('todayText'),
+  ctx.curY += (config.columns && align === 'right') ? 64 : (config.columns ? 42 : 22);
+}
+
+function renderAxis(ctx) {
+  ctx.axisY = ctx.curY;
+  const x0 = ctx.L.axisExtend ? 5 : ctx.canvasLeft;
+  const w = (ctx.L.axisExtend ? ctx.canvasRight + 30 : ctx.canvasRight) - x0;
+  const axisColor = ctx.L.axisExtend ? (isDark() ? '#666' : '#999') : themeColor('axis');
+  ctx.elements.push(line('axis', x0, ctx.axisY,
+    [[0, 0], [w, 0]],
+    { stroke: axisColor, strokeWidth: ctx.L.axisExtend ? 2 : 1, roughness: 0 }
+  ));
+  ctx.curY += 16;
+}
+
+function renderBar(ctx, task, rowY, barH, fontSize, gi, ti, prefix, padOverride) {
+  const c = getColor(task.status || task.color || 'active');
+  const rawX1 = ctx.xOf(task.start), rawX2 = ctx.xOf(task.end);
+  const defaultPad = ctx.L.barPad || 0;
+  const padL = padOverride ? (padOverride.left ?? defaultPad) : defaultPad;
+  const padR = padOverride ? (padOverride.right ?? defaultPad) : defaultPad;
+  const x1 = rawX1 + padL;
+  const barW = Math.max(rawX2 - rawX1 - padL - padR, 20);
+  const x2 = x1 + barW;  // bar 右边缘
+  const barId = `${prefix}_${gi}_${ti}`, txtId = `${barId}_t`;
+
+  const fullLabel = task.done ? `${task.name}  \u2713` : task.name;
+  const availW = barW - 10;
+
+  // shortName 逻辑
+  const fitsAtMin = fullLabel.length * 9 * 0.62 <= availW;
+  const useShort = !fitsAtMin && task.shortName;
+
+  let barLabel, barFontSize;
+  if (useShort) {
+    barLabel = task.shortName;
+    barFontSize = fontSize;
+    const shortW = barLabel.length * barFontSize * 0.62;
+    if (shortW > availW) barFontSize = Math.max(9, Math.floor(availW / (barLabel.length * 0.62)));
+  } else {
+    barLabel = fullLabel;
+    barFontSize = fontSize;
+    const estW = fullLabel.length * fontSize * 0.62;
+    if (estW > availW && fontSize > 9) barFontSize = Math.max(9, Math.floor(availW / (fullLabel.length * 0.62)));
+  }
+
+  const isSub = prefix === 'sub';
+  const barBg = isSub ? (c.bgLight || c.bg) : c.bg;
+  const barStroke = isSub ? (c.bgLight ? c.bg : c.stroke) : c.stroke;
+  ctx.elements.push(rect(barId, x1, rowY, barW, barH, { stroke: barStroke, bg: barBg, textId: txtId, opacity: isSub ? 75 : 100 }));
+  ctx.elements.push(text(txtId, x1 + 5, rowY + barH / 2 - 8, availW, 16, barLabel, {
+    fontSize: barFontSize, color: c.text, containerId: barId, textAlign: 'center', verticalAlign: 'middle',
+  }));
+
+  // shortName 标注
+  if (useShort) {
+    const annoFontSize = 8;
+    const annoW = fullLabel.length * annoFontSize * 0.62 + 10;
+    ctx.elements.push(text(`anno_${prefix}_${gi}_${ti}`, x1, rowY - 14, annoW, 12, fullLabel, {
+      fontSize: annoFontSize, color: themeColor('muted'), textAlign: 'left',
     }));
   }
 
-  // Legend
-  const legendItems = config.legend || [{ label: 'Done', color: 'done' }, { label: 'Active', color: 'active' }, { label: 'Pending', color: 'pending' }];
-  const legendY = L.firstRowY + config.groups.length * L.rowHeight + 35;
-  legendItems.forEach((item, i) => {
-    const ix = canvasLeft + i * 120;
-    const c = getColor(item.color);
-    elements.push(ellipse(`leg_d_${i}`, ix, legendY + 3, 10, 10, { stroke: c.bg, bg: c.bg }));
-    elements.push(text(`leg_t_${i}`, ix + 16, legendY, 60, 16, item.label, {
-      fontSize: 11, color: themeColor('muted'),
+  // 时间标注（startLabel / endLabel）
+  if (task.startLabel || task.endLabel) {
+    const timeY = rowY + barH + 2;
+    const timeFontSize = isSub ? 9 : ctx.L.dateFontSize;
+    const charW = timeFontSize * 0.7;
+    const timeColor = themeColor('muted');
+    const startW = task.startLabel ? task.startLabel.length * charW + 4 : 0;
+    const endW = task.endLabel ? task.endLabel.length * charW + 4 : 0;
+
+    // 短 bar 检测：两个标注放不下时合并居中
+    if (task.startLabel && task.endLabel && startW + endW + 4 > barW) {
+      const merged = `${task.startLabel}-${task.endLabel}`;
+      const mw = merged.length * charW + 4;
+      ctx.elements.push(text(`${barId}_tm`, x1 + (barW - mw) / 2, timeY, mw, 14, merged, {
+        fontSize: timeFontSize, color: timeColor, textAlign: 'center',
+      }));
+    } else {
+      if (task.startLabel) {
+        ctx.elements.push(text(`${barId}_ts`, x1, timeY, startW, 14, task.startLabel, {
+          fontSize: timeFontSize, color: timeColor, textAlign: 'left',
+        }));
+      }
+      if (task.endLabel) {
+        ctx.elements.push(text(`${barId}_te`, x2 - endW, timeY, endW, 14, task.endLabel, {
+          fontSize: timeFontSize, color: timeColor, textAlign: 'right',
+        }));
+      }
+    }
+  }
+
+  return { x1, x2, barX1: x1, barX2: x2, start: task.start, end: task.end };
+}
+
+// 相邻 task pad 计算：end 和 next.start 差 ≤ 1 天时，去掉中间 pad 让 bar 无缝衔接
+function computeAdjacentPads(sortedTasks) {
+  const ONE_DAY = 86400000;
+  return sortedTasks.map((task, i) => {
+    const pad = {};
+    if (i > 0) {
+      const prev = sortedTasks[i - 1];
+      if (toTs(task.start) - toTs(prev.end) <= ONE_DAY) pad.left = 0;
+    }
+    if (i < sortedTasks.length - 1) {
+      const next = sortedTasks[i + 1];
+      if (toTs(next.start) - toTs(task.end) <= ONE_DAY) pad.right = 0;
+    }
+    return Object.keys(pad).length > 0 ? pad : undefined;
+  });
+}
+
+function renderGroups(ctx, config) {
+  config.groups.forEach((group, gi) => {
+    ctx.groupTops.push(ctx.curY);
+
+    // 左侧标签
+    const labelText = group.label || group.name;
+    const labelLines = labelText.split('\n').length;
+    const labelH = labelLines * 17;
+    ctx.elements.push(text(`row_${gi}`, 10, ctx.curY + 4, ctx.L.labelWidth, labelH, labelText, {
+      fontSize: labelLines > 1 ? 11 : 14, textAlign: 'right', color: themeColor('label'),
     }));
+
+    // 主 tasks — 按 row 分行（无 row 字段时全部 row=1，兼容旧 config）
+    const tasks = group.tasks || [];
+    const hasRowField = tasks.some(t => t.row !== undefined);
+
+    if (hasRowField) {
+      // 新模式：按 row 分行渲染
+      const maxRow = Math.max(...tasks.map(t => t.row || 1));
+      for (let r = 1; r <= maxRow; r++) {
+        const rowTasks = tasks.filter(t => (t.row || 1) === r).sort((a, b) => toTs(a.start) - toTs(b.start));
+        const pads = computeAdjacentPads(rowTasks);
+        rowTasks.forEach((task, ti) => {
+          renderBar(ctx, task, ctx.curY, ctx.L.barHeight, ctx.L.barFontSize, gi, `r${r}_${ti}`, 'bar', pads[ti]);
+        });
+        ctx.curY += ctx.L.rowHeight;
+      }
+    } else {
+      // 旧模式：所有 task 在同一行
+      // 如果任何 task 有 startLabel/endLabel，全部走 label 模式，不用自动日期
+      const hasAnyLabel = tasks.some(t => t.startLabel || t.endLabel);
+      const sortedTasks = [...tasks].sort((a, b) => toTs(a.start) - toTs(b.start));
+      const pads = computeAdjacentPads(sortedTasks);
+
+      sortedTasks.forEach((task, ti) => {
+        renderBar(ctx, task, ctx.curY, ctx.L.barHeight, ctx.L.barFontSize, gi, ti, 'bar', pads[ti]);
+      });
+
+      // 自动日期标签（仅当没有任何 label 时）
+      if (!hasAnyLabel) {
+        const datesToRender = [];
+        const sharedDates = new Set();
+        for (let i = 0; i < tasks.length - 1; i++) {
+          if (tasks[i].end === tasks[i + 1].start) sharedDates.add(tasks[i].end);
+        }
+        tasks.forEach((task, ti) => {
+          const pos = { start: task.start, end: task.end, x1: ctx.xOf(task.start), x2: ctx.xOf(task.end) };
+          datesToRender.push({ date: pos.start, x: pos.x1, side: 'left' });
+          datesToRender.push({ date: pos.end, x: pos.x2, side: 'right' });
+        });
+        const rendered = new Set();
+        datesToRender.forEach(({ date, x, side }) => {
+          if (rendered.has(date)) return;
+          rendered.add(date);
+          const isShared = sharedDates.has(date);
+          const lx = isShared ? x - 14 : (side === 'left' ? x - 3 : x - 22);
+          ctx.elements.push(text(`d_${gi}_${date.replace(/-/g, '')}`, lx, ctx.curY + ctx.L.barHeight + 4, 28, 14, fmtDate(date), {
+            fontSize: ctx.L.dateFontSize, color: themeColor('muted'),
+          }));
+        });
+      }
+
+      ctx.curY += ctx.L.rowHeight;
+    }
+
+    // subtasks（按 row 分行）
+    const subStartY = ctx.curY;
+    if (group.subtasks && group.subtasks.length > 0) {
+      const maxRow = Math.max(...group.subtasks.map(t => t.row || 1));
+      for (let r = 1; r <= maxRow; r++) {
+        const rowTasks = group.subtasks.filter(t => (t.row || 1) === r).sort((a, b) => toTs(a.start) - toTs(b.start));
+        const pads = computeAdjacentPads(rowTasks);
+        rowTasks.forEach((task, ti) => {
+          renderBar(ctx, task, ctx.curY, ctx.L.subBarHeight, ctx.L.subBarFontSize, gi, `sub${r}_${ti}`, 'sub', pads[ti]);
+        });
+        ctx.curY += ctx.L.subRowHeight;
+      }
+    }
+
+    // label2：渲染在 subtask 区域中部
+    if (group.label2) {
+      const subMidY = (subStartY + ctx.curY) / 2;
+      const l2Lines = group.label2.split('\n').length;
+      const l2H = l2Lines * 15;
+      ctx.elements.push(text(`row2_${gi}`, 10, subMidY - l2H / 2, ctx.L.labelWidth, l2H, group.label2, {
+        fontSize: 11, textAlign: 'right', color: themeColor('label'),
+      }));
+    }
+
+    ctx.groupBottoms.push(ctx.curY);
+  });
+}
+
+function renderSeparators(ctx, config) {
+  if (!config.separators) return;
+  const indices = config.separators === true
+    ? ctx.groupBottoms.slice(0, -1).map((_, i) => i)
+    : config.separators;
+
+  const x0 = ctx.L.axisExtend ? 5 : ctx.canvasLeft - 10;
+  const w = (ctx.L.axisExtend ? ctx.canvasRight + 30 : ctx.canvasRight + 10) - x0;
+  const sepColor = ctx.L.axisExtend ? (isDark() ? '#555' : '#ccc') : themeColor('axis');
+
+  indices.forEach(i => {
+    const y = ctx.groupBottoms[i];
+    if (y === undefined) return;
+    ctx.elements.push(line(`sep_${i}`, x0, y - 4,
+      [[0, 0], [w, 0]],
+      { stroke: sepColor, strokeWidth: ctx.L.separatorWidth,
+        strokeStyle: ctx.L.axisExtend ? 'dashed' : 'solid', roughness: 0 }
+    ));
+  });
+}
+
+function renderColumnLines(ctx, config) {
+  const cols = config.columns;
+  if (!cols) return;
+  const bottomY = ctx.curY;
+  // 竖线起始：如果有圆点区域，从圆点下方开始（不穿 phase 区）
+  const vlTop = ctx.colDotY !== undefined ? ctx.colDotY + 10 : ctx.axisY;
+  // 月份竖线：比 themeColor('grid') 更深，确保可见
+  const colLineColor = isDark() ? '#555' : '#c0c0c0';
+  const weekLineColor = isDark() ? '#444' : '#ddd';
+  cols.forEach((col, i) => {
+    const x = ctx.xOf(col.date);
+    ctx.elements.push(line(`colline_${i}`, x, vlTop,
+      [[0, 0], [0, bottomY - vlTop + 20]],
+      { stroke: colLineColor, strokeWidth: 1, strokeStyle: 'dashed', roughness: 0 }
+    ));
   });
 
-  return wrapExcalidraw(elements);
+  // 周网格线（每月 3 条，4 等分）
+  if (ctx.L.weeklyGrid && cols.length > 1) {
+    let weekIdx = 0;
+    for (let ci = 0; ci < cols.length - 1; ci++) {
+      const x0 = ctx.xOf(cols[ci].date);
+      const x1 = ctx.xOf(cols[ci + 1].date);
+      const span = x1 - x0;
+      for (let j = 1; j <= 3; j++) {
+        const x = x0 + (span * j) / 4;
+        ctx.elements.push(line(`wl${weekIdx}`, x, ctx.axisY,
+          [[0, 0], [0, bottomY - ctx.axisY]],
+          { stroke: weekLineColor, strokeWidth: 1, strokeStyle: 'dashed', roughness: 0, opacity: 60 }
+        ));
+        weekIdx++;
+      }
+    }
+  }
+}
+
+function renderToday(ctx, config) {
+  if (!config.today) return;
+  const tx = ctx.xOf(config.today);
+  const bottomY = ctx.curY;
+  ctx.elements.push(line('today', tx, ctx.axisY, [[0, 0], [0, bottomY - ctx.axisY]], {
+    stroke: themeColor('todayLine'), strokeWidth: 2, strokeStyle: 'dashed',
+  }));
+  ctx.elements.push(text('today_lbl', tx - 22, bottomY + 5, 44, 16, 'Today', {
+    fontSize: 12, color: themeColor('todayText'),
+  }));
+}
+
+function renderLegend(ctx, config) {
+  const legendItems = config.legend || [
+    { label: 'Done', color: 'done' },
+    { label: 'Active', color: 'active' },
+    { label: 'Pending', color: 'pending' },
+  ];
+  const legendY = ctx.curY + 25;
+  legendItems.forEach((item, i) => {
+    const ix = ctx.canvasLeft + i * 120;
+    const c = getColor(item.color);
+    ctx.elements.push(rect(`leg_r_${i}`, ix, legendY, 20, 16, {
+      stroke: c.stroke, bg: c.bg, strokeWidth: 1, roughness: 0,
+    }));
+    ctx.elements.push(text(`leg_t_${i}`, ix + 26, legendY - 1, 60, 16, item.label, {
+      fontSize: 12, color: themeColor('label'),
+    }));
+  });
+}
+
+// ─── 后置背景渲染（unshift 到底层）───
+
+function renderPhaseBackgrounds(ctx, config) {
+  if (!config.phases) return;
+  const bgElements = [];
+  const topY = ctx.colDotY !== undefined ? ctx.colDotY - 5 : ctx.axisY;
+  const bottomY = ctx.curY;
+  const fullH = bottomY - topY + 10;
+
+  const placement = ctx.L.phasePlacement || 'dates';
+  const cols = config.columns || config.months;
+  const colXMap = {};
+  if (cols) {
+    cols.forEach(col => { colXMap[col.label] = ctx.xOf(col.date); });
+  }
+
+  config.phases.forEach((phase, i) => {
+    const c = getColor(phase.color || 'blue');
+    let x1, x2;
+
+    if (placement === 'columns' && phase.startCol && phase.endCol && colXMap[phase.startCol] !== undefined) {
+      // 背景无缝拼接（不要 gap，gap 只给顶部 phase 条用）
+      x1 = colXMap[phase.startCol];
+      x2 = colXMap[phase.endCol] || (ctx.canvasRight + 30);
+    } else {
+      x1 = ctx.xOf(phase.start);
+      x2 = ctx.xOf(phase.end);
+    }
+
+    const w = Math.max(x2 - x1, 40);
+    bgElements.push(rect(`phasebg_${i}`, x1, topY, w, fullH, {
+      stroke: 'transparent', bg: c.bgLight || c.bg, strokeWidth: 0,
+      opacity: 40, roughness: 0,
+    }));
+  });
+  ctx.elements.unshift(...bgElements);
+}
+
+function renderGroupBackgrounds(ctx, config) {
+  // groupBackgrounds: true (全部) / false (不加) / [0,1] (指定索引)
+  const gbConfig = config.groupBackgrounds;
+  if (gbConfig === false) return;
+
+  const bgElements = [];
+  ctx.groupTops.forEach((top, i) => {
+    const bottom = ctx.groupBottoms[i];
+    if (bottom === undefined) return;
+    // 如果指定了索引数组，只渲染指定的
+    if (Array.isArray(gbConfig) && !gbConfig.includes(i)) return;
+    const h = bottom - top;
+    const bgColor = i % 2 === 0 ? themeColor('groupBgEven') : themeColor('groupBgOdd');
+    bgElements.push(rect(`groupbg_${i}`, ctx.canvasLeft - 5, top - 2, ctx.canvasRight - ctx.canvasLeft + 10, h + 4, {
+      stroke: 'transparent', bg: bgColor, strokeWidth: 0,
+      opacity: 30, roughness: 0,
+    }));
+  });
+  ctx.elements.unshift(...bgElements);
+}
+
+// ─── 主函数 ───
+function generateGantt(config) {
+  resetSeed();
+  if (config.style) setStyle(config.style);
+  if (config.theme) setTheme(config.theme);
+
+  const ctx = createCtx(config);
+
+  renderTitle(ctx, config);
+  renderPhases(ctx, config);
+  renderColumns(ctx, config);
+  renderAxis(ctx);
+  renderGroups(ctx, config);
+  renderSeparators(ctx, config);
+  renderColumnLines(ctx, config);
+  renderToday(ctx, config);
+  renderLegend(ctx, config);
+
+  // 后置：背景层（unshift 到数组头部，渲染在最底层）
+  renderPhaseBackgrounds(ctx, config);
+  renderGroupBackgrounds(ctx, config);
+
+  return wrapExcalidraw(ctx.elements);
 }
 
 module.exports = { generateGantt };
@@ -198,7 +588,7 @@ if (require.main === module) {
     const result = generateGantt(config);
     const out = path.join(outputDir, `gantt-${name}.excalidraw`);
     fs.writeFileSync(out, JSON.stringify(result, null, 2));
-    const tc = config.groups.reduce((s, g) => s + g.tasks.length, 0);
+    const tc = config.groups.reduce((s, g) => s + (g.tasks || []).length + (g.subtasks || []).length, 0);
     console.log(`  gantt-${name}: ${result.elements.length} elements, ${config.groups.length} groups, ${tc} tasks`);
   });
 }
