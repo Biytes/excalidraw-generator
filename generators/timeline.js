@@ -9,9 +9,9 @@
  *   node timeline.js sdk-init-phases       → 渲染指定配置
  */
 
-const fs = require('fs');
-const path = require('path');
-const { resetSeed, getColor, text, rect, line, wrapExcalidraw } = require('../lib/elements');
+const { resetSeed, getColor, estimateTextWidth, text, rect, line, wrapExcalidraw } = require('../lib/elements');
+const { titleBlock } = require('../lib/components');
+const { runGenerator } = require('../lib/cli');
 
 const DEFAULT_LAYOUT = {
   canvasWidth: 1000,
@@ -34,12 +34,10 @@ function generateTimeline(config) {
   const phaseW = (totalW - L.phaseGap * (phases.length - 1)) / phases.length;
 
   // 标题
-  if (config.title) {
-    const tw = config.title.length * 16;
-    elements.push(text('title', L.canvasWidth / 2 - tw / 2, L.titleY, tw, 45, config.title, {
-      fontSize: 32, fontFamily: 1, color: '#1e1e1e',
-    }));
-  }
+  const tb = titleBlock('tl', L.canvasWidth / 2, L.titleY, config.title, null, {
+    titleFontSize: 32,
+  });
+  elements.push(...tb.elements);
 
   // 色块 + 标注
   phases.forEach((phase, i) => {
@@ -101,25 +99,5 @@ module.exports = { generateTimeline };
 
 // ─── CLI ───
 if (require.main === module) {
-  const configsDir = path.join(__dirname, '..', 'configs', 'timeline');
-  const outputDir = path.join(__dirname, '..', 'output', 'excalidraw');
-  if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
-
-  const arg = process.argv[2];
-  let files = [];
-  if (!arg) {
-    files = fs.readdirSync(configsDir).filter(f => f.endsWith('.json')).map(f => ({ name: f.replace('.json', ''), path: path.join(configsDir, f) }));
-  } else if (fs.existsSync(arg)) {
-    files = [{ name: path.basename(arg, '.json'), path: arg }];
-  } else if (fs.existsSync(path.join(configsDir, `${arg}.json`))) {
-    files = [{ name: arg, path: path.join(configsDir, `${arg}.json`) }];
-  } else { console.error(`Not found: ${arg}`); process.exit(1); }
-
-  files.forEach(({ name, path: fp }) => {
-    const config = JSON.parse(fs.readFileSync(fp, 'utf-8'));
-    const result = generateTimeline(config);
-    const out = path.join(outputDir, `timeline-${name}.excalidraw`);
-    fs.writeFileSync(out, JSON.stringify(result, null, 2));
-    console.log(`  timeline-${name}: ${result.elements.length} elements, ${config.phases.length} phases`);
-  });
+  runGenerator('timeline', generateTimeline, c => `${c.phases.length} phases`);
 }

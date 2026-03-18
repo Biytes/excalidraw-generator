@@ -16,7 +16,6 @@
     { "date": "2026-04-01", "label": "202604" }
   ],
   "separators": true,
-  "groupBackgrounds": [0, 1],
   "layout": {
     "canvasWidth": 1800,
     "labelWidth": 160,

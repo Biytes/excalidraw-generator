@@ -1,0 +1,47 @@
+{
+  "title": "SWOT 分析",
+  "xAxis": { "left": "有利因素", "right": "不利因素" },
+  "yAxis": { "top": "内部", "bottom": "外部" },
+  "quadrants": [
+    {
+      "title": "优势 Strengths",
+      "color": "green",
+      "items": [
+        "技术团队经验丰富",
+        "产品迭代速度快",
+        "用户口碑良好",
+        "核心技术有壁垒"
+      ]
+    },
+    {
+      "title": "劣势 Weaknesses",
+      "color": "red",
+      "items": [
+        "品牌知名度较低",
+        "资金储备有限",
+        "缺少海外市场经验",
+        "文档和培训体系不完善"
+      ]
+    },
+    {
+      "title": "机会 Opportunities",
+      "color": "blue",
+      "items": [
+        "目标市场高速增长",
+        "政策环境支持创新",
+        "竞品产品体验差",
+        "合作伙伴资源丰富"
+      ]
+    },
+    {
+      "title": "威胁 Threats",
+      "color": "orange",
+      "items": [
+        "头部企业可能入场",
+        "监管政策趋严",
+        "人才竞争日益激烈",
+        "技术迭代周期缩短"
+      ]
+    }
+  ]
+}

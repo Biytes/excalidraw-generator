@@ -1,41 +1,88 @@
-# Excalidraw Generators — Agent 知识
+# Excalidraw Composition Engine — Agent 知识
 
 ## 项目定位
-配置驱动的 Excalidraw 图表生成 skill。30 行 JSON config → 800+ 行 .excalidraw JSON → PNG。Token 消耗降低 90%。
 
-## 架构
+AI-first 的 Excalidraw 图表工具库。两条路径：
+- **路径 A**：30 行 JSON config → 模板 generator → .excalidraw（12 种模板，省 token）
+- **路径 B**：Node 脚本用原子/组件自由组装 → .excalidraw（任意图表，最灵活）
+
+AI 读 SKILL.md → 判断用哪条路径 → 生成 .excalidraw → 渲染 PNG。
+
+## 四层架构
+
 ```
-configs/<type>/*.json  →  generators/<type>.js  →  output/excalidraw/*.excalidraw  →  output/png/*.png
-                              ↑
-                        lib/elements.js (共享元素工厂 + 颜色 + 风格/主题)
+lib/elements.js     ← 原子层：9 个原子 + 5 个工具函数
+lib/components.js   ← 组件层：17 个 compound components
+lib/organic.js      ← 自然化引擎（jitter, roughnessVar 等）
+lib/cli.js          ← CLI 模板（12 个 generator 共享 runGenerator）
+generators/*.js     ← 生成器层：12 个模板（gantt/timeline/flowchart/...）
+configs/*.json      ← 配置层：JSON config 驱动生成器
+scripts/            ← 资产管理（catalog, to-library, verify-asset）
+render/             ← Playwright 渲染器
 ```
+
+### 数据流
+
+```
+路径 A: configs/<type>/*.json → generators/<type>.js → output/excalidraw/*.excalidraw → render → output/png/*.png
+路径 B: AI 写 Node 脚本 → require lib/elements + lib/components → .excalidraw → render → PNG
+```
+
+## 文档结构
+
+| 文件 | 内容 | 何时读 |
+|------|------|--------|
+| `SKILL.md` | AI 入口：决策树 + 快速总览 | 每次任务开始 |
+| `docs/generators.md` | 12 种模板的完整 config 规格 | 走路径 A 时 |
+| `docs/atoms.md` | 9 原子 + 17 组件的 API 参考 | 走路径 B 时 |
+| `docs/design.md` | 设计思维：8 视觉模式 + 3 设计原则 | 需要选图表类型 / 设计布局时 |
+| `references/` | excalidraw-diagram 迁入的参考文件（已被原子层替代） | 调试 Excalidraw JSON 底层结构时 |
+
+## 12 个 Generator
+
+| 类型 | 生成器 | 复杂度 | 说明 |
+|------|--------|--------|------|
+| gantt | gantt.js (~350行) | 最高 | Basic/Advanced 两层，ctx 模式 |
+| timeline | timeline.js | 中等 | 阶段条 + 里程碑 |
+| flowchart | flowchart.js | 中等 | 支持 diamond 决策节点 |
+| layered | layered.js | 中等 | 支持 sublayers |
+| barchart | barchart.js | 简单 | 柱状图 |
+| mindmap | mindmap.js | 中等 | Bezier 曲线连线 |
+| milestone | milestone.js | 简单 | 里程碑时间线 |
+| stepper | stepper.js | 中等 | 步骤条 + 进度 |
+| cardgrid | cardgrid.js | 中等 | 卡片网格 |
+| matrix | matrix.js | 简单 | 2x2 矩阵 |
+| table | table.js | 简单 | 对比表格 |
+| profile | profile.js | 中等 | 复合信息图（混排多 section） |
 
 ## 关键设计决策
-1. **一个生成器一个文件** — 不拆太细，每个 generator ~150-350 行
-2. **共享 lib/elements.js** — 所有元素工厂、颜色预设、style/theme 控制在此
-3. **渐进式 config** — 最简 5 行出图，高级特性按需加字段，不加不渲染
-4. **gantt 模块化渲染** — ctx 对象传递状态，10 个独立 render 函数通过 curY 串联
-5. **style 切换** — `_style` 变量控制 roughness/fontFamily/roundness，标题始终 Virgil
-6. **theme 切换** — COLORS_LIGHT/COLORS_DARK 双色板 + themeColor() 中性色
 
-## 支持图表
-| 类型 | 生成器 | 复杂度 |
-|------|--------|--------|
-| gantt | gantt.js (~350行) | 最高，有 Basic/Advanced 两层 |
-| timeline | timeline.js | 中等 |
-| flowchart | flowchart.js | 中等 |
-| layered | layered.js | 中等（支持 sublayers） |
-| barchart | barchart.js | 简单 |
-| mindmap | mindmap.js | 中等（Bezier 曲线） |
+1. **一个生成器一个文件** — 不拆太细，每个 generator ~150-580 行
+2. **共享原子层** — lib/elements.js 所有元素工厂、颜色预设（含 bgLight）、style/theme
+3. **渐进式 config** — 最简 5 行出图，高级特性按需加字段
+4. **统一组件返回格式** — `{ elements, bounds: { x, y, w, h }, groupId }`
+5. **style 切换** — `setStyle('sketch'/'formal')` 控制 roughness/fontFamily/roundness
+6. **theme 切换** — `setTheme('light'/'dark')`，COLORS_LIGHT/COLORS_DARK 双色板
+7. **AI 梳理流程** — 用户不写 JSON，AI 从需求中提取结构化数据写 config
+8. **组合规则** — phases + groupBackgrounds 冲突；columnLabelAlign:right 搭配 axisExtend+phasePlacement:columns
+9. **line() bg 支持** — 填充多边形（hexagon/parallelogram）的基础
+10. **cubicBezier/sCurvePoints 共享** — 从 mindmap 提取到 elements.js，curvedArrow 复用
 
 ## 隐式依赖
-- **渲染器**：`~/.claude/skills/excalidraw-diagram/references/render_excalidraw.py`（Playwright chromium）
+
+- **渲染器**：`render/render_excalidraw.py`（Playwright chromium）
 - **运行时**：只需 Node.js，无 npm 依赖
-- **render.sh**：一键生成 + 渲染，调用渲染器时需 `uv run python`
+- **render.sh**：一键生成 + 渲染，`cd render && uv run python render_excalidraw.py`
 
 ## 踩坑记录
+
 - Excalidraw 元素 z-order 按数组顺序，后画的在上面 — subtasks 时间重叠会互相遮挡
 - bar 文字溢出：自动缩小到 9px → 仍溢出用 shortName → 全名 8px 标注在上方
 - 暗黑模式文字要够亮：muted=#90a0b0, label=#d0d8e0, done text=#e9ecef
 - mindmap 文本居中：textH 要用 `Math.ceil(fontSize * 1.25)` 不能写死 16
 - mindmap 连线：3 段折线太硬，改为 12 点采样的 cubic bezier S 曲线
+- dark 模式 group 背景无意义（groupBgEven #222 vs bg #191919 差距太小，opacity 30 后不可见）
+- phases + groupBackgrounds 冲突：phase 自带半透明背景，叠 group 背景会颜色变脏
+- groupBackgrounds 默认行为：undefined = 不渲染（`!gbConfig` return），必须显式设 true 或数组才启用
+- 月份竖虚线用硬编码颜色（light:#c0c0c0, dark:#555），themeColor('grid') 太淡看不见
+- barPad 相邻检测：只有 end===start（同一天）才去 pad，差 1 天的保留间隙反映真实时间

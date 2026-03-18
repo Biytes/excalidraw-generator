@@ -1,0 +1,60 @@
+{
+  "title": "Hytech I18n vs i18n-ally",
+  "style": "sketch",
+  "layout": {
+    "canvasWidth": 1100,
+    "cellW": 460,
+    "cellH": 310,
+    "gap": 18,
+    "cellPad": 30,
+    "cellRadius": 16,
+    "titleFontSize": 26,
+    "itemFontSize": 15,
+    "itemLineH": 26,
+    "axisLabelFontSize": 16,
+    "paddingX": 50
+  },
+  "xAxis": { "left": "Hytech I18n 独有", "right": "i18n-ally 独有" },
+  "yAxis": { "top": "开发工作流", "bottom": "质量管控" },
+  "quadrants": [
+    {
+      "title": "工作流独有优势",
+      "color": "green",
+      "items": [
+        "F5  一键拉取翻译（三环境）",
+        "F11 Git Diff 导出变更 Key",
+        "F15 Excel 导入写回 JSON",
+        "F12 可视化配置 + AI 辅助",
+        "F6  Monorepo 模块快速切换"
+      ]
+    },
+    {
+      "title": "i18n-ally 工作流",
+      "color": "red",
+      "items": [
+        "机器翻译（Google / OpenAI）",
+        "20+ 框架自动检测",
+        "YAML / PO / XLIFF 多格式"
+      ]
+    },
+    {
+      "title": "质量管控独有优势",
+      "color": "blue",
+      "items": [
+        "F8  未使用 Key 扫描",
+        "F9  硬编码文案检测",
+        "F16 违禁词扫描（7 品牌词库）",
+        "F13 缺失翻译主动扫描 + 导出",
+        "F7  翻译文本反查 Key"
+      ]
+    },
+    {
+      "title": "i18n-ally 质量能力",
+      "color": "orange",
+      "items": [
+        "关联翻译检测（@:引用）",
+        "侧边栏树形浏览所有 Key"
+      ]
+    }
+  ]
+}

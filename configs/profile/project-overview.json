@@ -1,0 +1,54 @@
+{
+  "title": "Wallet SDK 迁移项目",
+  "subtitle": "2026 Q1 项目概览",
+  "sections": [
+    {
+      "title": "推进阶段",
+      "type": "stepper",
+      "steps": [
+        { "icon": "1", "title": "调研", "tag": "已完成", "tagColor": "green", "color": "green" },
+        { "icon": "2", "title": "方案设计", "tag": "已完成", "tagColor": "green", "color": "green" },
+        { "icon": "3", "title": "核心开发", "tag": "进行中", "tagColor": "orange", "color": "orange" },
+        { "icon": "4", "title": "集成测试", "tag": "待开始", "tagColor": "gray", "color": "gray" },
+        { "icon": "5", "title": "上线", "tag": "待开始", "tagColor": "gray", "color": "gray" }
+      ]
+    },
+    {
+      "title": "核心模块",
+      "type": "cardgrid",
+      "columns": 3,
+      "cards": [
+        {
+          "title": "钱包核心",
+          "color": "purple",
+          "tag": "高优",
+          "tagColor": "red",
+          "bullets": ["密钥管理", "签名服务", "地址派生"]
+        },
+        {
+          "title": "链适配层",
+          "color": "blue",
+          "tag": "中优",
+          "tagColor": "orange",
+          "bullets": ["EVM 适配", "Solana 适配", "TRON 适配"]
+        },
+        {
+          "title": "业务接入",
+          "color": "teal",
+          "tag": "低优",
+          "tagColor": "blue",
+          "bullets": ["充值模块", "提现模块", "KYC 集成"]
+        }
+      ]
+    },
+    {
+      "title": "关键风险",
+      "type": "bullets",
+      "items": [
+        "旧系统切换期间需要双写兼容，数据一致性有风险",
+        "链上 Gas 费用波动可能影响测试环境稳定性",
+        "第三方 KYC 服务 SLA 不明确，需提前沟通"
+      ]
+    }
+  ]
+}

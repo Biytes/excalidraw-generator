@@ -7,9 +7,9 @@
  *   node barchart.js api-response        → 渲染指定配置
  */
 
-const fs = require('fs');
-const path = require('path');
-const { resetSeed, setStyle, getColor, text, rect, line, wrapExcalidraw } = require('../lib/elements');
+const { resetSeed, setStyle, getColor, estimateTextWidth, text, rect, line, wrapExcalidraw } = require('../lib/elements');
+const { titleBlock } = require('../lib/components');
+const { runGenerator } = require('../lib/cli');
 
 const DEFAULT_LAYOUT = {
   canvasWidth: 800,
@@ -38,18 +38,10 @@ function generateBarchart(config) {
   const chartW = chartRight - chartLeft;
 
   // 标题
-  if (config.title) {
-    const tw = config.title.length * 16;
-    elements.push(text('title', L.canvasWidth / 2 - tw / 2, 20, tw, 40, config.title, {
-      fontSize: 28, fontFamily: 1, color: '#1e1e1e',
-    }));
-  }
-  if (config.subtitle) {
-    const sw = config.subtitle.length * 8;
-    elements.push(text('subtitle', L.canvasWidth / 2 - sw / 2, 58, sw, 20, config.subtitle, {
-      fontSize: 13, color: '#868e96',
-    }));
-  }
+  const tb = titleBlock('bar', L.canvasWidth / 2, 20, config.title, config.subtitle, {
+    titleFontSize: 28, subtitleFontSize: 13,
+  });
+  elements.push(...tb.elements);
 
   // Y 轴 + 网格线
   elements.push(line('y_axis', chartLeft, chartTop, [[0, 0], [0, L.chartHeight]], {
@@ -124,26 +116,5 @@ module.exports = { generateBarchart };
 
 // ─── CLI ───
 if (require.main === module) {
-  const configsDir = path.join(__dirname, '..', 'configs', 'barchart');
-  const outputDir = path.join(__dirname, '..', 'output', 'excalidraw');
-  if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
-
-  const arg = process.argv[2];
-  let files = [];
-  if (!arg) {
-    if (!fs.existsSync(configsDir)) { console.log('  No barchart configs'); process.exit(0); }
-    files = fs.readdirSync(configsDir).filter(f => f.endsWith('.json')).map(f => ({ name: f.replace('.json', ''), path: path.join(configsDir, f) }));
-  } else if (fs.existsSync(arg)) {
-    files = [{ name: path.basename(arg, '.json'), path: arg }];
-  } else if (fs.existsSync(path.join(configsDir, `${arg}.json`))) {
-    files = [{ name: arg, path: path.join(configsDir, `${arg}.json`) }];
-  } else { console.error(`Not found: ${arg}`); process.exit(1); }
-
-  files.forEach(({ name, path: fp }) => {
-    const config = JSON.parse(fs.readFileSync(fp, 'utf-8'));
-    const result = generateBarchart(config);
-    const out = path.join(outputDir, `barchart-${name}.excalidraw`);
-    fs.writeFileSync(out, JSON.stringify(result, null, 2));
-    console.log(`  barchart-${name}: ${result.elements.length} elements, ${config.data.length} bars`);
-  });
+  runGenerator('barchart', generateBarchart, c => `${c.data.length} bars`);
 }

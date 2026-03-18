@@ -1,0 +1,343 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "name": "stepper-onboarding",
+      "file": "output/excalidraw/stepper-onboarding.excalidraw",
+      "type": "stepper",
+      "tags": [
+        "onboarding",
+        "steps"
+      ],
+      "desc": "5-step onboarding flow",
+      "elements": 29,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "components-demo",
+      "file": "output/excalidraw/components-demo.excalidraw",
+      "type": "components",
+      "tags": [
+        "demo",
+        "components"
+      ],
+      "desc": "All 9 components showcase",
+      "elements": 26,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "barchart-api-response",
+      "file": "output/excalidraw/barchart-api-response.excalidraw",
+      "type": "barchart",
+      "tags": [
+        "data",
+        "bar",
+        "api"
+      ],
+      "desc": "API响应时间柱状图(sketch风格)",
+      "elements": 34,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "barchart-api-response-formal",
+      "file": "output/excalidraw/barchart-api-response-formal.excalidraw",
+      "type": "barchart",
+      "tags": [
+        "data",
+        "bar",
+        "api",
+        "formal"
+      ],
+      "desc": "API响应时间柱状图(formal风格)",
+      "elements": 34,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "cardgrid-framework-compare",
+      "file": "output/excalidraw/cardgrid-framework-compare.excalidraw",
+      "type": "cardgrid",
+      "tags": [
+        "compare",
+        "framework",
+        "cards"
+      ],
+      "desc": "前端框架对比卡片网格",
+      "elements": 30,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "flowchart-wallet-deposit-flow",
+      "file": "output/excalidraw/flowchart-wallet-deposit-flow.excalidraw",
+      "type": "flowchart",
+      "tags": [
+        "flow",
+        "wallet",
+        "deposit"
+      ],
+      "desc": "钱包充值业务流程图",
+      "elements": 49,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "gantt-app-launch",
+      "file": "output/excalidraw/gantt-app-launch.excalidraw",
+      "type": "gantt",
+      "tags": [
+        "gantt",
+        "schedule",
+        "launch"
+      ],
+      "desc": "App上线甘特图",
+      "elements": 57,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "gantt-complex-example",
+      "file": "output/excalidraw/gantt-complex-example.excalidraw",
+      "type": "gantt",
+      "tags": [
+        "gantt",
+        "schedule",
+        "dark"
+      ],
+      "desc": "复杂甘特图(dark主题)",
+      "elements": 152,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "gantt-complex-example-light",
+      "file": "output/excalidraw/gantt-complex-example-light.excalidraw",
+      "type": "gantt",
+      "tags": [
+        "gantt",
+        "schedule",
+        "light"
+      ],
+      "desc": "复杂甘特图(light主题)",
+      "elements": 152,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "gantt-data-pipeline",
+      "file": "output/excalidraw/gantt-data-pipeline.excalidraw",
+      "type": "gantt",
+      "tags": [
+        "gantt",
+        "data",
+        "pipeline"
+      ],
+      "desc": "数据管道甘特图",
+      "elements": 59,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "gantt-frontend-redesign",
+      "file": "output/excalidraw/gantt-frontend-redesign.excalidraw",
+      "type": "gantt",
+      "tags": [
+        "gantt",
+        "frontend",
+        "redesign"
+      ],
+      "desc": "前端重构甘特图",
+      "elements": 42,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "gantt-wallet-sdk",
+      "file": "output/excalidraw/gantt-wallet-sdk.excalidraw",
+      "type": "gantt",
+      "tags": [
+        "gantt",
+        "wallet",
+        "sdk"
+      ],
+      "desc": "Wallet SDK开发甘特图(light)",
+      "elements": 59,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "gantt-wallet-sdk-dark",
+      "file": "output/excalidraw/gantt-wallet-sdk-dark.excalidraw",
+      "type": "gantt",
+      "tags": [
+        "gantt",
+        "wallet",
+        "sdk",
+        "dark"
+      ],
+      "desc": "Wallet SDK开发甘特图(dark)",
+      "elements": 59,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "gantt-xfund-complex",
+      "file": "output/excalidraw/gantt-xfund-complex.excalidraw",
+      "type": "gantt",
+      "tags": [
+        "gantt",
+        "xfund",
+        "complex"
+      ],
+      "desc": "XFund复杂甘特图(多阶段+列)",
+      "elements": 200,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "gantt-xfund-schedule",
+      "file": "output/excalidraw/gantt-xfund-schedule.excalidraw",
+      "type": "gantt",
+      "tags": [
+        "gantt",
+        "xfund",
+        "schedule"
+      ],
+      "desc": "XFund排期甘特图",
+      "elements": 201,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "layered-wallet-sdk-arch",
+      "file": "output/excalidraw/layered-wallet-sdk-arch.excalidraw",
+      "type": "layered",
+      "tags": [
+        "arch",
+        "layered",
+        "wallet",
+        "sdk"
+      ],
+      "desc": "Wallet SDK分层架构图",
+      "elements": 50,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "matrix-swot",
+      "file": "output/excalidraw/matrix-swot.excalidraw",
+      "type": "matrix",
+      "tags": [
+        "matrix",
+        "swot",
+        "quadrant"
+      ],
+      "desc": "SWOT 2x2象限图",
+      "elements": 23,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "milestone-xfund-progress",
+      "file": "output/excalidraw/milestone-xfund-progress.excalidraw",
+      "type": "milestone",
+      "tags": [
+        "milestone",
+        "xfund",
+        "timeline"
+      ],
+      "desc": "XFund里程碑时间线",
+      "elements": 28,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "mindmap-frontend-tech-stack",
+      "file": "output/excalidraw/mindmap-frontend-tech-stack.excalidraw",
+      "type": "mindmap",
+      "tags": [
+        "mindmap",
+        "frontend",
+        "tech"
+      ],
+      "desc": "前端技术栈思维导图",
+      "elements": 126,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "mindmap-wallet-sdk-modules",
+      "file": "output/excalidraw/mindmap-wallet-sdk-modules.excalidraw",
+      "type": "mindmap",
+      "tags": [
+        "mindmap",
+        "wallet",
+        "sdk"
+      ],
+      "desc": "Wallet SDK模块思维导图",
+      "elements": 51,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "profile-project-overview",
+      "file": "output/excalidraw/profile-project-overview.excalidraw",
+      "type": "profile",
+      "tags": [
+        "profile",
+        "overview",
+        "composite"
+      ],
+      "desc": "项目概览复合信息图",
+      "elements": 53,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "shapes-demo",
+      "file": "output/excalidraw/shapes-demo.excalidraw",
+      "type": "shapes",
+      "tags": [
+        "demo",
+        "shapes",
+        "cylinder",
+        "cloud"
+      ],
+      "desc": "cylinder+cloud形状展示",
+      "elements": 22,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "table-tech-comparison",
+      "file": "output/excalidraw/table-tech-comparison.excalidraw",
+      "type": "table",
+      "tags": [
+        "table",
+        "compare",
+        "tech"
+      ],
+      "desc": "技术方案对比表格",
+      "elements": 38,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    },
+    {
+      "name": "timeline-sdk-init-phases",
+      "file": "output/excalidraw/timeline-sdk-init-phases.excalidraw",
+      "type": "timeline",
+      "tags": [
+        "timeline",
+        "sdk",
+        "phases"
+      ],
+      "desc": "SDK初始化阶段时间线",
+      "elements": 22,
+      "created": "2026-03-16",
+      "modified": "2026-03-16"
+    }
+  ]
+}

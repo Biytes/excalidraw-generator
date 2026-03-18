@@ -9,9 +9,9 @@
  *   node flowchart.js wallet-deposit-flow      → 渲染指定配置
  */
 
-const fs = require('fs');
-const path = require('path');
-const { resetSeed, getColor, text, rect, diamond, arrow, wrapExcalidraw } = require('../lib/elements');
+const { resetSeed, getColor, estimateTextWidth, text, rect, diamond, arrow, wrapExcalidraw } = require('../lib/elements');
+const { titleBlock } = require('../lib/components');
+const { runGenerator } = require('../lib/cli');
 
 const DEFAULT_LAYOUT = {
   centerX: 490,       // 主流程中心 x
@@ -33,12 +33,8 @@ function generateFlowchart(config) {
   const nodePositions = {}; // id → { x, y, w, h, type }
 
   // 标题
-  if (config.title) {
-    const tw = config.title.length * 16;
-    elements.push(text('title', L.centerX - tw / 2, 20, tw, 45, config.title, {
-      fontSize: 36, fontFamily: 1, color: '#1e1e1e',
-    }));
-  }
+  const tb = titleBlock('fc', L.centerX, 20, config.title, null, { titleFontSize: 36 });
+  elements.push(...tb.elements);
 
   // 计算节点位置：主流程沿 centerX 垂直排列
   let curY = L.startY;
@@ -177,25 +173,5 @@ module.exports = { generateFlowchart };
 
 // ─── CLI ───
 if (require.main === module) {
-  const configsDir = path.join(__dirname, '..', 'configs', 'flowchart');
-  const outputDir = path.join(__dirname, '..', 'output', 'excalidraw');
-  if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
-
-  const arg = process.argv[2];
-  let files = [];
-  if (!arg) {
-    files = fs.readdirSync(configsDir).filter(f => f.endsWith('.json')).map(f => ({ name: f.replace('.json', ''), path: path.join(configsDir, f) }));
-  } else if (fs.existsSync(arg)) {
-    files = [{ name: path.basename(arg, '.json'), path: arg }];
-  } else if (fs.existsSync(path.join(configsDir, `${arg}.json`))) {
-    files = [{ name: arg, path: path.join(configsDir, `${arg}.json`) }];
-  } else { console.error(`Not found: ${arg}`); process.exit(1); }
-
-  files.forEach(({ name, path: fp }) => {
-    const config = JSON.parse(fs.readFileSync(fp, 'utf-8'));
-    const result = generateFlowchart(config);
-    const out = path.join(outputDir, `flowchart-${name}.excalidraw`);
-    fs.writeFileSync(out, JSON.stringify(result, null, 2));
-    console.log(`  flowchart-${name}: ${result.elements.length} elements, ${config.nodes.length} nodes, ${config.edges.length} edges`);
-  });
+  runGenerator('flowchart', generateFlowchart, c => `${c.nodes.length} nodes, ${c.edges.length} edges`);
 }

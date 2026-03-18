@@ -12,9 +12,8 @@
  *   node gantt.js wallet-sdk          → 渲染 configs/gantt/wallet-sdk.json
  */
 
-const fs = require('fs');
-const path = require('path');
 const { resetSeed, setStyle, setTheme, isDark, themeColor, getColor, text, rect, line, ellipse, wrapExcalidraw } = require('../lib/elements');
+const { runGenerator } = require('../lib/cli');
 
 // ─── 默认布局 ───
 const DEFAULT_LAYOUT = {
@@ -283,18 +282,17 @@ function renderBar(ctx, task, rowY, barH, fontSize, gi, ti, prefix, padOverride)
   return { x1, x2, barX1: x1, barX2: x2, start: task.start, end: task.end };
 }
 
-// 相邻 task pad 计算：end 和 next.start 差 ≤ 1 天时，去掉中间 pad 让 bar 无缝衔接
+// 相邻 task pad 计算：end === next.start 时去掉中间 pad 让 bar 无缝衔接
 function computeAdjacentPads(sortedTasks) {
-  const ONE_DAY = 86400000;
   return sortedTasks.map((task, i) => {
     const pad = {};
     if (i > 0) {
       const prev = sortedTasks[i - 1];
-      if (toTs(task.start) - toTs(prev.end) <= ONE_DAY) pad.left = 0;
+      if (prev.end === task.start) pad.left = 0;
     }
     if (i < sortedTasks.length - 1) {
       const next = sortedTasks[i + 1];
-      if (toTs(next.start) - toTs(task.end) <= ONE_DAY) pad.right = 0;
+      if (task.end === next.start) pad.right = 0;
     }
     return Object.keys(pad).length > 0 ? pad : undefined;
   });
@@ -522,7 +520,7 @@ function renderPhaseBackgrounds(ctx, config) {
 function renderGroupBackgrounds(ctx, config) {
   // groupBackgrounds: true (全部) / false (不加) / [0,1] (指定索引)
   const gbConfig = config.groupBackgrounds;
-  if (gbConfig === false) return;
+  if (!gbConfig) return;  // undefined / false / null → 不渲染
 
   const bgElements = [];
   ctx.groupTops.forEach((top, i) => {
@@ -569,26 +567,8 @@ module.exports = { generateGantt };
 
 // ─── CLI ───
 if (require.main === module) {
-  const configsDir = path.join(__dirname, '..', 'configs', 'gantt');
-  const outputDir = path.join(__dirname, '..', 'output', 'excalidraw');
-  if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
-
-  const arg = process.argv[2];
-  let files = [];
-  if (!arg) {
-    files = fs.readdirSync(configsDir).filter(f => f.endsWith('.json')).map(f => ({ name: f.replace('.json', ''), path: path.join(configsDir, f) }));
-  } else if (fs.existsSync(arg)) {
-    files = [{ name: path.basename(arg, '.json'), path: arg }];
-  } else if (fs.existsSync(path.join(configsDir, `${arg}.json`))) {
-    files = [{ name: arg, path: path.join(configsDir, `${arg}.json`) }];
-  } else { console.error(`Not found: ${arg}`); process.exit(1); }
-
-  files.forEach(({ name, path: fp }) => {
-    const config = JSON.parse(fs.readFileSync(fp, 'utf-8'));
-    const result = generateGantt(config);
-    const out = path.join(outputDir, `gantt-${name}.excalidraw`);
-    fs.writeFileSync(out, JSON.stringify(result, null, 2));
-    const tc = config.groups.reduce((s, g) => s + (g.tasks || []).length + (g.subtasks || []).length, 0);
-    console.log(`  gantt-${name}: ${result.elements.length} elements, ${config.groups.length} groups, ${tc} tasks`);
+  runGenerator('gantt', generateGantt, c => {
+    const tc = c.groups.reduce((s, g) => s + (g.tasks || []).length + (g.subtasks || []).length, 0);
+    return `${c.groups.length} groups, ${tc} tasks`;
   });
 }

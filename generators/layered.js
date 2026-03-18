@@ -9,9 +9,9 @@
  *   node layered.js wallet-sdk-arch        → 渲染指定配置
  */
 
-const fs = require('fs');
-const path = require('path');
-const { resetSeed, getColor, text, rect, arrow, wrapExcalidraw } = require('../lib/elements');
+const { resetSeed, getColor, estimateTextWidth, text, rect, arrow, wrapExcalidraw } = require('../lib/elements');
+const { titleBlock } = require('../lib/components');
+const { runGenerator } = require('../lib/cli');
 
 const DEFAULT_LAYOUT = {
   canvasWidth: 1060,
@@ -34,18 +34,10 @@ function generateLayered(config) {
   let curY = L.startY;
 
   // 标题
-  if (config.title) {
-    const tw = config.title.length * 16;
-    elements.push(text('title', L.canvasWidth / 2 - tw / 2, 20, tw, 45, config.title, {
-      fontSize: 36, fontFamily: 1, color: '#1e1e1e',
-    }));
-  }
-  if (config.subtitle) {
-    const sw = config.subtitle.length * 9;
-    elements.push(text('subtitle', L.canvasWidth / 2 - sw / 2, 75, sw, 22, config.subtitle, {
-      fontSize: 14, color: '#868e96',
-    }));
-  }
+  const tb = titleBlock('ly', L.canvasWidth / 2, 20, config.title, config.subtitle, {
+    titleFontSize: 36, subtitleFontSize: 14,
+  });
+  elements.push(...tb.elements);
 
   // 层位置记录（用于箭头）
   const layerPositions = {}; // name → { y, h, centerX }
@@ -193,26 +185,5 @@ module.exports = { generateLayered };
 
 // ─── CLI ───
 if (require.main === module) {
-  const configsDir = path.join(__dirname, '..', 'configs', 'layered');
-  const outputDir = path.join(__dirname, '..', 'output', 'excalidraw');
-  if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
-
-  const arg = process.argv[2];
-  let files = [];
-  if (!arg) {
-    files = fs.readdirSync(configsDir).filter(f => f.endsWith('.json')).map(f => ({ name: f.replace('.json', ''), path: path.join(configsDir, f) }));
-  } else if (fs.existsSync(arg)) {
-    files = [{ name: path.basename(arg, '.json'), path: arg }];
-  } else if (fs.existsSync(path.join(configsDir, `${arg}.json`))) {
-    files = [{ name: arg, path: path.join(configsDir, `${arg}.json`) }];
-  } else { console.error(`Not found: ${arg}`); process.exit(1); }
-
-  files.forEach(({ name, path: fp }) => {
-    const config = JSON.parse(fs.readFileSync(fp, 'utf-8'));
-    const result = generateLayered(config);
-    const out = path.join(outputDir, `layered-${name}.excalidraw`);
-    fs.writeFileSync(out, JSON.stringify(result, null, 2));
-    const layerCount = config.layers.length;
-    console.log(`  layered-${name}: ${result.elements.length} elements, ${layerCount} layers`);
-  });
+  runGenerator('layered', generateLayered, c => `${c.layers.length} layers`);
 }

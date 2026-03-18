@@ -1,0 +1,38 @@
+{
+  "title": "User Onboarding Flow",
+  "subtitle": "新用户注册到使用的完整路径",
+  "steps": [
+    {
+      "icon": "1",
+      "title": "注册账号",
+      "tag": "入口",
+      "tagColor": "blue",
+      "color": "blue",
+      "desc": "手机号/邮箱注册\n第三方 OAuth 登录"
+    },
+    {
+      "icon": "2",
+      "title": "身份验证",
+      "tag": "KYC",
+      "tagColor": "orange",
+      "color": "orange",
+      "desc": "实名认证\n人脸识别校验"
+    },
+    {
+      "icon": "3",
+      "title": "完善资料",
+      "tag": "个性化",
+      "tagColor": "teal",
+      "color": "teal",
+      "desc": "基本信息填写\n偏好设置"
+    },
+    {
+      "icon": "4",
+      "title": "开始使用",
+      "tag": "完成",
+      "tagColor": "green",
+      "color": "green",
+      "desc": "引导教程\n首次体验核心功能"
+    }
+  ]
+}

@@ -3,14 +3,14 @@
 set -e
 
 SKILL_DIR="$(cd "$(dirname "$0")" && pwd)"
-RENDER="$HOME/.claude/skills/excalidraw-diagram/references/render_excalidraw.py"
+RENDER="$SKILL_DIR/render/render_excalidraw.py"
 EXCALIDRAW_DIR="$SKILL_DIR/output/excalidraw"
 PNG_DIR="$SKILL_DIR/output/png"
 
 mkdir -p "$EXCALIDRAW_DIR" "$PNG_DIR"
 
 echo "=== Generating .excalidraw ==="
-for gen in gantt timeline flowchart layered barchart mindmap; do
+for gen in gantt timeline flowchart layered barchart mindmap milestone stepper cardgrid matrix table profile; do
   script="$SKILL_DIR/generators/${gen}.js"
   if [ -f "$script" ]; then
     node "$script" 2>&1 | sed "s/^/  /"

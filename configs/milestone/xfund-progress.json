@@ -1,0 +1,32 @@
+{
+  "title": "里程碑推进进度",
+  "items": [
+    {
+      "name": "跨模块沟通+内审",
+      "date": "2.1-2.28",
+      "color": "purple"
+    },
+    {
+      "name": "kickoff 会议",
+      "date": "3.17",
+      "color": "green"
+    },
+    {
+      "name": "X-Fund前置项目",
+      "date": "3.1-4.30",
+      "color": "blue"
+    },
+    {
+      "name": "X-Fund 一期",
+      "subtitle": "需求设计、内审、评审",
+      "date": "3.2-3.31",
+      "color": "purple"
+    },
+    {
+      "name": "关联方需求评审+排期确认",
+      "date": "3.15-3.31",
+      "color": "teal",
+      "width": 220
+    }
+  ]
+}

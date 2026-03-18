@@ -1,0 +1,52 @@
+{
+  "title": "i18n Plugin 演示流程",
+  "subtitle": "从全景到闭环的四阶段演示路线",
+  "style": "sketch",
+  "layout": {
+    "canvasWidth": 1400,
+    "paddingX": 140,
+    "circleY": 175,
+    "circleR": 46,
+    "titleFontSize": 20,
+    "titleGap": 24,
+    "tagGap": 10,
+    "descGap": 14,
+    "descMaxW": 220,
+    "descFontSize": 14,
+    "connectorW": 5
+  },
+  "steps": [
+    {
+      "icon": "1",
+      "title": "开场总览",
+      "tag": "飞书 + workflow",
+      "tagColor": "blue",
+      "color": "blue",
+      "desc": "飞书文档介绍背景\nworkflow-v3.html 全景图"
+    },
+    {
+      "icon": "2",
+      "title": "日常编码体验",
+      "tag": "F1 - F4",
+      "tagColor": "green",
+      "color": "green",
+      "desc": "内联标注 · 悬停预览\n跳转定义 · 智能补全"
+    },
+    {
+      "icon": "3",
+      "title": "扫描系列",
+      "tag": "F8 / F9 / F16",
+      "tagColor": "orange",
+      "color": "orange",
+      "desc": "未使用 Key · 硬编码检测\n违禁词扫描"
+    },
+    {
+      "icon": "4",
+      "title": "导出→导入闭环",
+      "tag": "F11 → F15",
+      "tagColor": "purple",
+      "color": "purple",
+      "desc": "导出变更 → 查缺失\n改 Excel → 导入 → 验证"
+    }
+  ]
+}

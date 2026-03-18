@@ -1,0 +1,44 @@
+{
+  "title": "导出→导入闭环 Demo",
+  "style": "sketch",
+  "layout": {
+    "centerX": 520,
+    "startY": 100,
+    "nodeW": 240,
+    "nodeH": 65,
+    "diamondW": 260,
+    "diamondH": 120,
+    "gapY": 45,
+    "branchOffsetX": 300,
+    "legendX": 820,
+    "legendY": 110
+  },
+  "nodes": [
+    { "id": "f11", "type": "rect", "text": "F11 导出\n变更 Key", "color": "blue", "fontSize": 16 },
+    { "id": "excel", "type": "rect", "text": "生成\nExcel 文件", "color": "teal", "fontSize": 16 },
+    { "id": "f13a", "type": "diamond", "text": "F13 查\n缺失翻译", "color": "orange", "fontSize": 16 },
+    { "id": "count", "type": "rect", "text": "记录缺失数量\n（如 42 条）", "color": "orange", "branch": true, "branchDirection": "right", "width": 200, "height": 60, "fontSize": 15 },
+    { "id": "edit", "type": "rect", "text": "编辑 Excel\n补翻译", "color": "purple", "fontSize": 16 },
+    { "id": "f15", "type": "rect", "text": "F15 导入\nExcel", "color": "green", "fontSize": 16 },
+    { "id": "preview", "type": "rect", "text": "预览变更\n新增 / 更新 / 跳过", "color": "green", "branch": true, "branchDirection": "right", "width": 220, "height": 60, "fontSize": 15 },
+    { "id": "f13b", "type": "diamond", "text": "F13 再次\n验证", "color": "blue", "fontSize": 16 },
+    { "id": "result", "type": "rect", "text": "缺失减少\n42 → 0  ✓", "color": "green", "branch": true, "branchDirection": "right", "width": 180, "height": 60, "fontSize": 16 }
+  ],
+  "edges": [
+    { "from": "f11", "to": "excel" },
+    { "from": "excel", "to": "f13a" },
+    { "from": "f13a", "to": "count", "label": "统计", "color": "orange", "direction": "right" },
+    { "from": "f13a", "to": "edit" },
+    { "from": "edit", "to": "f15" },
+    { "from": "f15", "to": "preview", "label": "预览", "color": "green", "direction": "right" },
+    { "from": "f15", "to": "f13b" },
+    { "from": "f13b", "to": "result", "label": "对比", "color": "green", "direction": "right" }
+  ],
+  "legend": [
+    { "label": "导出", "color": "blue" },
+    { "label": "翻译产物", "color": "teal" },
+    { "label": "缺失检测", "color": "orange", "shape": "diamond" },
+    { "label": "人工操作", "color": "purple" },
+    { "label": "导入验证", "color": "green" }
+  ]
+}

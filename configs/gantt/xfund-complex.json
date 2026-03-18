@@ -1,0 +1,135 @@
+{
+  "title": "X-Fund 项目排期",
+  "subtitle": "2026 Q1-Q3  |  前置项目 → 一期 → 二期",
+  "style": "sketch",
+  "today": "2026-03-16",
+  "timeRange": ["2026-01-28", "2026-07-15"],
+  "layout": {
+    "canvasWidth": 2400,
+    "labelWidth": 200,
+    "paddingRight": 40,
+    "rowHeight": 76,
+    "barHeight": 40,
+    "barFontSize": 13,
+    "barPad": 4,
+    "dateFontSize": 10,
+    "subRowHeight": 44,
+    "subBarHeight": 28,
+    "subBarFontSize": 10,
+    "phaseH": 48,
+    "phaseGap": 14,
+    "separatorWidth": 2,
+    "weeklyGrid": true,
+    "columnLabelAlign": "right",
+    "columnDescFontSize": 10,
+    "axisExtend": true,
+    "phasePlacement": "columns"
+  },
+  "columns": [
+    { "label": "202602", "date": "2026-02-01", "desc": "架构设计" },
+    { "label": "202603", "date": "2026-03-01", "desc": "前置项目启动" },
+    { "label": "202604", "date": "2026-04-01", "desc": "一期启动" },
+    { "label": "202605", "date": "2026-05-01", "desc": "一期测试/二期启动" },
+    { "label": "202606", "date": "2026-06-01", "desc": "二期研发测试" },
+    { "label": "202607", "date": "2026-07-01", "desc": "" }
+  ],
+  "phases": [
+    { "name": "架构 & 前置", "color": "purple", "startCol": "202602", "endCol": "202604" },
+    { "name": "一期交付", "color": "blue", "startCol": "202604", "endCol": "202606" },
+    { "name": "二期交付", "color": "orange", "startCol": "202606", "endCol": "202607" }
+  ],
+  "legend": [
+    { "label": "需求/评审", "color": "yellow" },
+    { "label": "技术设计", "color": "purple" },
+    { "label": "研发", "color": "blue" },
+    { "label": "联调", "color": "teal" },
+    { "label": "测试", "color": "orange" }
+  ],
+  "separators": [0, 4, 6],
+  "groupBackgrounds": true,
+  "groups": [
+    {
+      "name": "产品架构/技术架构\n设计",
+      "tasks": [
+        { "name": "产品+技术架构 讨论与设计", "start": "2026-02-01", "end": "2026-02-28", "color": "gray", "startLabel": "2.1", "endLabel": "2.28" }
+      ]
+    },
+    {
+      "name": "前置: 数币服务拆分",
+      "tasks": [
+        { "name": "技术设计", "start": "2026-02-24", "end": "2026-02-28", "color": "purple" },
+        { "name": "研发", "start": "2026-03-02", "end": "2026-03-24", "color": "blue", "startLabel": "3.2", "endLabel": "3.24" },
+        { "name": "联调", "start": "2026-03-25", "end": "2026-03-31", "color": "teal" },
+        { "name": "测试", "start": "2026-04-01", "end": "2026-04-29", "color": "orange", "startLabel": "4.1", "endLabel": "上线 4.30" }
+      ]
+    },
+    {
+      "name": "前置: 资金中台建设",
+      "tasks": [
+        { "name": "技术设计", "start": "2026-02-24", "end": "2026-02-28", "color": "purple" },
+        { "name": "研发", "start": "2026-03-02", "end": "2026-03-24", "color": "blue", "startLabel": "3.2", "endLabel": "3.24" },
+        { "name": "联调", "start": "2026-03-25", "end": "2026-03-31", "color": "teal" },
+        { "name": "原子层测试", "start": "2026-04-01", "end": "2026-04-20", "color": "orange", "startLabel": "4.1", "endLabel": "上线 4月下旬" }
+      ]
+    },
+    {
+      "name": "前置: meti幂等支持\n(mt5)",
+      "tasks": [
+        { "name": "技术设计", "start": "2026-02-24", "end": "2026-02-28", "color": "purple" },
+        { "name": "研发", "start": "2026-03-02", "end": "2026-03-24", "color": "blue", "startLabel": "3.2", "endLabel": "3.24" },
+        { "name": "联调", "start": "2026-03-25", "end": "2026-03-31", "color": "teal" },
+        { "name": "测试", "start": "2026-04-01", "end": "2026-04-29", "color": "orange", "startLabel": "4.1", "endLabel": "上线 4.30" }
+      ]
+    },
+    {
+      "name": "前置: 划转、调整独立",
+      "tasks": [
+        { "name": "技术设计", "start": "2026-02-24", "end": "2026-02-28", "color": "purple" },
+        { "name": "研发", "start": "2026-03-02", "end": "2026-03-24", "color": "blue", "startLabel": "3.2", "endLabel": "3.24" },
+        { "name": "联调", "start": "2026-03-25", "end": "2026-03-31", "color": "teal" },
+        { "name": "测试", "start": "2026-04-01", "end": "2026-04-29", "color": "orange", "startLabel": "4.1", "endLabel": "上线 4.30" }
+      ]
+    },
+    {
+      "name": "一期: 法币资金账户\n开户/出入金/转账",
+      "tasks": [
+        { "name": "需求设计+内审", "start": "2026-03-02", "end": "2026-03-16", "color": "yellow", "startLabel": "3.2", "endLabel": "3.16" },
+        { "name": "需求评审", "start": "2026-03-17", "end": "2026-03-31", "color": "yellow", "startLabel": "3.17", "endLabel": "3.31" },
+        { "name": "技术方案", "start": "2026-04-01", "end": "2026-04-08", "color": "purple", "startLabel": "4.1", "endLabel": "4.8" },
+        { "name": "研发+联调", "start": "2026-04-09", "end": "2026-04-30", "color": "blue", "startLabel": "4.9", "endLabel": "4.30" },
+        { "name": "测试", "start": "2026-05-01", "end": "2026-05-30", "color": "orange", "startLabel": "5.1", "endLabel": "上线 5.31" }
+      ]
+    },
+    {
+      "name": "一期: 技术前置\n框架搭建",
+      "tasks": [
+        { "name": "技术前置框架搭建", "start": "2026-03-13", "end": "2026-03-24", "color": "purple", "startLabel": "3.13", "endLabel": "3.24" }
+      ]
+    },
+    {
+      "name": "二期: 法币资金账户\n兑换",
+      "tasks": [
+        { "name": "需求设计、评审", "start": "2026-04-01", "end": "2026-04-30", "color": "yellow", "startLabel": "4.1", "endLabel": "4.30" },
+        { "name": "技术方案", "start": "2026-05-01", "end": "2026-05-10", "color": "purple", "startLabel": "5.1", "endLabel": "5.10" },
+        { "name": "研发+联调", "start": "2026-05-11", "end": "2026-06-10", "color": "blue", "startLabel": "5.11", "endLabel": "6.10" },
+        { "name": "测试", "start": "2026-06-11", "end": "2026-06-25", "color": "orange", "startLabel": "6.11", "endLabel": "上线 6.30" }
+      ]
+    },
+    {
+      "name": "二期: 合约账户\n开户/划转",
+      "tasks": [
+        { "name": "需求设计+评审", "start": "2026-04-15", "end": "2026-04-30", "color": "yellow", "startLabel": "4.15" },
+        { "name": "研发+联调", "start": "2026-05-01", "end": "2026-05-24", "color": "blue", "startLabel": "5.1", "endLabel": "5.24" },
+        { "name": "测试", "start": "2026-05-25", "end": "2026-06-09", "color": "orange", "startLabel": "5.25", "endLabel": "上线 6.10" }
+      ]
+    },
+    {
+      "name": "二期: 法币/合约\n账户对账",
+      "tasks": [
+        { "name": "需求设计+评审", "start": "2026-05-10", "end": "2026-05-31", "color": "yellow", "startLabel": "5.10", "endLabel": "5.31" },
+        { "name": "研发+联调", "start": "2026-06-01", "end": "2026-06-20", "color": "blue", "startLabel": "6.1", "endLabel": "6.20" },
+        { "name": "测试", "start": "2026-06-21", "end": "2026-06-30", "color": "orange", "startLabel": "6.21", "endLabel": "上线 7月初" }
+      ]
+    }
+  ]
+}

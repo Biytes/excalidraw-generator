@@ -10,9 +10,9 @@
  *   node mindmap.js wallet-sdk-modules   → 渲染指定配置
  */
 
-const fs = require('fs');
-const path = require('path');
-const { resetSeed, setStyle, getColor, text, rect, line, wrapExcalidraw } = require('../lib/elements');
+const { resetSeed, setStyle, getColor, estimateTextWidth, cubicBezier, sCurvePoints, text, rect, line, wrapExcalidraw } = require('../lib/elements');
+const { titleBlock } = require('../lib/components');
+const { runGenerator } = require('../lib/cli');
 
 const DEFAULT_LAYOUT = {
   startX: 60,
@@ -26,34 +26,9 @@ const DEFAULT_LAYOUT = {
   curveSteps: 12,    // 曲线采样点数（越大越平滑）
 };
 
-// 三次贝塞尔曲线采样
-function cubicBezier(t, p0, p1, p2, p3) {
-  const u = 1 - t;
-  return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
-}
-
-// 生成 S 形曲线点（Markmap 风格）
-function sCurvePoints(x0, y0, x1, y1, steps) {
-  const pts = [];
-  // 控制点：水平拉出 60% 距离，形成 S 形
-  const cx = (x1 - x0) * 0.6;
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const px = cubicBezier(t, x0, x0 + cx, x1 - cx, x1);
-    const py = cubicBezier(t, y0, y0, y1, y1);
-    pts.push([px - x0, py - y0]);
-  }
-  return pts;
-}
-
-// 估算文字宽度
-function estimateTextWidth(str, fontSize) {
-  // 中文字符约 fontSize 宽，英文约 0.6 * fontSize
-  let w = 0;
-  for (const ch of str) {
-    w += ch.charCodeAt(0) > 127 ? fontSize : fontSize * 0.62;
-  }
-  return w + 24; // padding
+// 节点宽度估算（含 padding，mindmap 专用）
+function estimateNodeWidth(str, fontSize) {
+  return estimateTextWidth(str, fontSize) + 24; // padding
 }
 
 function generateMindmap(config) {
@@ -70,7 +45,7 @@ function generateMindmap(config) {
     const isRoot = level === 0;
     const fontSize = isRoot ? L.rootFontSize : L.nodeFontSize;
     const minW = isRoot ? L.nodeW + 40 : L.nodeW;
-    const textW = estimateTextWidth(node.text, fontSize);
+    const textW = estimateNodeWidth(node.text, fontSize);
     return Math.max(minW, textW);
   }
 
@@ -133,12 +108,8 @@ function generateMindmap(config) {
   }
 
   // 标题
-  if (config.title) {
-    const tw = config.title.length * 16;
-    elements.push(text('title', 400 - tw / 2, 10, tw, 30, config.title, {
-      fontSize: 24, fontFamily: 1, color: '#1e1e1e',
-    }));
-  }
+  const tb = titleBlock('mm', 400, 10, config.title, null, { titleFontSize: 24 });
+  elements.push(...tb.elements);
 
   const treeH = calcHeight(root);
   const treeStartY = config.title ? 60 : L.startY;
@@ -151,26 +122,5 @@ module.exports = { generateMindmap };
 
 // ─── CLI ───
 if (require.main === module) {
-  const configsDir = path.join(__dirname, '..', 'configs', 'mindmap');
-  const outputDir = path.join(__dirname, '..', 'output', 'excalidraw');
-  if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
-
-  const arg = process.argv[2];
-  let files = [];
-  if (!arg) {
-    if (!fs.existsSync(configsDir)) { console.log('  No mindmap configs'); process.exit(0); }
-    files = fs.readdirSync(configsDir).filter(f => f.endsWith('.json')).map(f => ({ name: f.replace('.json', ''), path: path.join(configsDir, f) }));
-  } else if (fs.existsSync(arg)) {
-    files = [{ name: path.basename(arg, '.json'), path: arg }];
-  } else if (fs.existsSync(path.join(configsDir, `${arg}.json`))) {
-    files = [{ name: arg, path: path.join(configsDir, `${arg}.json`) }];
-  } else { console.error(`Not found: ${arg}`); process.exit(1); }
-
-  files.forEach(({ name, path: fp }) => {
-    const config = JSON.parse(fs.readFileSync(fp, 'utf-8'));
-    const result = generateMindmap(config);
-    const out = path.join(outputDir, `mindmap-${name}.excalidraw`);
-    fs.writeFileSync(out, JSON.stringify(result, null, 2));
-    console.log(`  mindmap-${name}: ${result.elements.length} elements`);
-  });
+  runGenerator('mindmap', generateMindmap);
 }

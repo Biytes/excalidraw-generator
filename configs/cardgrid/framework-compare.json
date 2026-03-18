@@ -1,0 +1,59 @@
+{
+  "title": "前端框架选型",
+  "subtitle": "2026 Q1 技术评估",
+  "columns": 2,
+  "cards": [
+    {
+      "icon": "⚛️",
+      "title": "React",
+      "tag": "主流",
+      "tagColor": "blue",
+      "color": "blue",
+      "bullets": [
+        "生态最丰富，社区最大",
+        "JSX 有一定学习成本",
+        "性能需手动优化 (memo/callback)",
+        "Server Components 是未来方向"
+      ]
+    },
+    {
+      "icon": "💚",
+      "title": "Vue",
+      "tag": "推荐",
+      "tagColor": "green",
+      "color": "green",
+      "bullets": [
+        "渐进式框架，上手快",
+        "中文文档和社区最好",
+        "模板语法直观易读",
+        "Composition API 表达力强"
+      ]
+    },
+    {
+      "icon": "🔶",
+      "title": "Svelte",
+      "tag": "新锐",
+      "tagColor": "orange",
+      "color": "orange",
+      "bullets": [
+        "编译时框架，无运行时",
+        "Bundle 体积最小",
+        "语法最简洁",
+        "生态和社区还在成长期"
+      ]
+    },
+    {
+      "icon": "🅰️",
+      "title": "Angular",
+      "tag": "企业级",
+      "tagColor": "red",
+      "color": "red",
+      "bullets": [
+        "全家桶，开箱即用",
+        "TypeScript 原生支持",
+        "学习曲线最陡",
+        "适合大团队、长期维护项目"
+      ]
+    }
+  ]
+}
