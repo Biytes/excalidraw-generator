@@ -68,6 +68,16 @@ render/             ← Playwright 渲染器
 9. **line() bg 支持** — 填充多边形（hexagon/parallelogram）的基础
 10. **cubicBezier/sCurvePoints 共享** — 从 mindmap 提取到 elements.js，curvedArrow 复用
 
+## 变更纪律
+
+**每次改 layout-render.js / layout.js / node-types 后，必须同步：**
+1. `node output/layout-render.js` — 全量验证通过
+2. 渲染受影响的 PNG：`cd render && uv run python render_excalidraw.py ...`
+3. **新增/删除 case → 更新 `output/gallery.html` 的 `layoutTestFiles` 数组**
+4. 更新 `.context/state.md`
+
+不做第 3 步 = gallery 和实际产出不同步，下次看 gallery 会困惑。
+
 ## 隐式依赖
 
 - **渲染器**：`render/render_excalidraw.py`（Playwright chromium）
@@ -86,3 +96,4 @@ render/             ← Playwright 渲染器
 - groupBackgrounds 默认行为：undefined = 不渲染（`!gbConfig` return），必须显式设 true 或数组才启用
 - 月份竖虚线用硬编码颜色（light:#c0c0c0, dark:#555），themeColor('grid') 太淡看不见
 - barPad 相邻检测：只有 end===start（同一天）才去 pad，差 1 天的保留间隙反映真实时间
+- **箭头端点 gap 必须 ≥ 8**：Excalidraw arrowhead 约 10px，gap<8 箭头底座会视觉穿入节点。defaultGetPort gap=8（2026-03-19 修复）

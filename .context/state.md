@@ -484,6 +484,167 @@ lib/node-types/
 ### t1 milestone 碰撞修复
 - 日期标签碰撞检测增加 milestone 位置感知，避免 bar 日期和 milestone 标签重叠
 
+## Round 7: 全面校对修复 + 压力验证 (2026-03-18)
+
+**Plan**: `~/.claude/plans/linked-zooming-cloud.md`
+
+### Phase 1: Config 层修复 ✓
+- f4 ecommerce: c_cancel 从 col:-1 移到 col:2，消除负列
+- f5 microservice: svc→topic 边改实线红色（去掉 dashed），跨组更醒目
+- f9 event-driven: cross-subscribe 虚线从 gray 改 orange/purple，区分度好
+
+### Phase 2: 引擎层修复 ✓
+
+| Fix | 文件 | 内容 |
+|-----|------|------|
+| autoPort 对角线 L-bend | layout.js autoPort() | 缓坡→水平出+垂直入(right→top)；陡坡→垂直出+水平入。消除"贴边走"的丑 L-bend |
+| Phase 2b fan-in 行感知 | layout.js distributePortOffsets | 左侧来源跨行（上+下都有）→ 按行分散到 top/bottom，不再全挤 left |
+| fan-in spacing 动态上限 | layout.js Phase 3 | `min(span/(n+1), 30)` → `min(effectiveSpan/(n+1), effectiveSpan*0.3)` + portSpreadRange 感知 |
+| snapToOrthogonal | layout.js | A* 首尾段 snap 到正交，消除 8px 精度微偏移 |
+| isBackEdge 扩展 | layout.js | `backEdgeSide` 也视为 back-edge（之前只认 `backEdge: true`） |
+| back-edge 不参与端口分散 | layout.js Phase 1 + route() | Phase 1 跳过 back-edge → null edgePorts；route() 中 back-edge 优先处理，在 null check 之前 |
+
+### Phase 3: 5 个压力验证 case ✓
+
+| Case | 场景 | 结果 |
+|------|------|------|
+| flow-wide-fanout | 1→6 + 6→1 | ✅ fan-out/fan-in 分散正常 |
+| flow-deep-chain | 8 级串行 + 2 回退 | ✅ 两条 back-edge 走右侧互不重叠 |
+| flow-cross-group | 3 group + 跨组对角 | ✅ 跨组路由正确 |
+| gantt-dense | 23 bar 密排 | ⚠️ 预期退化（极短 bar 文字截断） |
+| gantt-mixed | 主任务+子任务+milestone | ✅ 可变行高 + milestone 渲染正确 |
+
+### Phase 4: 验证通过 ✓
+- 33 case 全部生成通过
+- routing spec 全过
+- 关键 case PNG 目视检查通过
+
+### 总 case 数：33（原 28 + 新增 5 压力测试）
+
+### LOOP-PROMPT.md 已更新
+- 从"place 策略扩展"更新为"质量打磨 loop"
+- 包含完整的检查清单、引擎核心机制说明、debug 指南
+
+### Round 7.1 视觉修复 (2026-03-18)
+
+**Fix 列表**：
+1. 副标题和 group 标签重叠（5 config startY 60→80/100）
+2. flow-ecommerce 底部断裂（c5/c6 行号 8,9→7,8）
+3. flow-release back-edge 穿 Test（rowGap 50→60）
+4. gantt-mixed milestone 裁切（padX 60→100）
+5. 日期标签间距（barBottom+2→+6）
+
+**新增 8 个 case**（总 37 case）：
+- 压力测试 5: flow-wide-fanout, flow-deep-chain, flow-cross-group, gantt-dense, gantt-mixed
+- 随机生成 4: flow-state-machine, flow-nested-groups, flow-horizontal, gantt-overlap
+  - flow-horizontal ✅ 质量好
+  - gantt-overlap ✅ 质量好
+  - flow-state-machine ⚠️ back-edge 穿 Error 区域（config 问题）
+  - flow-nested-groups ⚠️ outer group 包住标题（config 问题）
+
+### 待做：Config 约束规则 + Validator (2026-03-18)
+
+**根因分析**：引擎本身 OK，问题在 config 编写没有约束。AI（包括我自己）写 config 时在猜参数值，频繁踩坑。
+
+**Plan**：并行做 A+B
+- A: 把 config 约束规则写到 docs/layout-config-guide.md（已有旧版，需要重写）
+- B: 在 layout.js 加 validateConfig() 函数，自动检测常见 config 错误
+- 规则定义一条，validator 实现一条，同步推进
+
+**已知约束规则（已文档化 docs/layout-config-guide.md + 已代码化 layout.js validateConfig）**：
+1. C1: 有 row:0 group 时 startY ≥ 100
+2. C2: group rows 不能用负数
+3. C3: backEdgeSide 选空旷侧
+4. C4: 有 milestone 时 padX ≥ 80
+5. C5: 嵌套 group 起始行不能相同
+6. C6: 同格不能有两个节点（仅 grid）
+7. C7: 边引用的节点必须存在
+
+## ✅ 已解决：箭头曲线化问题 (2026-03-18)
+
+### 误判经过
+一度以为是 Excalidraw 0.18 版本问题（多点 arrow 渲染成 spline）。尝试 densifyOrthogonalPts、elbowed:true、pin 版本到 0.17/0.16 均失败或有副作用。
+
+### 实际根因
+1. **autoPort 对角线端口选择不当**（已修 → right→top L-bend）
+2. **densifyOrthogonalPts 给多点箭头加了多余中间点**（已回滚）
+3. Excalidraw 0.18 + `roundness: null` 渲染直角 L-bend 是**正常的**，无需改版本或改 line+arrowhead
+
+### 当前状态
+- `roundness: null` 在 0.18 下正确渲染直角折线 ✅（已用对照实验验证）
+- densify 回滚后 arch-layered / flow-cicd 等复杂图恢复正常 ✅
+- `densifyOrthogonalPts` 死代码已从 elements.js 删除 ✅
+
+### 已完成且有效的改动（保留）
+- autoPort 对角线 L-bend：right→top（不再 right→left 贴边走）
+- Phase 2b fan-in 行感知：左侧来源跨行 → top/bottom 分散
+- back-edge 不参与端口分散 + isBackEdge 扩展 backEdgeSide
+- snapToOrthogonal（A* 首尾段正交化）
+- validateConfig C1-C7 ✅（15 个 config issue 全部修复，0 violations）
+- 5 压力测试 + 4 随机生成 case（共 37 case）
+- gallery.html 同步 + AGENTS.md gallery 纪律
+- LOOP-PROMPT.md 更新
+
+### 关键文件
+- `~/.claude/plans/linked-zooming-cloud.md` — 方案详情
+- `render/render_template.html` — 渲染器（不改，保持 unpinned 0.18）
+
+## 待修 Routing 问题 (2026-03-18 校对)
+
+| 问题 | 位置 | 严重度 | 修法 |
+|------|------|--------|------|
+| fan-out/fan-in 在 parallel group 边界交叉 | flow-cicd | 中 | Phase 2 端口分配：Build fan-out 走 top/bottom 不走 right 分叉 |
+| 1→4 fan-out 路径挤在一起 | flow-etl | 中 | Source DB 多目标不同行时分散端口 |
+| 回退虚线和正向线重叠 | flow-release | 小 | backEdge 偏移间距加大（30→50） |
+| 跨组边穿过 group 标签文字 | flow-microservice | 中 | group 标签避让（标签下移或边路由上移） |
+
+### 已确认 OK 的
+- flow-payment ✅（经典流程，路由质量好）
+- flow-approval ✅（多级审批+驳回，routing spec 通过）
+- flow-event-driven ✅（cross-subscribe 对角线干净）
+- flow-ecommerce ⚠️（之前有 o2→o3 绕行问题，待验证）
+- gantt 系列 ✅（gantt-timeline/sprint/product-launch/xfund/app-refactor 视觉质量和原 generator 接近）
+
+### 已完成的校对改名清理
+- PNG 语义化改名完成（flow-*/gantt-*/arch-*/bar-*/tree-*/grid-*/profile-*）
+- 废文件全部清理（spike JS + bak + 废 PNG + png-drafts/）
+- gallery.html 更新（新名字 + 路径修复 + 更新时间）
+- Node Type Registry 架构重构完成（11 files in lib/node-types/）
+- milestone 渲染改版（日期上方 + 标签右侧）
+
+## Quality Cleanup 完成 (2026-03-19)
+
+### 已完成
+1. **死代码清理** — `densifyOrthogonalPts` 从 elements.js 删除
+2. **15 个 config issue 全部修复** — 0 violations
+   - C1 (startY): route-L3-fanout3, flow-ecommerce, flow-etl, arch-layered → startY ≥ 100
+   - C3 (backEdgeSide): flow-release → 改 right; flow-state-machine → 重构布局(idle 独占 row:0)
+   - C4 (padX): 8 个 gantt config → padX ≥ 80
+   - C2 (neg rows): flow-nested-groups → 所有节点下移 1 row，outer group rows:[0,3]
+3. **37/37 case 全部通过** — routing spec 全过
+4. **全量渲染 + 审图** — 37 个 layout case + 所有 generator case 渲染成功
+
+### 全量审图完成 (2026-03-19)
+- **37/37 逐张过 14 项检查清单**
+- **32 clean pass + 5 已知/预期瑕疵**
+- **0 新发现 P0/P1 问题**
+- 审图记录：`output/audit-issues.md`
+
+### 修复 (2026-03-19 batch 2)
+- **端点 gap 3→8**：lib/node-types/index.js defaultGetPort — 箭头不再穿入节点
+- **cloud 位置**：flow-microservice ext_pay col:4→2 + padY 120 — 云朵不再裁切
+- **ETL fan-out**：src→e2 fromPort top→right — 出口分散到 3 方向
+
+### 新增 10 个随机 case (2026-03-19) → 总 47 case
+flow-oauth, arch-hexagonal, flow-error-cascade, grid-skill-matrix, tree-design-system,
+bar-api-latency, flow-saga, gantt-db-migration, flow-bluegreen, profile-project
+覆盖：OAuth2 流程、六角架构、错误级联、技能矩阵、组件树、延迟柱状、Saga 事务、DB 迁移甘特、蓝绿部署、项目概况卡
+
+### 已知可接受瑕疵（延期）
+- P2: flow-wide-fanout — 6→1 fan-in 到 Aggregator 拥挤（压力测试预期）
+- P2: gantt-dense — 极短 bar 文字截断（预期行为）
+- P2: flow-event-driven — cross-subscribe 交叉（语义正确）
+
 ## 计划文件
 ~/we-the-best/plans/2026-03/skill/0317-excalidraw-composition-engine.md
 ~/we-the-best/plans/2026-03/skill/0317-arrow-routing-fix.md

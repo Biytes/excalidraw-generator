@@ -251,6 +251,70 @@ layout: { colGap: 50, rowGap: 80, padX: 40, padY: 40, startY: 60 }
 
 ---
 
+## 硬约束规则（违反 = 必出 bug）
+
+以下规则由 `validateConfig(config)` 自动检查。违反任何一条都会产生视觉问题。
+
+### C1: startY 最小值
+
+```
+有 group 包含 row:0 → startY ≥ 100
+无 row:0 group           → startY ≥ 60
+```
+
+**原因**：titleBlock 占 ~55px（标题 + 副标题）。group row:0 的标签画在 startY 附近。startY < 100 时两者重叠。
+
+### C2: group rows 非负
+
+```
+group.rows[0] >= 0 && group.rows[1] >= 0
+```
+
+**原因**：row:-1 会让 group 框扩展到标题区域上方，标题被框包住。
+
+### C3: backEdgeSide 选空旷侧
+
+```
+backEdgeSide: 'left'  → 目标节点左侧没有同行节点
+backEdgeSide: 'right' → 目标节点右侧没有同行节点
+```
+
+**原因**：back-edge 路径从指定侧绕行。如果那侧有节点，路径会穿过节点区域。
+
+### C4: milestone 右侧 padding
+
+```
+有 milestone 节点 → padX ≥ 80（标签在菱形右侧，需要额外空间）
+```
+
+**原因**：milestone 的 label 渲染在菱形右侧，padX 不够会导致标签被画布右边缘裁切。
+
+### C5: 嵌套 group 间距
+
+```
+outer group 的 rows 范围 ≥ inner group 的 rows 范围
+outer group 行数比 inner group 至少多 1（给标签留空间）
+```
+
+**原因**：outer group 标签和 inner group 标签都画在左上角，行范围相同时必然重叠。
+
+### C6: 同行节点不超过列数
+
+```
+同一 row 的节点数 ≤ max(col) + 1
+同一 row 不能有两个节点占相同 col
+```
+
+**原因**：两个节点占同一格 = 完全重叠。
+
+### C7: 边引用的节点必须存在
+
+```
+每条 edge 的 from 和 to 都必须在 nodes 中存在
+```
+
+**原因**：引用不存在的节点会导致路由崩溃。
+
 ## Config 编写 Checklist
 
 写完 config 后自查：
