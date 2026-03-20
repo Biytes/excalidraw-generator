@@ -48,8 +48,8 @@
 | pill | ✅ | event-driven, microservice | 消息 topic |
 | cylinder | ✅ | etl, microservice | 数据库 |
 | cloud | ✅ | microservice | 外部服务，支持多行文本 |
-| hexagon | ❌ | — | 流程图中未使用，仅原子层支持 |
-| parallelogram | ❌ | — | 流程图中未使用，仅原子层支持 |
+| hexagon | ✅ | user-journey(Prepare Data), data-pipeline(Merge/Clean/Transform), api-sequence(Auth Check) | 六边形处理节点 |
+| parallelogram | ✅ | user-journey(User Input/Show Error), data-pipeline(CSV/API/Report/Output) | 平行四边形 I/O 节点 |
 
 ## 四、边特性
 
@@ -72,7 +72,7 @@
 | dashed boundary | ✅ | microservice, ecommerce | 虚线区域 |
 | 嵌套 group | ✅ | nested-groups | group 包 group |
 | colSpan 跨列节点 | ✅ | microservice(API Gateway) | 节点跨多列 |
-| 泳道(多角色) | ❌ | — | 客户/系统/第三方横向分道 |
+| 泳道(多角色) | ✅ | ticket-swimlane(Customer/Agent/System 三行) | 横向分道 + 跨道连线 |
 
 ## 六、路由算法
 
@@ -102,8 +102,8 @@
 | 蓝绿部署 | ✅ | bluegreen | 切换+回滚 |
 | Saga 分布式事务 | ✅ | saga | 正向+补偿 |
 | 错误级联 | ✅ | error-cascade | 级联失败 |
-| 用户旅程 | ❌ | — | 注册/购物端到端 |
-| API 调用序列 | ❌ | — | 前端→BFF→服务→DB |
+| 用户旅程 | ✅ | user-journey | 注册流程：hexagon+parallelogram+决策回环 |
+| API 调用序列 | ✅ | api-sequence | 6 级垂直链 + 侧向服务 + 分层 group |
 | 数据库 ER | ❌ | — | 实体关系图 |
 
 ---

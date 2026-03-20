@@ -335,6 +335,12 @@ const layoutTestGroups = [
     { name: 'tree-webdev',        desc: 'Web Development — treePlace 思维导图' },
     { name: 'profile-developer',  desc: 'Developer Profile — freePlace 5 sections 30 nodes' },
   ]},
+  { key: 'capability-verify', label: 'Capability Verification (功能清单验证)', color: '#20c997', items: [
+    { name: 'flow-user-journey',    desc: '用户注册旅程 — hexagon + parallelogram + 决策回环' },
+    { name: 'flow-api-sequence',    desc: 'API 调用序列 — 垂直链 + 侧向服务 + 分层 group' },
+    { name: 'flow-ticket-swimlane', desc: '客服工单泳道 — 客户/客服/系统 三行 + 跨道连线' },
+    { name: 'flow-data-pipeline',   desc: '数据处理管道 — parallelogram I/O + hexagon 处理 + 3→1→3' },
+  ]},
   { key: 'pressure', label: 'Pressure Tests', color: '#ff6b6b', items: [
     { name: 'flow-wide-fanout',   desc: '1→6 宽 fan-out + 6→1 fan-in' },
     { name: 'flow-deep-chain',    desc: '8 级串行 + 2 条回退 (跨 4 行)' },
@@ -387,10 +393,6 @@ const layoutTestGroups = [
     { name: 'gantt-db-migration', desc: '数据库迁移甘特 (双写→验证→切换)' },
     { name: 'flow-bluegreen',     desc: '蓝绿部署 + rollback back-edge' },
     { name: 'flow-error-cascade', desc: '错误处理级联 (retry → circuit breaker → fallback)' },
-    { name: 'flow-user-journey',   desc: '用户注册旅程 — hexagon + parallelogram + 决策回环' },
-    { name: 'flow-api-sequence',   desc: 'API 调用序列 — 垂直链 + 侧向服务 + 分层 group' },
-    { name: 'flow-ticket-swimlane', desc: '客服工单泳道 — 客户/客服/系统 三行 + 跨道连线' },
-    { name: 'flow-data-pipeline',  desc: '数据处理管道 — parallelogram I/O + hexagon 处理 + 3→1→3' },
     { name: 'grid-skill-matrix',  desc: '团队技能矩阵 5×5 (ellipse 等级)' },
     { name: 'tree-design-system', desc: '设计系统组件树 (Atomic Design 4 层 18 节点)' },
     { name: 'profile-project',    desc: '项目概况卡 5 section 21 节点' },

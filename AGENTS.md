@@ -80,6 +80,7 @@ render/             ← Playwright 渲染器
 4. 更新功能清单：`docs/flowchart-capabilities.md` / `docs/gantt-capabilities.md` / `docs/generator-capabilities.md`
 
 不做第 3 步 = gallery 和实际产出不同步，下次看 gallery 会困惑。
+**铁律：新增/修改任何图表 → 必须同步更新 gallery.html，不需要用户提醒。**
 
 ### E2E 验证脚本
 
