@@ -73,13 +73,23 @@ render/             ← Playwright 渲染器
 
 ## 变更纪律
 
-**每次改 layout-render.js / layout.js / node-types 后，必须同步：**
-1. `node output/layout-render.js` — 全量验证通过
+**每次改 layout-render.js / layout.js / node-types / generators 后，必须同步：**
+1. `./scripts/verify-all.sh` — E2E 全量验证（12 generator + 90 excalidraw + PNG 检查）
 2. 渲染受影响的 PNG：`cd render && uv run python render_excalidraw.py ...`
 3. **新增/删除 case → 更新 `output/gallery.html` 的 `layoutTestFiles` 数组**
-4. 更新 `.context/state.md`
+4. 更新功能清单：`docs/flowchart-capabilities.md` / `docs/gantt-capabilities.md` / `docs/generator-capabilities.md`
 
 不做第 3 步 = gallery 和实际产出不同步，下次看 gallery 会困惑。
+
+### E2E 验证脚本
+
+```bash
+./scripts/verify-all.sh          # 全量验证（生成 + 检查，不渲染）
+./scripts/verify-all.sh --render # 全量验证 + 重新渲染所有 PNG
+./scripts/verify-all.sh --quick  # 仅生成，静默检查
+```
+
+验证 3 步：layout-render.js 路由测试 → 12 generator 全量生成 → PNG 完整性检查。
 
 ## 隐式依赖
 
