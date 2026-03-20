@@ -253,8 +253,117 @@ Case 积累到足够多时，提取共性规则。
 
 ---
 
+## Case 17: Y-fork 路由 — 对称扇出的 Z-bend
+
+**场景**（f2）：Build → Unit Test / Lint，一源两目标，目标同列、一上一下，对称扇出。
+
+**问题**：L-bend 的弯折点在 target.x（目标左边缘），恰好与 group 虚线边框重叠。
+
+**正确做法**：fork 边用 Z-bend 路由，分叉点在源和目标的中间，远离 group 边框。
+`[0,0] → [midDx, 0] → [midDx, dy] → [dx, dy]`，midDx = dx * 0.5。
+
+**实现**：
+1. Phase 4 fork 检测（distributePortOffsets）：同源 + 同 fromSide + 目标同列 + 一上一下 → 标记为 forkEdge
+2. route() 中 forkEdges 优先走 Z-bend，跳过 L-bend
+
+**修复**：✓
+
+---
+
+## Case 18: 垂直端口组合的路由（perpendicular ports）
+
+**场景**（f5）：Order Service(col:1,row:2) → order.created(col:4,row:2)，同行横跨 3 列。用户想让箭头从 order.created 的 top port 进入（toPort:'top'）。
+
+**问题链**：
+1. `toPort:'top'` → dy ≈ -20px（仅半个节点高度差）
+2. 直线 snap 不触发（|dy|>16）→ L-bend candidate A 水平段穿过中间节点 → blocked
+3. 落到 A* → 8px 网格绕行 → 锯齿路径，视觉上与水平线无异
+
+**根因**：引擎缺少 perpendicular Z-bend 能力 — 当 fromSide 和 toSide 垂直时（如 right→top），没有专门的路由策略。
+
+**方案**：
+- Phase 1: 3-段 Z-bend `[0,0]→[midDx,0]→[midDx,dy]→[dx,dy]`，在 colGap 间隙拐弯
+- Phase 2: 4-段 escape-approach `[0,0]→[nearDx,0]→[nearDx,escDy]→[dx,escDy]→[dx,dy]`，越过障碍行上方再下来
+
+**关键细节**：
+- fracs 从 0.05 开始（不能 0.15+，colGap 通常 50-70px，dx 可达 500+，0.15*500=75px 会越过中间节点）
+- escape 方向由 toSide 决定：top → 往上逃逸（escDir=-1），bottom → 往下
+- 先清除源/目标节点的障碍格再检测，检测完恢复
+
+**状态**：✅ 已完成（2026-03-20）
+
+---
+
+## Case 19: 箭头方向和目标端口不匹配（same-axis arrowhead）
+
+**场景**（f8 ETL）：Source DB(col:0,row:2) → Extract Users(col:1,row:0)，fromPort:'top'，autoPort toSide='bottom'。箭头末段朝→但应该朝↑进入 bottom port。
+
+**问题链**：
+1. fromSide=top, toSide=bottom → 同轴（都是 V）
+2. L-bend candidate B: `[0,0]→[0,dy]→[dx,dy]` → 末段水平 → 箭头朝→
+3. 但 toSide=bottom 需要箭头朝↑（从下方进入 bottom port）
+4. 同类问题：src→e2, src→e4, trans→mon, trans→es
+
+**根因**：L-bend 是 2 段折线，同轴端口时末段必然在另一个轴上，箭头方向和端口方向垂直。
+
+**方案**：
+1. 新增 `checkSameAxisZBend` — 同轴端口用 3 段 Z-bend：首尾段都在端口轴上
+   - both V: `[0,0]→[0,midDy]→[dx,midDy]→[dx,dy]`
+   - both H: `[0,0]→[midDx,0]→[midDx,dy]→[dx,dy]`
+2. perpendicular Z-bend Phase 1 也有同类问题 — 删掉 Phase 1，统一用 4 段 escape-approach（末段和 toSide 同向）
+
+**关键细节**：
+- same-axis Z-bend 放在 L-bend 之前，优先匹配
+- L-bend 只处理 cross-axis（首段水平→末段垂直/首段垂直→末段水平），方向天然正确
+- perpendicular Z-bend escape distances 从 [40,60,80,100] 扩展到 [15,20,30,40,60,80,100]，覆盖短距离
+
+**状态**：✅ 已完成（2026-03-20）
+
+---
+
+## 视觉问题迭代方法论
+
+**解决视觉问题的标准循环：**
+
+```
+发现问题
+  ↓
+尝试 config 调整（toPort/fromPort/colGap/rowGap/拓扑调整）
+  ↓
+渲染验证
+  ↓
+config 能解决 → 记录 config 最佳实践 → 下一个问题
+config 解决不了 → 分析根因 → 改引擎代码
+  ↓
+渲染验证
+  ↓
+代码变更沉淀为引擎新能力 → 更新 cases
+  ↓
+下一个问题
+```
+
+**原则：**
+1. **config 优先** — 能用 JSON 解决的不改代码，用户有调整空间
+2. **代码兜底** — config 表达力不够时才改引擎，改完就是新能力
+3. **每轮验证** — 改了就渲染看效果，不凭想象
+4. **问题归档** — 每个 case 记录：场景 → 根因 → 方案 → 状态
+
+**config 层面可用的调整手段：**
+- `fromPort` / `toPort` — 强制端口方向
+- `backEdge: false` — 禁用自动回环检测，改走普通路由
+- `colGap` / `rowGap` — 增大间距解决拥挤
+- 拓扑调整（改 row/col）— 改变节点相对位置让 autoPort 选更好的方向
+
+**需要改代码的信号：**
+- config 改了但视觉无变化（说明引擎能力缺失）
+- 多个图都有同类问题（说明是系统性缺陷，不是个例）
+- 路径穿过障碍物（说明路由策略有盲区）
+
+---
+
 ## 待发现的 Case
 
 - 边与边交叉的通用解法
 - 嵌套分组内的边路由
 - 回环线太宽时如何收窄（f6 的 fixed_d→assign 回环线偏宽）
+- perpendicular Z-bend escape 高度的自适应计算（目前用固定 [40,60,80,100]，可优化为基于 rowGap 动态计算）

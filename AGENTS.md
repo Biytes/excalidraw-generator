@@ -84,6 +84,33 @@ render/             ← Playwright 渲染器
 - **运行时**：只需 Node.js，无 npm 依赖
 - **render.sh**：一键生成 + 渲染，`cd render && uv run python render_excalidraw.py`
 
+## 问题解决策略：不越级原则
+
+**核心思路**：先看产出能不能通过调整满足需求，再考虑改引擎代码。
+
+视觉问题的本质是"用户看到的图不对"。解决路径有多层，每层成本和爆炸半径不同：
+
+| 层级 | 手段 | 成本 | 爆炸半径 | 什么时候升级到下一层 |
+|------|------|------|----------|---------------------|
+| 0 | 不画图（文字/表格够了） | 0 | 0 | 文字说不清结构/关系 |
+| 1 | 调布局（挪节点 col/row） | 改 1 行 config | 只影响这张图 | 拓扑关系不允许挪 |
+| 2 | 加路由提示（toPort/fromPort/颜色） | 改 2-3 行 config | 只影响这张图 | 引擎路由本身有缺陷 |
+| 3 | 改引擎代码（layout.js/node-types） | 写 50+ 行 | 影响所有图 | — |
+
+**约束：不越级。** 每一层的手段穷尽后，才进入下一层。
+
+典型案例：
+- flow-microservice 红色箭头重叠 → **层级 1 解决**：把 service 和 topic 交错排列，箭头自然分离，不需要改路由代码
+- flow-etl 5 个箭头方向错 → **层级 3 解决**：同轴端口的 L-bend 末段方向系统性错误，config 改不了，必须加 checkSameAxisZBend
+
+**判断方法**：看到视觉问题，先问"挪一下节点能不能解决？" → 不能再问"加个端口提示能不能解决？" → 都不行才动代码。
+
+## 视觉问题迭代循环
+
+发现问题 → 判断层级 → 用该层手段修复 → 渲染验证 → 不行升级到下一层 → 渲染验证 → 沉淀（config 技巧回 cases.md，代码能力回踩坑记录）
+
+详见 `lib/layout-cases.md` 末尾「视觉问题迭代方法论」。
+
 ## 踩坑记录
 
 - Excalidraw 元素 z-order 按数组顺序，后画的在上面 — subtasks 时间重叠会互相遮挡
@@ -97,3 +124,6 @@ render/             ← Playwright 渲染器
 - 月份竖虚线用硬编码颜色（light:#c0c0c0, dark:#555），themeColor('grid') 太淡看不见
 - barPad 相邻检测：只有 end===start（同一天）才去 pad，差 1 天的保留间隙反映真实时间
 - **箭头端点 gap 必须 ≥ 8**：Excalidraw arrowhead 约 10px，gap<8 箭头底座会视觉穿入节点。defaultGetPort gap=8（2026-03-19 修复）
+- **perpendicular Z-bend fracs 必须从小值开始**：colGap 通常 50-70px，dx 可达 500+。fracs 0.15*500=75px 会越过中间节点撞障碍。正确做法：fracs 从 0.05 开始（2026-03-20）
+- **Excalidraw arrow 支持多段点**：`points: [[0,0],[x1,y1],[x2,y2],...,[xn,yn]]` 均支持，5 点路径（4 段折线）渲染正常，无需特殊处理
+- **箭头方向由末段决定**：excalidraw arrowhead 朝末段方向。同轴端口（都 V/都 H）的 L-bend 末段必然在另一轴 → 箭头方向错。解法：same-axis Z-bend（3 段，首尾段都在端口轴上）（2026-03-20）
