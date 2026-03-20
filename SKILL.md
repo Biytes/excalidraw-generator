@@ -98,6 +98,14 @@
 
 声明式布局引擎的 config 编写规范、路径分析、反模式：[docs/layout-config-guide.md](docs/layout-config-guide.md)
 
+## 功能清单 & 验证矩阵
+
+| 文档 | 覆盖 |
+|------|------|
+| [docs/flowchart-capabilities.md](docs/flowchart-capabilities.md) | flowchart 引擎（拓扑/路由/节点/边/分组） |
+| [docs/gantt-capabilities.md](docs/gantt-capabilities.md) | gantt 甘特图（时间轴/任务条/阶段/分组） |
+| [docs/generator-capabilities.md](docs/generator-capabilities.md) | 其余 10 个 generator 总览 |
+
 ## 全局选项
 
 ### 风格（style）

@@ -36,6 +36,9 @@ render/             ← Playwright 渲染器
 | `docs/generators.md` | 12 种模板的完整 config 规格 | 走路径 A 时 |
 | `docs/atoms.md` | 9 原子 + 17 组件的 API 参考 | 走路径 B 时 |
 | `docs/design.md` | 设计思维：8 视觉模式 + 3 设计原则 | 需要选图表类型 / 设计布局时 |
+| `docs/flowchart-capabilities.md` | flowchart 功能清单 + 验证矩阵 | 开发/验证 flowchart 能力时 |
+| `docs/gantt-capabilities.md` | gantt 功能清单 + 验证矩阵 | 开发/验证 gantt 能力时 |
+| `docs/generator-capabilities.md` | 其余 10 个 generator 功能总览 | 开发/验证其他 generator 时 |
 | `references/` | excalidraw-diagram 迁入的参考文件（已被原子层替代） | 调试 Excalidraw JSON 底层结构时 |
 
 ## 12 个 Generator
