@@ -1,0 +1,47 @@
+{
+  "title": "Product Launch",
+  "subtitle": "dependency arrows demo",
+  "timeRange": ["2026-01-05", "2026-04-25"],
+  "today": "2026-03-20",
+  "months": [
+    { "date": "2026-01-01", "label": "Jan" },
+    { "date": "2026-02-01", "label": "Feb" },
+    { "date": "2026-03-01", "label": "Mar" },
+    { "date": "2026-04-01", "label": "Apr" }
+  ],
+  "groups": [
+    {
+      "name": "Design",
+      "tasks": [
+        { "name": "Wireframes", "start": "2026-01-06", "end": "2026-01-31", "status": "done" },
+        { "name": "Visual Design", "start": "2026-02-01", "end": "2026-02-28", "status": "done" }
+      ]
+    },
+    {
+      "name": "Frontend",
+      "tasks": [
+        { "name": "Components", "start": "2026-02-15", "end": "2026-03-15", "status": "active" },
+        { "name": "Integration", "start": "2026-03-16", "end": "2026-04-10", "status": "pending" }
+      ]
+    },
+    {
+      "name": "Backend",
+      "tasks": [
+        { "name": "API Dev", "start": "2026-02-01", "end": "2026-03-20", "status": "active" }
+      ]
+    },
+    {
+      "name": "QA",
+      "tasks": [
+        { "name": "Testing", "start": "2026-04-01", "end": "2026-04-20", "status": "pending" }
+      ]
+    }
+  ],
+  "dependencies": [
+    { "from": "Wireframes", "to": "Visual Design" },
+    { "from": "Visual Design", "to": "Components" },
+    { "from": "Components", "to": "Integration" },
+    { "from": "API Dev", "to": "Integration" },
+    { "from": "Integration", "to": "Testing" }
+  ]
+}

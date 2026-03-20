@@ -85,6 +85,18 @@ echo "  📊 .png files: $PNG_COUNT"
 [ "$MISSING_PNG" -gt 0 ] && echo "  ⚠️  Missing PNGs: $MISSING_PNG"
 [ "$MISSING_PNG" -eq 0 ] && echo "  ✅ All excalidraw files have PNG renders"
 
+# ─── Step 4: Guard check ───
+echo ""
+echo "▸ [4/4] Guard check (新增同步)"
+TOTAL=$((TOTAL + 1))
+if ./scripts/guard-check.sh 2>&1 | tail -3 | grep -q "All synced"; then
+  echo "  ✅ All generators/atoms synced"
+  PASS=$((PASS + 1))
+else
+  echo "  ❌ Guard check FAILED — run ./scripts/guard-check.sh for details"
+  FAIL=$((FAIL + 1))
+fi
+
 # ─── Report ───
 echo ""
 echo "═══════════════════════════════════════════════"

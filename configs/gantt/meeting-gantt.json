@@ -1,0 +1,41 @@
+{
+  "title": "Q2 产品排期",
+  "subtitle": "2026 Q2 Apr - Jun",
+  "style": "formal",
+  "today": "2026-03-19",
+  "timeRange": ["2026-04-01", "2026-07-01"],
+  "months": [
+    { "label": "Apr", "date": "2026-04-01" },
+    { "label": "May", "date": "2026-05-01" },
+    { "label": "Jun", "date": "2026-06-01" }
+  ],
+  "groups": [
+    {
+      "name": "钱包重构",
+      "tasks": [
+        { "name": "迁移 wallet-sdk", "start": "2026-04-01", "end": "2026-04-30", "status": "pending" },
+        { "name": "统一支付流程", "start": "2026-05-01", "end": "2026-05-31", "status": "pending" },
+        { "name": "灰度发布", "start": "2026-06-01", "end": "2026-06-15", "status": "pending" }
+      ]
+    },
+    {
+      "name": "数据看板",
+      "tasks": [
+        { "name": "实时交易监控", "start": "2026-04-01", "end": "2026-04-20", "status": "pending" },
+        { "name": "异常检测告警", "start": "2026-04-21", "end": "2026-05-15", "status": "pending" },
+        { "name": "自定义报表", "start": "2026-05-16", "end": "2026-06-30", "status": "pending" }
+      ]
+    },
+    {
+      "name": "用户体验",
+      "tasks": [
+        { "name": "首屏加载提速", "start": "2026-04-01", "end": "2026-04-30", "status": "pending" },
+        { "name": "多语言支持", "start": "2026-05-01", "end": "2026-06-15", "status": "pending" },
+        { "name": "无障碍适配", "start": "2026-06-01", "end": "2026-06-30", "status": "pending" }
+      ]
+    }
+  ],
+  "legend": [
+    { "label": "Pending", "color": "pending" }
+  ]
+}

@@ -82,15 +82,30 @@ render/             ← Playwright 渲染器
 不做第 3 步 = gallery 和实际产出不同步，下次看 gallery 会困惑。
 **铁律：新增/修改任何图表 → 必须同步更新 gallery.html，不需要用户提醒。**
 
+**新增 generator/原子/组件 → 必须同步（guard-check 会强制检查）：**
+1. `lib/validate.js` — 加入 config 校验规则
+2. `lib/validate-output.js` — 加入 fidelity check 规则
+3. `SKILL.md` — 加入 Quick Start 最小示例
+4. `docs/atoms.md` 或 capabilities doc — 加入 API/功能说明
+5. `gallery.html` — 加入示例
+6. `./scripts/verify-all.sh` — 确认全绿（含 guard-check）
+
 ### E2E 验证脚本
 
 ```bash
-./scripts/verify-all.sh          # 全量验证（生成 + 检查，不渲染）
+./scripts/verify-all.sh          # 全量验证（生成 + 检查 + guard，不渲染）
 ./scripts/verify-all.sh --render # 全量验证 + 重新渲染所有 PNG
 ./scripts/verify-all.sh --quick  # 仅生成，静默检查
 ```
 
-验证 3 步：layout-render.js 路由测试 → 12 generator 全量生成 → PNG 完整性检查。
+验证 4 步：layout-render.js 路由测试 → 12 generator 全量生成（含 config 校验 + fidelity/quality 检查） → PNG 完整性检查 → guard-check 同步检查。
+
+### 回归检测
+
+```bash
+./scripts/regression-test.sh          # 重新生成 + 对比 baseline
+./scripts/regression-test.sh --init   # 初始化/更新 baseline
+```
 
 ## 隐式依赖
 

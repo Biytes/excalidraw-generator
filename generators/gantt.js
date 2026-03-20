@@ -12,7 +12,7 @@
  *   node gantt.js wallet-sdk          → 渲染 configs/gantt/wallet-sdk.json
  */
 
-const { resetSeed, setStyle, setTheme, isDark, themeColor, getColor, text, rect, line, ellipse, wrapExcalidraw } = require('../lib/elements');
+const { resetSeed, setStyle, setTheme, isDark, themeColor, getColor, text, rect, line, ellipse, arrow, wrapExcalidraw } = require('../lib/elements');
 const { runGenerator } = require('../lib/cli');
 
 // ─── 默认布局 ───
@@ -69,6 +69,7 @@ function createCtx(config) {
     axisY: 0,
     groupTops: [],
     groupBottoms: [],
+    barPositions: {},   // task name → { x1, x2, midY, rowY, barH }
     L,
     canvasLeft,
     canvasRight,
@@ -279,6 +280,11 @@ function renderBar(ctx, task, rowY, barH, fontSize, gi, ti, prefix, padOverride)
     }
   }
 
+  // 存储 bar 位置供依赖箭头使用
+  if (task.name) {
+    ctx.barPositions[task.name] = { x1, x2, midY: rowY + barH / 2, rowY, barH };
+  }
+
   return { x1, x2, barX1: x1, barX2: x2, start: task.start, end: task.end };
 }
 
@@ -479,6 +485,61 @@ function renderLegend(ctx, config) {
   });
 }
 
+// ─── 依赖箭头 ───
+
+function renderDependencies(ctx, config) {
+  if (!config.dependencies) return;
+  const gap = 10;  // bar 边缘留白
+  const depColor = isDark() ? '#888' : '#666';
+
+  config.dependencies.forEach((dep, i) => {
+    const from = ctx.barPositions[dep.from];
+    const to = ctx.barPositions[dep.to];
+    if (!from || !to) return;
+
+    // FS (Finish-to-Start): 从 from 右端 → to 左端
+    const startX = from.x2 + gap;
+    const startY = from.midY;
+    const endX = to.x1 - gap;
+    const endY = to.midY;
+    const dx = endX - startX;
+    const dy = endY - startY;
+
+    let pts;
+    if (Math.abs(dy) < 2) {
+      // 同行 — 直线
+      pts = [[0, 0], [dx, 0]];
+    } else if (dx > 20) {
+      // 常规：目标在右下/右上 — Z-bend（3 段）
+      const midX = dx * 0.5;
+      pts = [[0, 0], [midX, 0], [midX, dy], [dx, dy]];
+    } else {
+      // 反向或紧凑：目标在左侧或紧挨 — 绕行（5 段）
+      const dropY = Math.max(from.barH, to.barH) / 2 + 15;
+      const goDown = dy > 0 ? dropY : -dropY;
+      pts = [[0, 0], [15, 0], [15, goDown], [dx - 15, goDown], [dx - 15, dy], [dx, dy]];
+    }
+
+    const color = dep.color ? getColor(dep.color).stroke : depColor;
+    ctx.elements.push(arrow(`dep_${i}`, startX, startY, pts, {
+      stroke: color,
+      strokeWidth: dep.strokeWidth || 1.5,
+      strokeStyle: dep.dashed ? 'dashed' : 'solid',
+      roughness: 0,
+    }));
+
+    // 可选 label
+    if (dep.label) {
+      const lx = startX + dx * 0.5;
+      const ly = startY + dy * 0.5 - 14;
+      const lw = dep.label.length * 8 + 4;
+      ctx.elements.push(text(`dep_lbl_${i}`, lx - lw / 2, ly, lw, 14, dep.label, {
+        fontSize: 10, color: themeColor('muted'),
+      }));
+    }
+  });
+}
+
 // ─── 后置背景渲染（unshift 到底层）───
 
 function renderPhaseBackgrounds(ctx, config) {
@@ -553,6 +614,7 @@ function generateGantt(config) {
   renderGroups(ctx, config);
   renderSeparators(ctx, config);
   renderColumnLines(ctx, config);
+  renderDependencies(ctx, config);
   renderToday(ctx, config);
   renderLegend(ctx, config);
 

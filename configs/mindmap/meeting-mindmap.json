@@ -1,0 +1,36 @@
+{
+  "title": "Q2 产品规划会",
+  "style": "formal",
+  "root": {
+    "text": "Q2 产品规划",
+    "children": [
+      {
+        "text": "钱包重构",
+        "color": "blue",
+        "children": [
+          { "text": "迁移 wallet-sdk" },
+          { "text": "统一支付流程" },
+          { "text": "灰度发布方案" }
+        ]
+      },
+      {
+        "text": "数据看板",
+        "color": "teal",
+        "children": [
+          { "text": "实时交易监控" },
+          { "text": "异常检测告警" },
+          { "text": "自定义报表" }
+        ]
+      },
+      {
+        "text": "用户体验优化",
+        "color": "green",
+        "children": [
+          { "text": "首屏加载提速" },
+          { "text": "多语言支持" },
+          { "text": "无障碍适配" }
+        ]
+      }
+    ]
+  }
+}

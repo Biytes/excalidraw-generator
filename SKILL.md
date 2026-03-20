@@ -20,6 +20,221 @@
 生成 .excalidraw → 渲染 PNG
 ```
 
+## 选型直觉表
+
+| 用户说了什么 | 用这个 generator | 为什么 |
+|-------------|-----------------|--------|
+| 排期/甘特/进度/sprint | `gantt` | 时间轴 + 分组任务条，支持今日线、依赖箭头 |
+| 流程/审批/决策树 | `flowchart` | 节点 + 有向边，支持菱形判断、分支、分组 |
+| 架构/分层/模块关系 | `layered` | 多层堆叠 + 层间箭头，支持 sublayer |
+| 时间线/阶段/生命周期 | `timeline` | 水平阶段条 + 注释 |
+| 数据对比/柱状图 | `barchart` | 柱状图 + Y 轴 + 标签 |
+| 模块拆解/知识结构/脑图 | `mindmap` | 树状展开 + 曲线连线 |
+| 里程碑/关键节点 | `milestone` | 时间线上的标记点 |
+| 步骤条/流水线/进度 | `stepper` | 横向步骤 + 图标 + 描述 |
+| 方案对比/卡片展示 | `cardgrid` | 网格卡片 + 标签 + 要点 |
+| SWOT/优先级矩阵/2x2 | `matrix` | 四象限 + 轴标签 |
+| 表格对比 | `table` | 行列表格，支持列宽 |
+| 综合信息图/多板块混排 | `profile` | stepper + cardgrid + bullets 混合 |
+
+## Quick Start — 最小 config
+
+每个 generator 的最小可运行 config。存为 `configs/<type>/xxx.json`，然后 `node generators/<type>.js xxx` 即可生成。
+
+### gantt（最小 5 行 tasks）
+```json
+{
+  "title": "Sprint 1",
+  "groups": [
+    {
+      "name": "Dev",
+      "tasks": [
+        { "name": "Feature A", "start": "2026-03-10", "end": "2026-03-20" },
+        { "name": "Feature B", "start": "2026-03-20", "end": "2026-04-01" }
+      ]
+    }
+  ]
+}
+```
+
+### flowchart（最小 3 节点 2 边）
+```json
+{
+  "title": "审批流程",
+  "nodes": [
+    { "id": "start", "type": "diamond", "text": "开始" },
+    { "id": "review", "type": "rect", "text": "审核" },
+    { "id": "end", "type": "diamond", "text": "完成" }
+  ],
+  "edges": [
+    { "from": "start", "to": "review" },
+    { "from": "review", "to": "end" }
+  ]
+}
+```
+
+### barchart
+```json
+{
+  "title": "Q1 数据",
+  "data": [
+    { "label": "模块 A", "value": 120 },
+    { "label": "模块 B", "value": 340 },
+    { "label": "模块 C", "value": 200 }
+  ]
+}
+```
+
+### timeline
+```json
+{
+  "title": "项目阶段",
+  "phases": [
+    { "name": "调研", "color": "blue" },
+    { "name": "开发", "color": "orange" },
+    { "name": "上线", "color": "green" }
+  ]
+}
+```
+
+### mindmap
+```json
+{
+  "title": "技术栈",
+  "root": {
+    "text": "前端",
+    "children": [
+      { "text": "框架", "children": [{ "text": "Vue" }, { "text": "React" }] },
+      { "text": "工具", "children": [{ "text": "Vite" }, { "text": "ESLint" }] }
+    ]
+  }
+}
+```
+
+### layered
+```json
+{
+  "title": "系统架构",
+  "layers": [
+    { "name": "UI", "color": "blue", "items": [{ "text": "H5" }, { "text": "Web" }] },
+    { "name": "SDK", "color": "green", "items": [{ "text": "核心" }, { "text": "适配" }] },
+    { "name": "API", "color": "orange", "items": [{ "text": "REST" }, { "text": "gRPC" }] }
+  ]
+}
+```
+
+### milestone
+```json
+{
+  "title": "里程碑",
+  "items": [
+    { "name": "Kickoff", "date": "3.1", "color": "blue" },
+    { "name": "内测", "date": "4.15", "color": "orange" },
+    { "name": "正式上线", "date": "5.1", "color": "green" }
+  ]
+}
+```
+
+### stepper
+```json
+{
+  "title": "注册流程",
+  "steps": [
+    { "icon": "1", "title": "注册", "color": "blue", "desc": "手机号注册" },
+    { "icon": "2", "title": "验证", "color": "orange", "desc": "实名认证" },
+    { "icon": "3", "title": "完成", "color": "green", "desc": "开始使用" }
+  ]
+}
+```
+
+### cardgrid
+```json
+{
+  "title": "方案对比",
+  "columns": 2,
+  "cards": [
+    { "title": "方案 A", "color": "blue", "bullets": ["优点 1", "优点 2"] },
+    { "title": "方案 B", "color": "green", "bullets": ["优点 1", "优点 2"] }
+  ]
+}
+```
+
+### matrix
+```json
+{
+  "title": "优先级矩阵",
+  "xAxis": { "left": "低影响", "right": "高影响" },
+  "yAxis": { "top": "高紧急", "bottom": "低紧急" },
+  "quadrants": [
+    { "title": "立即做", "color": "red", "items": ["任务 A"] },
+    { "title": "排期做", "color": "orange", "items": ["任务 B"] },
+    { "title": "委托做", "color": "blue", "items": ["任务 C"] },
+    { "title": "不做", "color": "gray", "items": ["任务 D"] }
+  ]
+}
+```
+
+### table
+```json
+{
+  "title": "方案对比",
+  "headers": ["维度", "方案 A", "方案 B"],
+  "rows": [
+    ["成本", "高", "低"],
+    ["时间", "8 周", "4 周"],
+    ["风险", "中", "低"]
+  ]
+}
+```
+
+### profile
+```json
+{
+  "title": "项目概览",
+  "sections": [
+    {
+      "title": "阶段", "type": "stepper",
+      "steps": [
+        { "icon": "1", "title": "调研", "color": "green" },
+        { "icon": "2", "title": "开发", "color": "orange" }
+      ]
+    },
+    {
+      "title": "风险", "type": "bullets",
+      "items": ["风险点 A", "风险点 B"]
+    }
+  ]
+}
+```
+
+## 常见错误（LLM 易犯）
+
+| 错误 | 正确写法 | 校验规则 |
+|------|---------|---------|
+| gantt 日期写 `"3/20"` | `"2026-03-20"`（YYYY-MM-DD） | DATE_RE |
+| flowchart edge 引用不存在的 id | `from`/`to` 必须在 `nodes[].id` 中存在 | id 引用检查 |
+| flowchart node 没有 `id` | 每个 node 必须有唯一 `id` | required + unique |
+| barchart value 写字符串 `"120"` | `120`（number 类型） | type check |
+| color 拼错 `"bule"` | `"blue"`（会建议纠正） | fuzzy match |
+| style 写 `"hand"` | `"sketch"` 或 `"formal"` | enum check |
+| matrix 只给 3 个象限 | 必须 4 个 `quadrants` | length check |
+| table rows 列数不一致 | 每行列数 = headers 列数 | column count |
+| mindmap root 直接给字符串 | `"root": { "text": "..." }` 必须是对象 | type check |
+| profile section type 拼错 | `"stepper"` / `"cardgrid"` / `"bullets"` | enum check |
+
+## 验证协议
+
+每次生成都会自动执行两层校验（集成在 `lib/cli.js` 的 `runGenerator` 中）：
+
+1. **入口校验**（`lib/validate.js`）：config 字段合法性 → 不合法直接拒绝，报错定位到具体字段
+2. **出口校验**（`lib/validate-output.js`）：
+   - **Fidelity**：config 说了什么 → 输出有没有（文本匹配、元素数量）
+   - **Quality**：NaN/零尺寸/节点重叠/文字溢出/越界（Purchase 美学指标）
+
+校验 error → 阻断输出。校验 warning → 输出但报告。
+
+**如果看到校验错误**：先修 config（字段名、类型、值域），不要改 generator 代码。
+
 ## 路径 A：12 种模板生成器
 
 | 类型 | 适用场景 | config 行数 |
