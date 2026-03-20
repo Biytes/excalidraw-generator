@@ -3535,14 +3535,14 @@ const flow_ticket_swimlane = {
   edges: [
     { from: 'submit',  to: 'assign' },
     { from: 'assign',  to: 'classify', color: 'teal' },
-    { from: 'classify', to: 'review', color: 'teal', fromPort: 'top', toPort: 'bottom' },
+    { from: 'classify', to: 'review', color: 'teal' },
     { from: 'review',  to: 'reply' },
     { from: 'reply',   to: 'wait', fromPort: 'top', toPort: 'bottom' },
     { from: 'reply',   to: 'log', dashed: true, color: 'gray' },
     { from: 'wait',    to: 'confirm' },
     { from: 'confirm', to: 'close', label: 'Y', color: 'green' },
     { from: 'confirm', to: 'escalate', label: 'N', color: 'red', fromPort: 'bottom' },
-    { from: 'escalate', to: 'review', dashed: true, color: 'red', backEdge: false, fromPort: 'left', toPort: 'right' },
+    { from: 'escalate', to: 'review', dashed: true, color: 'red', backEdge: false, fromPort: 'bottom', toPort: 'bottom' },
     { from: 'close',   to: 'notify' },
   ],
   groups: [
@@ -3582,7 +3582,7 @@ const flow_data_pipeline = {
   ],
   groups: [
     { type: 'dashed', id: 'inputs',  cols: [0, 0], rows: [0, 2], label: 'Data Sources',  color: 'blue', opacity: 15 },
-    { type: 'dashed', id: 'process', cols: [1, 4], rows: [1, 1], label: 'Processing',     color: 'orange', opacity: 15 },
+    { type: 'dashed', id: 'process', cols: [1, 4], rows: [1, 2], label: 'Processing',     color: 'orange', opacity: 15 },
     { type: 'dashed', id: 'outputs', cols: [5, 5], rows: [0, 2], label: 'Outputs',        color: 'green', opacity: 15 },
   ],
 };
