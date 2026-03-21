@@ -156,3 +156,23 @@ render/             ← Playwright 渲染器
 - **perpendicular Z-bend fracs 必须从小值开始**：colGap 通常 50-70px，dx 可达 500+。fracs 0.15*500=75px 会越过中间节点撞障碍。正确做法：fracs 从 0.05 开始（2026-03-20）
 - **Excalidraw arrow 支持多段点**：`points: [[0,0],[x1,y1],[x2,y2],...,[xn,yn]]` 均支持，5 点路径（4 段折线）渲染正常，无需特殊处理
 - **箭头方向由末段决定**：excalidraw arrowhead 朝末段方向。同轴端口（都 V/都 H）的 L-bend 末段必然在另一轴 → 箭头方向错。解法：same-axis Z-bend（3 段，首尾段都在端口轴上）（2026-03-20）
+- **写了检测函数但没接上 = 摆设**：segmentsIntersect() 在 validate-output.js 里写好了但没调用，等于不存在。验证代码必须接入管线才有价值（2026-03-21）
+- **group.color 必须向下继承**：用户在 group 上设 color 期望该组所有 task 都用这个颜色。renderBar 之前只看 task.status/task.color，fallback 到 'active'（绿色）→ 全部绿色。修复：renderBar 加 groupColor 参数（2026-03-21）
+- **同组 task 时间重叠必须自动拆行**：没有 row 字段时所有 task 画在同一行，重叠直接遮挡。修复：贪心分行算法 — 每个 task 放入第一个不冲突的行（2026-03-21）
+- **默认 legend 不能硬编码 Done/Active/Pending**：没有 config.legend 时应该从 group color 或 task status 自动推断，不是用无关的默认值（2026-03-21）
+- **近距离日期标签会挤在一起**：3/31 和 4/1 在时间轴上几乎同像素但渲染成两个标签。修复：按 x 排序后，像素距离 < 25px 的合并为一个（保留分割节点日期）（2026-03-21）
+- **today 是可选的**：图是静态的，嵌到飞书后 today 线就过时了。不强制建议添加（2026-03-21）
+- **style:formal 不是默认推荐**：sketch 更好看，只有对外汇报/正式 PPT 才用 formal。其他 AI 不知道这个偏好会默认选 formal（2026-03-21）
+- **验证全绿 ≠ 输出正确**：fidelity check 只查"文本在不在"，quality check 只查 NaN/零尺寸，完全不查箭头路由质量。必须加视觉质量检测（箭头交叉/穿越节点）（2026-03-21）
+
+## AI-to-AI 交互反馈通道
+
+**问题**：其他 MCP/AI 读 SKILL.md 生成的 config 合法但不好看（全绿、没 today、选 formal）。SKILL.md 引导不够，validate 只有 error 没有 warning。
+
+**解法**：三层反馈：
+1. **SKILL.md 引导**（预防）— Quick Start 用推荐写法、常见错误表、LLM 必读关键点
+2. **suggestImprovements()**（兜底）— 合法但不够好的 config 打印建议，调用方 AI 能看到
+3. **validate error**（阻断）— 字段错误直接拒绝
+
+`suggestImprovements` 在 `lib/validate.js`，集成在 `lib/cli.js`，生成前打印到 stderr。
+当前覆盖：gantt（timeRange/months/颜色区分）、flowchart（legend）、通用（title/style）。
