@@ -1,0 +1,59 @@
+{
+  "title": "wallet-sdk 架构组内审",
+  "lineStyle": "elbow",
+  "root": {
+    "text": "wallet-sdk\n架构组内审",
+    "children": [
+      {
+        "text": "为什么做 SDK",
+        "children": [
+          { "text": "代码耦合严重" },
+          { "text": "质量难保障" },
+          { "text": "预计复用率 70%", "color": "green" }
+        ]
+      },
+      {
+        "text": "分层架构 DDD",
+        "children": [
+          { "text": "UI 层 (View template)" },
+          { "text": "Application (Composable)" },
+          { "text": "Core (Store 数据共享)" },
+          { "text": "Domain (Hooks 领域规则)" },
+          { "text": "Infra (Provider 依赖注入)" }
+        ]
+      },
+      {
+        "text": "核心设计",
+        "children": [
+          { "text": "Provider 依赖注入" },
+          { "text": "Guard 权限拦截", "color": "red" },
+          { "text": "Store + Net 单例模式" }
+        ]
+      },
+      {
+        "text": "品质迁移",
+        "children": [
+          { "text": "VT 仅开 wallet 模块" },
+          { "text": "Function Manager 开关" },
+          { "text": "版本锁定保护" }
+        ]
+      },
+      {
+        "text": "V2 → V3 升级",
+        "children": [
+          { "text": "Mixin → Composition API" },
+          { "text": "PR dependence 多版本" },
+          { "text": "淘汰 V3 上线" }
+        ]
+      },
+      {
+        "text": "排期",
+        "children": [
+          { "text": "架构组分层命名统一" },
+          { "text": "子品牌模块隔离沟通" },
+          { "text": "PMO 提倡信息同步" }
+        ]
+      }
+    ]
+  }
+}
