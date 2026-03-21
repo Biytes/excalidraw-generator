@@ -74,7 +74,10 @@ function generateMilestone(config) {
   items.forEach((item, i) => {
     const cx = itemPositions[i];
     const c = getColor(item.color || 'blue');
-    const isTop = item.side ? item.side === 'top' : (i % 2 === 0);
+    const globalSide = config.side || 'top';
+    const isTop = item.side
+      ? item.side === 'top'
+      : globalSide === 'alternate' ? (i % 2 === 0) : globalSide === 'top';
     const hasSub = !!item.subtitle;
     const cardH = hasSub ? L.cardHWithSub : L.cardH;
     const cardW = item.width || L.cardW;
