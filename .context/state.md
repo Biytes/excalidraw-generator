@@ -709,6 +709,26 @@ Guard: All synced
 ~/.claude/plans/partitioned-juggling-manatee.md — 简单甘特 t1/t2 对标原 generator
 ~/.claude/plans/linked-zooming-cloud.md — Node Type Registry 架构
 
+## colorTheme 配色系统 (2026-03-21)
+
+### 状态：已完成 ✅
+
+21 套配色方案，config 加 `"colorTheme": "pastel"` 即可切换。
+
+**文件改动**：
+- `lib/palettes.js` — 新增，21 套色板数据
+- `lib/elements.js` — setColorTheme/getColorTheme + getColor 读活跃色板
+- `lib/cli.js` — 每个 config 前设 colorTheme
+- `src/mcp-server.mjs` — 同上
+- `lib/validate.js` — colorTheme 合法性校验 + 模糊建议
+- `.context/plans/0321-color-themes.md` — 完整调研 + 实现计划
+
+**分类**：柔和 4 套 / 自然 4 套 / 冷调 4 套 / 鲜明 4 套 / 数据可视化 4 套 + default
+
+**关键设计**：resetSeed() 不重置 colorTheme（外部输入 vs 内部状态分离）
+
+---
+
 ## feishu-writer × excalidraw-gen 协作 (2026-03-21)
 
 ### 状态：准备中

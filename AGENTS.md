@@ -66,7 +66,8 @@ render/             ← Playwright 渲染器
 4. **统一组件返回格式** — `{ elements, bounds: { x, y, w, h }, groupId }`
 5. **style 切换** — `setStyle('sketch'/'formal')` 控制 roughness/fontFamily/roundness
 6. **theme 切换** — `setTheme('light'/'dark')`，COLORS_LIGHT/COLORS_DARK 双色板
-7. **AI 梳理流程** — 用户不写 JSON，AI 从需求中提取结构化数据写 config
+7. **colorTheme 配色** — `setColorTheme('pastel')` 切换 21 套配色方案，所有 generator 零改动。config 加 `"colorTheme": "pastel"` 即可。色板定义在 `lib/palettes.js`
+8. **AI 梳理流程** — 用户不写 JSON，AI 从需求中提取结构化数据写 config
 8. **组合规则** — phases + groupBackgrounds 冲突；columnLabelAlign:right 搭配 axisExtend+phasePlacement:columns
 9. **line() bg 支持** — 填充多边形（hexagon/parallelogram）的基础
 10. **cubicBezier/sCurvePoints 共享** — 从 mindmap 提取到 elements.js，curvedArrow 复用
