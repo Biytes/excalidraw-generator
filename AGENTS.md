@@ -164,6 +164,7 @@ render/             ← Playwright 渲染器
 - **today 是可选的**：图是静态的，嵌到飞书后 today 线就过时了。不强制建议添加（2026-03-21）
 - **style:formal 不是默认推荐**：sketch 更好看，只有对外汇报/正式 PPT 才用 formal。其他 AI 不知道这个偏好会默认选 formal（2026-03-21）
 - **验证全绿 ≠ 输出正确**：fidelity check 只查"文本在不在"，quality check 只查 NaN/零尺寸，完全不查箭头路由质量。必须加视觉质量检测（箭头交叉/穿越节点）（2026-03-21）
+- **mindmap 颜色必须按分支继承**：旧逻辑 level 2+ 全灰，跟 markmap 差距大。修复：BRANCH_COLORS 循环分配给一级分支，子孙继承；深层用 bgLight 变浅；根节点加大加粗。颜色是信息编码不是装饰（2026-03-21）
 
 ## AI-to-AI 交互反馈通道
 
@@ -176,3 +177,60 @@ render/             ← Playwright 渲染器
 
 `suggestImprovements` 在 `lib/validate.js`，集成在 `lib/cli.js`，生成前打印到 stderr。
 当前覆盖：gantt（timeRange/months/颜色区分）、flowchart（legend）、通用（title/style）。
+
+## 跨 MCP 协作模式：feishu-writer × excalidraw-gen
+
+### 架构
+
+```
+feishu-writer MCP (消费方)          excalidraw-gen MCP (生产方)
+       │                                    │
+       ├─ 读会议纪要 → 解析结构              │
+       ├─ 选图表类型 + 生成 config            │
+       ├─ 调 MCP generate_diagram ──────────→ validate → generate → fidelity check
+       ├─ 拿到 excalidraw JSON / 错误信息 ←──┤
+       ├─ 保存产物 + 写 case 记录             │
+       │                                    │
+       │        case 文件（异步反馈通道）       │
+       │                                    │
+       └────────────────────────────────────→ 读 case → 修引擎/拓展能力 → verify-all
+```
+
+### 核心原则
+
+1. **生产消费解耦** — feishu-writer 不知道引擎怎么实现，excalidraw-gen 不知道飞书文档怎么写。MCP 接口是唯一契约
+2. **case 驱动迭代** — 每次真实调用产生 case 记录（输入→选型→config→结果→问题），excalidraw-gen 侧读 case 修复/拓展
+3. **不用 Agent Teams** — 两阶段工作（生产 vs 迭代）需要的上下文完全不同，独立 session + 文件协作更高效
+4. **dogfooding 闭环** — 真实消费方产生的问题比自造 test case 有价值，优先修复 case 中暴露的问题
+
+### 迭代循环
+
+```
+feishu-writer 调用 → 成功/失败 → 记录 case
+                                    ↓
+                    excalidraw-gen session 读 case
+                                    ↓
+                    分类：引擎 bug / config 引导不足 / 缺能力
+                                    ↓
+              ┌─ bug → 修引擎代码 → verify-all
+              ├─ 引导不足 → 改 SKILL.md / suggestImprovements
+              └─ 缺能力 → 评估 → 新增 generator/组件/工具
+                                    ↓
+                    下次 feishu-writer 调用自动享受修复
+```
+
+### case 记录格式
+
+文件：由 feishu-writer 侧生成，excalidraw-gen 侧读取。路径待 feishu-writer 确认。
+
+```markdown
+## Case #N — YYYY-MM-DD
+
+**输入**：会议纪要摘要 / 原始需求
+**选型**：feishu-writer 选了什么图表类型 + 为什么
+**config**：生成的 JSON config（或关键片段）
+**结果**：成功/失败 + excalidraw JSON / 错误信息
+**问题**：具体问题描述（视觉/数据/布局）
+**截图**：PNG 路径（如有）
+**分类**：引擎 bug / config 引导 / 缺能力 / 无问题
+```

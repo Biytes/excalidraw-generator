@@ -645,8 +645,92 @@ bar-api-latency, flow-saga, gantt-db-migration, flow-bluegreen, profile-project
 - P2: gantt-dense — 极短 bar 文字截断（预期行为）
 - P2: flow-event-driven — cross-subscribe 交叉（语义正确）
 
+## 生产化校验体系 (2026-03-21)
+
+### 新增文件
+| 文件 | 用途 |
+|------|------|
+| `lib/validate.js` | config 入口校验（12 generator 规则 + fuzzy match）+ `suggestImprovements()` 最佳实践建议 |
+| `lib/validate-output.js` | fidelity check（config→输出一致性）+ quality check（NaN/重叠/越界/箭头交叉/穿越节点） |
+| `scripts/guard-check.sh` | 新增 generator/原子 同步检查（validate 规则/fidelity 规则/SKILL.md/capabilities） |
+| `scripts/regression-test.sh` | JSON baseline 回归对比 |
+
+### 修改文件
+| 文件 | 改动 |
+|------|------|
+| `lib/cli.js` | 统一接入 validateConfig + checkFidelity + checkQuality + suggestImprovements |
+| `scripts/verify-all.sh` | 5 步验证：layout engine → generators → render → **visual quality scan** → guard check |
+| `SKILL.md` | +选型直觉表 +Quick Start 推荐写法 +常见错误 +验证协议 +LLM 必读关键点 |
+| `AGENTS.md` | +10 条踩坑 +变更纪律 +AI 交互通道设计 |
+
+### gantt.js 改进 (2026-03-21)
+| 改动 | 说明 |
+|------|------|
+| group.color 继承 | renderBar 新增 groupColor 参数，group 颜色自动传给 task |
+| 自动拆行 | 同组 task 时间重叠时贪心分行，不需要手动标 row |
+| 行标签居中 | 延迟到整组渲染完后，垂直居中于所有行 |
+| 日期标签合并 | 像素距离 < 25px 的日期标签自动合并为分割节点 |
+| legend 自动推断 | 无 config.legend 时从 group color / task status 推断 |
+| 依赖箭头 | renderDependencies — FS 模式，Z-bend/直线/绕行路径 |
+
+### verify-all.sh 当前报告
+```
+14 passed, 0 failed
+96 .excalidraw, 99 .png
+视觉质量：10 files with issues (20 crossings, 3 piercings)
+Guard: All synced
+```
+
+### 视觉质量已知问题（warning，不阻断）
+- arch-layered: 2 cross — API→Service 层多对多交叉
+- flow-bluegreen/deep-chain/ecommerce/error-cascade/state-machine: 各 1 cross
+- flow-cross-group: 5 cross + 1 pierce
+- flow-event-driven: 3 cross
+- flow-ticket-swimlane: 2 cross
+- flow-wide-fanout: 3 cross
+
+### 新增 config
+- `configs/gantt/meeting-schedule.json` — 前端周会排期（验证 group color + 自动拆行）
+- `configs/gantt/dependency-demo.json` — 依赖箭头演示
+- `configs/gantt/meeting-gantt.json` — Q2 产品排期
+
+### Commits (2026-03-21)
+```
+2b58ebc docs(AGENTS): session 知识沉淀 — 踩坑记录 + AI 交互通道
+0f22364 fix(validate): today 建议降级
+04a7761 feat(validate): config 最佳实践建议系统
+0ca8960 feat(gantt,validate): 箭头交叉检测 + gantt 自动拆行/颜色继承/日期合并
+46fb77d feat: 生产化校验体系 — validate + fidelity + guard + SKILL.md 改造
+```
+
 ## 计划文件
 ~/we-the-best/plans/2026-03/skill/0317-excalidraw-composition-engine.md
 ~/we-the-best/plans/2026-03/skill/0317-arrow-routing-fix.md
 ~/.claude/plans/partitioned-juggling-manatee.md — 简单甘特 t1/t2 对标原 generator
 ~/.claude/plans/linked-zooming-cloud.md — Node Type Registry 架构
+
+## feishu-writer × excalidraw-gen 协作 (2026-03-21)
+
+### 状态：准备中
+
+**协作模式**：feishu-writer MCP（消费方）通过 excalidraw-gen MCP（生产方）生成图表，case 文件作为异步反馈通道。详见 AGENTS.md「跨 MCP 协作模式」。
+
+### 已完成
+- [x] feishu-writer 侧计划确认 — `~/.claude/plans/serene-hopping-stallman.md`
+- [x] case 记录路径约定 — feishu-writer 写 `inbox/pipeline-issues.md`，excalidraw-gen 读+修
+- [x] MCP suggestImprovements 集成 — generate_diagram 和 validate_config 都返回改进建议
+- [x] inbox/ 目录创建 + .gitignore
+- [x] 项目清理 — 删 SKILL.md.bak, LOOP-PROMPT.md, references/, output/png-verify/, .DS_Store
+
+### 待确认
+- [ ] 第一个真实 case 试跑
+- [ ] gantt 中文长 task 名表现验证
+- [ ] 考虑 MCP `generate_and_render` 合并 tool（不阻塞）
+
+### feishu-writer 认知盲区（需通过 SKILL.md 或 MCP 反馈修正）
+- gantt `today` 已有 → 计划标 P1 说要加
+- flowchart diamond 居中 → 已修
+- mindmap emoji → 天然支持（Unicode 直接写）
+
+### 迭代目标
+真实消费方调用 → 暴露问题 → 分类（引擎 bug / config 引导 / 缺能力）→ 修复/拓展核心能力 → verify-all
