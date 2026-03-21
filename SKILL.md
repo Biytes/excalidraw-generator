@@ -74,7 +74,7 @@
 
 **gantt 关键点（LLM 必读）**：
 - **不写 style** — 默认 sketch 最好看，只有对外汇报才用 formal
-- **必须写 today** — 否则没有今日标记线
+- **today 可选** — 图是静态的，只在需要标记当前进度时才加
 - **建议写 timeRange + months** — 否则时间轴自动推断效果差
 - **color 写在 group 上** — 自动继承给该组所有 task
 - **时间重叠的 task 会自动拆行** — 不需要手动指定 row
