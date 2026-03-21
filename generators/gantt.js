@@ -202,8 +202,8 @@ function renderAxis(ctx) {
   ctx.curY += 16;
 }
 
-function renderBar(ctx, task, rowY, barH, fontSize, gi, ti, prefix, padOverride) {
-  const c = getColor(task.status || task.color || 'active');
+function renderBar(ctx, task, rowY, barH, fontSize, gi, ti, prefix, padOverride, groupColor) {
+  const c = getColor(task.status || task.color || groupColor || 'active');
   const rawX1 = ctx.xOf(task.start), rawX2 = ctx.xOf(task.end);
   const defaultPad = ctx.L.barPad || 0;
   const padL = padOverride ? (padOverride.left ?? defaultPad) : defaultPad;
@@ -306,15 +306,8 @@ function computeAdjacentPads(sortedTasks) {
 
 function renderGroups(ctx, config) {
   config.groups.forEach((group, gi) => {
+    const groupStartY = ctx.curY;
     ctx.groupTops.push(ctx.curY);
-
-    // 左侧标签
-    const labelText = group.label || group.name;
-    const labelLines = labelText.split('\n').length;
-    const labelH = labelLines * 17;
-    ctx.elements.push(text(`row_${gi}`, 10, ctx.curY + 4, ctx.L.labelWidth, labelH, labelText, {
-      fontSize: labelLines > 1 ? 11 : 14, textAlign: 'right', color: themeColor('label'),
-    }));
 
     // 主 tasks — 按 row 分行（无 row 字段时全部 row=1，兼容旧 config）
     const tasks = group.tasks || [];
@@ -327,47 +320,93 @@ function renderGroups(ctx, config) {
         const rowTasks = tasks.filter(t => (t.row || 1) === r).sort((a, b) => toTs(a.start) - toTs(b.start));
         const pads = computeAdjacentPads(rowTasks);
         rowTasks.forEach((task, ti) => {
-          renderBar(ctx, task, ctx.curY, ctx.L.barHeight, ctx.L.barFontSize, gi, `r${r}_${ti}`, 'bar', pads[ti]);
+          renderBar(ctx, task, ctx.curY, ctx.L.barHeight, ctx.L.barFontSize, gi, `r${r}_${ti}`, 'bar', pads[ti], group.color);
         });
         ctx.curY += ctx.L.rowHeight;
       }
     } else {
-      // 旧模式：所有 task 在同一行
-      // 如果任何 task 有 startLabel/endLabel，全部走 label 模式，不用自动日期
+      // 旧模式：自动检测重叠，重叠的 task 自动拆行
       const hasAnyLabel = tasks.some(t => t.startLabel || t.endLabel);
       const sortedTasks = [...tasks].sort((a, b) => toTs(a.start) - toTs(b.start));
-      const pads = computeAdjacentPads(sortedTasks);
 
+      // 贪心分行：每个 task 放入第一个不冲突的行
+      const autoRows = []; // autoRows[r] = [{ start, end }]
+      const taskRows = new Map(); // task index → row index
       sortedTasks.forEach((task, ti) => {
-        renderBar(ctx, task, ctx.curY, ctx.L.barHeight, ctx.L.barFontSize, gi, ti, 'bar', pads[ti]);
+        const ts = toTs(task.start), te = toTs(task.end);
+        let placed = false;
+        for (let r = 0; r < autoRows.length; r++) {
+          const conflict = autoRows[r].some(t => !(te <= t.start || ts >= t.end));
+          if (!conflict) {
+            autoRows[r].push({ start: ts, end: te });
+            taskRows.set(ti, r);
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) {
+          autoRows.push([{ start: ts, end: te }]);
+          taskRows.set(ti, autoRows.length - 1);
+        }
       });
 
-      // 自动日期标签（仅当没有任何 label 时）
-      if (!hasAnyLabel) {
-        const datesToRender = [];
-        const sharedDates = new Set();
-        for (let i = 0; i < tasks.length - 1; i++) {
-          if (tasks[i].end === tasks[i + 1].start) sharedDates.add(tasks[i].end);
-        }
-        tasks.forEach((task, ti) => {
-          const pos = { start: task.start, end: task.end, x1: ctx.xOf(task.start), x2: ctx.xOf(task.end) };
-          datesToRender.push({ date: pos.start, x: pos.x1, side: 'left' });
-          datesToRender.push({ date: pos.end, x: pos.x2, side: 'right' });
+      const numRows = autoRows.length;
+      // 按行渲染
+      for (let r = 0; r < numRows; r++) {
+        const rowTasks = sortedTasks.filter((_, ti) => taskRows.get(ti) === r);
+        const pads = computeAdjacentPads(rowTasks);
+        rowTasks.forEach((task, rti) => {
+          renderBar(ctx, task, ctx.curY, ctx.L.barHeight, ctx.L.barFontSize, gi, `${r}_${rti}`, 'bar', pads[rti], group.color);
         });
-        const rendered = new Set();
-        datesToRender.forEach(({ date, x, side }) => {
-          if (rendered.has(date)) return;
-          rendered.add(date);
-          const isShared = sharedDates.has(date);
-          const lx = isShared ? x - 14 : (side === 'left' ? x - 3 : x - 22);
-          ctx.elements.push(text(`d_${gi}_${date.replace(/-/g, '')}`, lx, ctx.curY + ctx.L.barHeight + 4, 28, 14, fmtDate(date), {
-            fontSize: ctx.L.dateFontSize, color: themeColor('muted'),
-          }));
-        });
-      }
 
-      ctx.curY += ctx.L.rowHeight;
+        // 自动日期标签：每行渲染该行 task 的日期
+        if (!hasAnyLabel) {
+          const rowTasksAll = rowTasks;
+          const datesToRender = [];
+          rowTasksAll.forEach(task => {
+            datesToRender.push({ date: task.start, x: ctx.xOf(task.start), side: 'left' });
+            datesToRender.push({ date: task.end, x: ctx.xOf(task.end), side: 'right' });
+          });
+          // 按 x 排序，像素距离太近的日期合并（保留后者，因为它是分割节点）
+          datesToRender.sort((a, b) => a.x - b.x);
+          const minGap = 25; // 日期标签最小间距 px
+          const filtered = [];
+          datesToRender.forEach(item => {
+            if (filtered.length === 0) { filtered.push(item); return; }
+            const prev = filtered[filtered.length - 1];
+            if (Math.abs(item.x - prev.x) < minGap) {
+              // 太近 → 合并为居中标签（用后面的日期，通常是分割节点）
+              prev.date = item.date;
+              prev.x = (prev.x + item.x) / 2;
+              prev.side = 'center';
+            } else {
+              filtered.push(item);
+            }
+          });
+          const rendered = new Set();
+          filtered.forEach(({ date, x, side }) => {
+            if (rendered.has(date)) return;
+            rendered.add(date);
+            const lx = side === 'center' ? x - 14 : (side === 'left' ? x - 3 : x - 22);
+            ctx.elements.push(text(`d_${gi}_${r}_${date.replace(/-/g, '')}`, lx, ctx.curY + ctx.L.barHeight + 4, 28, 14, fmtDate(date), {
+              fontSize: ctx.L.dateFontSize, color: themeColor('muted'),
+            }));
+          });
+        }
+
+        ctx.curY += ctx.L.rowHeight;
+      }
     }
+
+    // 左侧标签 — 渲染完所有行后，垂直居中于整组
+    const groupEndY = ctx.curY;
+    const labelText = group.label || group.name;
+    const labelLines = labelText.split('\n').length;
+    const labelH = labelLines * 17;
+    const labelY = groupStartY + (groupEndY - groupStartY - ctx.L.rowHeight) / 2 + 4;
+    ctx.elements.push(text(`row_${gi}`, 10, labelY, ctx.L.labelWidth, labelH, labelText, {
+      fontSize: labelLines > 1 ? 11 : 14, textAlign: 'right', color: themeColor('label'),
+    }));
 
     // subtasks（按 row 分行）
     const subStartY = ctx.curY;
@@ -377,7 +416,7 @@ function renderGroups(ctx, config) {
         const rowTasks = group.subtasks.filter(t => (t.row || 1) === r).sort((a, b) => toTs(a.start) - toTs(b.start));
         const pads = computeAdjacentPads(rowTasks);
         rowTasks.forEach((task, ti) => {
-          renderBar(ctx, task, ctx.curY, ctx.L.subBarHeight, ctx.L.subBarFontSize, gi, `sub${r}_${ti}`, 'sub', pads[ti]);
+          renderBar(ctx, task, ctx.curY, ctx.L.subBarHeight, ctx.L.subBarFontSize, gi, `sub${r}_${ti}`, 'sub', pads[ti], group.color);
         });
         ctx.curY += ctx.L.subRowHeight;
       }
@@ -467,11 +506,32 @@ function renderToday(ctx, config) {
 }
 
 function renderLegend(ctx, config) {
-  const legendItems = config.legend || [
-    { label: 'Done', color: 'done' },
-    { label: 'Active', color: 'active' },
-    { label: 'Pending', color: 'pending' },
-  ];
+  let legendItems = config.legend;
+  if (!legendItems) {
+    // 自动推断：如果 groups 有 color 字段，从 group 颜色生成图例
+    const groupColors = (config.groups || [])
+      .filter(g => g.color)
+      .map(g => ({ label: g.label || g.name, color: g.color }));
+    // 去重（同色只留一个）
+    const seen = new Set();
+    const unique = groupColors.filter(g => { if (seen.has(g.color)) return false; seen.add(g.color); return true; });
+    if (unique.length > 0) {
+      legendItems = unique;
+    } else {
+      // 从 task status 推断
+      const statuses = new Set();
+      (config.groups || []).forEach(g => (g.tasks || []).forEach(t => { if (t.status) statuses.add(t.status); }));
+      if (statuses.size > 0) {
+        legendItems = [...statuses].map(s => ({ label: s.charAt(0).toUpperCase() + s.slice(1), color: s }));
+      } else {
+        legendItems = [
+          { label: 'Done', color: 'done' },
+          { label: 'Active', color: 'active' },
+          { label: 'Pending', color: 'pending' },
+        ];
+      }
+    }
+  }
   const legendY = ctx.curY + 25;
   legendItems.forEach((item, i) => {
     const ix = ctx.canvasLeft + i * 120;

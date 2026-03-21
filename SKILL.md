@@ -41,21 +41,43 @@
 
 每个 generator 的最小可运行 config。存为 `configs/<type>/xxx.json`，然后 `node generators/<type>.js xxx` 即可生成。
 
-### gantt（最小 5 行 tasks）
+### gantt（推荐写法）
 ```json
 {
   "title": "Sprint 1",
+  "today": "2026-03-21",
+  "timeRange": ["2026-03-01", "2026-04-15"],
+  "months": [
+    { "label": "Mar", "date": "2026-03-01" },
+    { "label": "Apr", "date": "2026-04-01" }
+  ],
   "groups": [
     {
-      "name": "Dev",
+      "name": "后端",
+      "color": "blue",
       "tasks": [
-        { "name": "Feature A", "start": "2026-03-10", "end": "2026-03-20" },
-        { "name": "Feature B", "start": "2026-03-20", "end": "2026-04-01" }
+        { "name": "Auth API", "start": "2026-03-10", "end": "2026-03-20" },
+        { "name": "Payment API", "start": "2026-03-20", "end": "2026-04-03" }
+      ]
+    },
+    {
+      "name": "前端",
+      "color": "green",
+      "tasks": [
+        { "name": "UI Shell", "start": "2026-03-15", "end": "2026-03-28" },
+        { "name": "Core Features", "start": "2026-03-28", "end": "2026-04-10" }
       ]
     }
   ]
 }
 ```
+
+**gantt 关键点（LLM 必读）**：
+- **不写 style** — 默认 sketch 最好看，只有对外汇报才用 formal
+- **必须写 today** — 否则没有今日标记线
+- **建议写 timeRange + months** — 否则时间轴自动推断效果差
+- **color 写在 group 上** — 自动继承给该组所有 task
+- **时间重叠的 task 会自动拆行** — 不需要手动指定 row
 
 ### flowchart（最小 3 节点 2 边）
 ```json
@@ -217,6 +239,7 @@
 | barchart value 写字符串 `"120"` | `120`（number 类型） | type check |
 | color 拼错 `"bule"` | `"blue"`（会建议纠正） | fuzzy match |
 | style 写 `"hand"` | `"sketch"` 或 `"formal"` | enum check |
+| 不需要写 style 却写了 formal | **不写 style**（默认 sketch，更好看） | 只有正式汇报/PPT 才用 formal |
 | matrix 只给 3 个象限 | 必须 4 个 `quadrants` | length check |
 | table rows 列数不一致 | 每行列数 = headers 列数 | column count |
 | mindmap root 直接给字符串 | `"root": { "text": "..." }` 必须是对象 | type check |
@@ -327,8 +350,8 @@
 
 | style | 效果 | 适合 |
 |-------|------|------|
-| `"sketch"`（默认） | 手绘线条、等宽字体、圆角 | 草图、内部沟通 |
-| `"formal"` | 直线、无衬线字体、直角 | 正式汇报 |
+| `"sketch"`（默认，推荐） | 手绘线条、等宽字体、圆角 | 日常沟通、周会、内部文档。**不写 style 就是 sketch，绝大多数场景用默认即可** |
+| `"formal"` | 直线、无衬线字体、直角 | 仅用于：对外汇报、正式 PPT、打印 |
 
 ### 主题（theme）
 

@@ -85,9 +85,54 @@ echo "  📊 .png files: $PNG_COUNT"
 [ "$MISSING_PNG" -gt 0 ] && echo "  ⚠️  Missing PNGs: $MISSING_PNG"
 [ "$MISSING_PNG" -eq 0 ] && echo "  ✅ All excalidraw files have PNG renders"
 
-# ─── Step 4: Guard check ───
+# ─── Step 4: Visual quality scan ───
 echo ""
-echo "▸ [4/4] Guard check (新增同步)"
+echo "▸ [4/5] Visual quality scan (箭头交叉/穿越检测)"
+TOTAL=$((TOTAL + 1))
+QUALITY_OUTPUT=$(node -e "
+const fs = require('fs'), path = require('path');
+const { checkQuality } = require('./lib/validate-output');
+const dir = 'output/excalidraw';
+const files = fs.readdirSync(dir).filter(f => f.endsWith('.excalidraw'));
+let totalCross = 0, totalPierce = 0, badFiles = [];
+files.forEach(f => {
+  const data = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+  const r = checkQuality(data.elements);
+  const cross = r.warnings.filter(w => w.startsWith('箭头交叉'));
+  const pierce = r.warnings.filter(w => w.startsWith('箭头穿越'));
+  if (cross.length || pierce.length) {
+    const cn = cross.length ? parseInt(cross[0].match(/\d+/)[0]) : 0;
+    const pn = pierce.length ? parseInt(pierce[0].match(/\d+/)[0]) : 0;
+    totalCross += cn; totalPierce += pn;
+    badFiles.push(f.replace('.excalidraw','') + ' (' + cn + ' cross, ' + pn + ' pierce)');
+  }
+});
+if (badFiles.length === 0) {
+  console.log('PASS|0|0|0');
+} else {
+  console.log('WARN|' + badFiles.length + '|' + totalCross + '|' + totalPierce);
+  badFiles.forEach(f => console.log('  ⚠️  ' + f));
+}
+" 2>&1)
+
+QUALITY_STATUS=$(echo "$QUALITY_OUTPUT" | head -1 | cut -d'|' -f1)
+QUALITY_FILES=$(echo "$QUALITY_OUTPUT" | head -1 | cut -d'|' -f2)
+QUALITY_CROSS=$(echo "$QUALITY_OUTPUT" | head -1 | cut -d'|' -f3)
+QUALITY_PIERCE=$(echo "$QUALITY_OUTPUT" | head -1 | cut -d'|' -f4)
+
+if [ "$QUALITY_STATUS" = "PASS" ]; then
+  echo "  ✅ No arrow crossing/piercing issues"
+  PASS=$((PASS + 1))
+else
+  echo "  ⚠️  ${QUALITY_FILES} files with issues (${QUALITY_CROSS} crossings, ${QUALITY_PIERCE} piercings)"
+  echo "$QUALITY_OUTPUT" | tail -n +2
+  # warning 不阻断，但记录
+  PASS=$((PASS + 1))
+fi
+
+# ─── Step 5: Guard check ───
+echo ""
+echo "▸ [5/5] Guard check (新增同步)"
 TOTAL=$((TOTAL + 1))
 if ./scripts/guard-check.sh 2>&1 | tail -3 | grep -q "All synced"; then
   echo "  ✅ All generators/atoms synced"
