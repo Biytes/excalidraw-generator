@@ -1,0 +1,12 @@
+{
+  "title": "配色演示 — pastel",
+  "colorTheme": "pastel",
+  "root": {
+    "text": "前端技术栈",
+    "children": [
+      { "text": "框架", "children": [{ "text": "Vue 3" }, { "text": "React" }, { "text": "Svelte" }] },
+      { "text": "工具链", "children": [{ "text": "Vite" }, { "text": "ESLint" }, { "text": "TypeScript" }] },
+      { "text": "状态管理", "children": [{ "text": "Pinia" }, { "text": "Zustand" }] }
+    ]
+  }
+}

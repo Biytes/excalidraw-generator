@@ -21,6 +21,7 @@ const require = createRequire(import.meta.url);
 // ─── 现有模块（CJS）───
 const { validateConfig, suggestImprovements } = require("../lib/validate.js");
 const { checkFidelity, checkQuality } = require("../lib/validate-output.js");
+const { setColorTheme, listPalettes } = require("../lib/elements.js");
 
 // ─── Generator 注册表 ───
 const GENERATORS = {
@@ -186,6 +187,9 @@ server.tool(
         isError: true,
       };
     }
+
+    // 配色主题（每次请求独立）
+    setColorTheme(config.colorTheme || 'default');
 
     // 生成
     const gen = GENERATORS[type];
