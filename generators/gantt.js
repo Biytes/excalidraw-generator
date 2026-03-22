@@ -175,7 +175,7 @@ function renderColumns(ctx, config) {
       if (align === 'right') {
         const dw = col.desc.length * 7 + 10;
         const descColor = isDark() ? '#708090' : '#999';
-        ctx.elements.push(text(`col_desc_${i}`, x + 8, ctx.curY + 40, dw, 16, col.desc, {
+        ctx.elements.push(text(`col_desc_${i}`, x + 8, ctx.curY + 44, dw, 16, col.desc, {
           fontSize: 11, fontFamily: 3, color: descColor, textAlign: 'left',
         }));
       } else {
@@ -300,6 +300,23 @@ function renderBar(ctx, task, rowY, barH, fontSize, gi, ti, prefix, padOverride,
   return { x1, x2, barX1: x1, barX2: x2, start: task.start, end: task.end };
 }
 
+// 相邻 bar 日期标签去重：相邻 bar 间隔 ≤1 天时，移除前一个 bar 的 _te 标签
+// 铁律：日期标在交界点，不标每个 bar 的起止。相邻 ≤1 天只标一个日期。
+function dedupAdjacentDateLabels(ctx, rowTasks, gi, r, prefix) {
+  const ONE_DAY = 86400000;
+  for (let ti = 0; ti < rowTasks.length - 1; ti++) {
+    const curr = rowTasks[ti];
+    const next = rowTasks[ti + 1];
+    const gap = toTs(next.start) - toTs(curr.end);
+    if (gap >= 0 && gap <= ONE_DAY) {
+      // 移除 curr 的 _te 标签（保留 next 的 _ts 作为交界点日期）
+      const teId = prefix ? `bar_${gi}_${prefix}${r}_${ti}_te` : `bar_${gi}_${r}_${ti}_te`;
+      const tmId = prefix ? `bar_${gi}_${prefix}${r}_${ti}_tm` : `bar_${gi}_${r}_${ti}_tm`;
+      ctx.elements = ctx.elements.filter(el => el.id !== teId && el.id !== tmId);
+    }
+  }
+}
+
 // 相邻 task pad 计算：end === next.start 时去掉中间 pad 让 bar 无缝衔接
 function computeAdjacentPads(sortedTasks) {
   return sortedTasks.map((task, i) => {
@@ -334,6 +351,7 @@ function renderGroups(ctx, config) {
         rowTasks.forEach((task, ti) => {
           renderBar(ctx, task, ctx.curY, ctx.L.barHeight, ctx.L.barFontSize, gi, `r${r}_${ti}`, 'bar', pads[ti], group.color);
         });
+        dedupAdjacentDateLabels(ctx, rowTasks, gi, r, 'r');
         ctx.curY += ctx.L.rowHeight;
       }
     } else {
@@ -370,6 +388,7 @@ function renderGroups(ctx, config) {
         rowTasks.forEach((task, rti) => {
           renderBar(ctx, task, ctx.curY, ctx.L.barHeight, ctx.L.barFontSize, gi, `${r}_${rti}`, 'bar', pads[rti], group.color);
         });
+        dedupAdjacentDateLabels(ctx, rowTasks, gi, r, '');
 
         // 自动日期标签：每行渲染该行 task 的日期
         if (!hasAnyLabel) {

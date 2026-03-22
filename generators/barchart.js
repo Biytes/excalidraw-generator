@@ -69,7 +69,7 @@ function generateBarchart(config) {
 
   // Y 轴标题
   if (config.yLabel) {
-    elements.push(text('y_title', 10, chartTop + L.chartHeight / 2 - 30, 60, 16, config.yLabel, {
+    elements.push(text('y_title', 5, chartTop + L.chartHeight / 2 - 30, 35, 16, config.yLabel, {
       fontSize: 11, color: '#868e96', textAlign: 'center',
     }));
   }

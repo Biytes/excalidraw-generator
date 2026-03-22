@@ -313,8 +313,7 @@ function renderEdge(e, positioned) {
       endArrowhead: e.endArrowhead || 'arrow',
       startBinding,
       endBinding,
-      // 只有多段折线（3+ points）才加圆角，直线不弯
-      roundness: e.pts.length > 2 ? { type: 2 } : null,
+      roundness: null,  // 折线直角拐弯，不做曲线平滑
     }));
 
     // 边标签：独立 text（不绑到箭头上，避免被线遮挡）
