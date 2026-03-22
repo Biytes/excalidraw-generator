@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const {
   resetSeed, getColor, setStyle, setTheme, themeColor,
-  text, line, rect, arrow, wrapExcalidraw, estimateTextWidth,
+  text, line, rect, arrow, wrapExcalidraw, estimateTextWidth, labeledRect,
 } = require('../lib/elements');
 const { titleBlock, stepCircle, tagBadge, card, dashedBoundary } = require('../lib/components');
 const {
@@ -32,64 +32,6 @@ function save(name, elements) {
   return outPath;
 }
 
-/** 快速创建带文字的矩形（宽度固定，文字垂直居中） */
-function box(id, x, y, w, h, label, color = 'blue') {
-  const c = getColor(color);
-  const tId = `${id}_t`;
-  const fs = 14;
-  const textH = fs * 1.25;
-  const textY = y + (h - textH) / 2;
-  return {
-    elements: [
-      rect(id, x, y, w, h, { stroke: c.stroke, bg: c.bg }),
-      text(tId, x, textY, w, textH, label, {
-        fontSize: fs, color: c.text || c.stroke, textAlign: 'center',
-      }),
-    ],
-    bounds: { x, y, w, h },
-  };
-}
-
-/** 人物节点：名字 + 职位，无边框，纯文字 */
-function personNode(id, cx, y, name, role, color = 'blue') {
-  const c = getColor(color);
-  const nameFs = 16;
-  const roleFs = 11;
-  const nameW = estimateTextWidth(name, nameFs);
-  const roleW = estimateTextWidth(role, roleFs);
-  const w = Math.max(nameW, roleW) + 20;
-  const h = 38;
-  const x = cx - w / 2;
-  const els = [
-    text(`${id}_name`, x, y, w, 22, name, {
-      fontSize: nameFs, fontFamily: 1, color: c.stroke, textAlign: 'center',
-    }),
-    text(`${id}_role`, x, y + 22, w, 16, role, {
-      fontSize: roleFs, color: themeColor('muted'), textAlign: 'center',
-    }),
-  ];
-  return { elements: els, bounds: { x, y, w, h } };
-}
-
-/** 部门节点：轻量标签，宽度自适应 */
-function deptNode(id, cx, y, label, color = 'blue') {
-  const c = getColor(color);
-  const fs = 13;
-  const tw = estimateTextWidth(label, fs);
-  const w = tw + 24;
-  const h = 30;
-  const x = cx - w / 2;
-  const tId = `${id}_t`;
-  const textH = fs * 1.25;
-  const textY = y + (h - textH) / 2;
-  const els = [
-    rect(id, x, y, w, h, { stroke: c.stroke, bg: c.bg, strokeWidth: 1 }),
-    text(tId, x, textY, w, textH, label, {
-      fontSize: fs, color: c.text || '#fff', textAlign: 'center',
-    }),
-  ];
-  return { elements: els, bounds: { x, y, w, h } };
-}
 
 // ═══════════════════════════════════════════════
 // Case 1: Stepper — 纯 lib 重现
@@ -262,20 +204,21 @@ function caseFanOutIn() {
   els.push(...tb.elements);
 
   // Dispatcher
-  const dispatcher = box('disp', 430, 90, 140, 50, 'Dispatcher', 'blue');
+  const dispatcher = labeledRect('disp', 430, 90, 'Dispatcher', { w: 140, h: 50, color: 'blue', origin: 'topLeft' });
   els.push(...dispatcher.elements);
 
-  // 6 Workers — distributePoints
+  // 6 Workers — distributePoints（xs[i] 是中心 X，保持 center 模式）
   const workers = [];
+  const workerW = 120, workerH = 45, workerTop = 260;
   const xs = distributePoints(6, 50, 950);
   for (let i = 0; i < 6; i++) {
-    const w = box(`w${i}`, xs[i] - 60, 260, 120, 45, `Worker ${i + 1}`, i < 3 ? 'teal' : 'orange');
+    const w = labeledRect(`w${i}`, xs[i], workerTop + workerH / 2, `Worker ${i + 1}`, { w: workerW, h: workerH, color: i < 3 ? 'teal' : 'orange' });
     workers.push(w);
     els.push(...w.elements);
   }
 
   // Aggregator
-  const agg = box('agg', 430, 430, 140, 50, 'Aggregator', 'green');
+  const agg = labeledRect('agg', 430, 430, 'Aggregator', { w: 140, h: 50, color: 'green', origin: 'topLeft' });
   els.push(...agg.elements);
 
   // 连线 — fanOut + fanIn
@@ -314,18 +257,19 @@ function caseOrgChart() {
   const tb = titleBlock('org', 450, 20, 'Organization Chart', 'tree topology demo');
   els.push(...tb.elements);
 
-  const root = box('ceo', 370, 80, 160, 50, 'CEO', 'purple');
+  const TL = 'topLeft';
+  const root = labeledRect('ceo', 370, 80, 'CEO', { w: 160, h: 50, color: 'purple', origin: TL });
   els.push(...root.elements);
 
-  const c1 = box('cto', 80, 220, 140, 45, 'CTO', 'blue');
-  const c2 = box('cfo', 380, 220, 140, 45, 'CFO', 'green');
-  const c3 = box('coo', 680, 220, 140, 45, 'COO', 'orange');
+  const c1 = labeledRect('cto', 80, 220, 'CTO', { w: 140, h: 45, color: 'blue', origin: TL });
+  const c2 = labeledRect('cfo', 380, 220, 'CFO', { w: 140, h: 45, color: 'green', origin: TL });
+  const c3 = labeledRect('coo', 680, 220, 'COO', { w: 140, h: 45, color: 'orange', origin: TL });
   els.push(...c1.elements, ...c2.elements, ...c3.elements);
 
-  const l1 = box('fe', 20, 350, 120, 40, 'Frontend', 'teal');
-  const l2 = box('be', 170, 350, 120, 40, 'Backend', 'teal');
-  const l3 = box('sales', 620, 350, 120, 40, 'Sales', 'yellow');
-  const l4 = box('support', 770, 350, 120, 40, 'Support', 'yellow');
+  const l1 = labeledRect('fe', 20, 350, 'Frontend', { w: 120, h: 40, color: 'teal', origin: TL });
+  const l2 = labeledRect('be', 170, 350, 'Backend', { w: 120, h: 40, color: 'teal', origin: TL });
+  const l3 = labeledRect('sales', 620, 350, 'Sales', { w: 120, h: 40, color: 'yellow', origin: TL });
+  const l4 = labeledRect('support', 770, 350, 'Support', { w: 120, h: 40, color: 'yellow', origin: TL });
   els.push(...l1.elements, ...l2.elements, ...l3.elements, ...l4.elements);
 
   const tr = tree(root.bounds, [
@@ -348,21 +292,28 @@ function caseOrgComplex() {
   const tb = titleBlock('oc', 700, 15, 'ByteForge Inc.', 'Engineering Organization — Q1 2026');
   els.push(...tb.elements);
 
-  // ── 第 1 层：CEO（人物节点）──
-  const ceo = personNode('ceo', 700, 80, '张明', 'CEO', 'purple');
-  els.push(...ceo.elements);
+  // ── 第 1 层：CEO（labeledRect name + 独立 role text）──
+  const ceoName = labeledRect('ceo', 700, 91, '张明', { fontSize: 16, padY: 1, textColor: getColor('purple').stroke });
+  els.push(...ceoName.elements);
+  els.push(text('ceo_role', ceoName.bounds.x, ceoName.bounds.y + ceoName.bounds.h, ceoName.bounds.w, 16, 'CEO', {
+    fontSize: 11, color: themeColor('muted'), textAlign: 'center',
+  }));
+  const ceo = { bounds: { x: ceoName.bounds.x, y: 80, w: ceoName.bounds.w, h: 38 } };
 
-  // ── 第 2 层：C-Level（人物节点，宽度自适应）──
+  // ── 第 2 层：C-Level（labeledRect name + 独立 role text）──
   const cData = [
     { id: 'cto', name: '李伟', role: 'CTO',  color: 'blue',   cx: 140 },
     { id: 'cpo', name: '王芳', role: 'CPO',  color: 'green',  cx: 480 },
     { id: 'cfo', name: '赵强', role: 'CFO',  color: 'orange', cx: 840 },
-    { id: 'coo', name: '陈静', role: 'COO',  color: 'red',    cx: 1180 },
+    { id: 'coo', name: '陈静', role: 'COO',  color: 'red',    cx: 1100 },
   ];
   const cNodes = cData.map(c => {
-    const n = personNode(c.id, c.cx, 210, c.name, c.role, c.color);
-    els.push(...n.elements);
-    return n;
+    const nameR = labeledRect(c.id, c.cx, 221, c.name, { fontSize: 16, padY: 1, textColor: getColor(c.color).stroke });
+    els.push(...nameR.elements);
+    els.push(text(`${c.id}_role`, nameR.bounds.x, nameR.bounds.y + nameR.bounds.h, nameR.bounds.w, 16, c.role, {
+      fontSize: 11, color: themeColor('muted'), textAlign: 'center',
+    }));
+    return { bounds: { x: nameR.bounds.x, y: 210, w: nameR.bounds.w, h: 38 } };
   });
 
   // CEO → C-Level
@@ -384,11 +335,11 @@ function caseOrgComplex() {
     { id: 'acct',   label: 'Accounting',    color: 'orange', cx: 790, parent: 2 },
     { id: 'legal',  label: 'Legal',         color: 'orange', cx: 910, parent: 2 },
     // COO 下
-    { id: 'hr',     label: 'HR',            color: 'red', cx: 1120,  parent: 3 },
-    { id: 'cs',     label: 'Customer Svc',  color: 'red', cx: 1260,  parent: 3 },
+    { id: 'hr',     label: 'HR',            color: 'red', cx: 1040,  parent: 3 },
+    { id: 'cs',     label: 'Customer Svc',  color: 'red', cx: 1180,  parent: 3 },
   ];
   const deptNodes = deptData.map(d => {
-    const n = deptNode(d.id, d.cx, 340, d.label, d.color);
+    const n = labeledRect(d.id, d.cx, 355, d.label, { fontSize: 13, h: 30, color: d.color, shapeOpts: { strokeWidth: 1 } });
     els.push(...n.elements);
     return n;
   });
@@ -415,7 +366,7 @@ function caseOrgComplex() {
     { id: 'data',   label: 'Data Team', color: 'teal', cx: 290, parent: 1 },
   ];
   const teamNodes = teamData.map(d => {
-    const n = deptNode(d.id, d.cx, 450, d.label, d.color);
+    const n = labeledRect(d.id, d.cx, 465, d.label, { fontSize: 13, h: 30, color: d.color, shapeOpts: { strokeWidth: 1 } });
     els.push(...n.elements);
     return n;
   });

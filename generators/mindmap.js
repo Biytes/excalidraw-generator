@@ -29,9 +29,11 @@ const DEFAULT_LAYOUT = {
 // 分支颜色循环（markmap 风格：每个一级分支独立颜色）
 const BRANCH_COLORS = ['blue', 'teal', 'orange', 'green', 'purple', 'red', 'yellow'];
 
-// 节点宽度估算（含 padding，mindmap 专用）
+// 节点宽度估算（含 padding，mindmap 专用，多行取最宽）
 function estimateNodeWidth(str, fontSize) {
-  return estimateTextWidth(str, fontSize) + 24; // padding
+  const lines = str.split('\n');
+  const maxW = Math.max(...lines.map(l => estimateTextWidth(l, fontSize)));
+  return maxW + 24; // padding
 }
 
 function generateMindmap(config) {
@@ -73,9 +75,11 @@ function generateMindmap(config) {
     const c = getColor(colorName);
 
     const w = nodeWidth(node, level);
-    // 根节点更高更突出
-    const h = isRoot ? L.nodeH + 14 : L.nodeH;
     const fontSize = isRoot ? L.rootFontSize : (level === 1 ? L.nodeFontSize + 1 : L.nodeFontSize);
+    // 多行文本：按 \n 计算行数，节点高度自适应
+    const lines = node.text.split('\n').length;
+    const baseH = isRoot ? L.nodeH + 14 : L.nodeH;
+    const h = lines > 1 ? Math.max(baseH, lines * Math.ceil(fontSize * 1.25) + 16) : baseH;
 
     const centerY = y + availH / 2;
     const nodeY = centerY - h / 2;
@@ -88,7 +92,7 @@ function generateMindmap(config) {
     elements.push(rect(id, x, nodeY, w, h, {
       stroke: c.stroke, bg: nodeBg, textId: txtId, strokeWidth: sw,
     }));
-    const textH = Math.ceil(fontSize * 1.25);
+    const textH = Math.ceil(fontSize * 1.25) * lines;
     elements.push(text(txtId, x + 8, nodeY + h / 2 - textH / 2, w - 16, textH, node.text, {
       fontSize, color: contrastText(nodeBg, c.stroke), containerId: id,
       textAlign: 'center', verticalAlign: 'middle',
