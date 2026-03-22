@@ -276,71 +276,8 @@ const categories = {
   composite: { label: 'Composite / Mixed', icon: '', bg: '#2e2a1a' },
 };
 
-// Pending review drafts
 const layoutTestGroups = [
-  { key: 'routing', label: 'Routing 分级验证', color: '#888', items: [
-    { name: 'route-L1-straight',  desc: 'L1: 2 节点水平直线' },
-    { name: 'route-L1-vertical',  desc: 'L1: 2 节点垂直直线' },
-    { name: 'route-L1-diagonal',  desc: 'L1: 2 节点对角 L-bend' },
-    { name: 'route-L2-fanout',    desc: 'L2: 1→2 fan-out 分叉' },
-    { name: 'route-L2-fanin',     desc: 'L2: 2→1 fan-in 合并' },
-    { name: 'route-L2-diamond',   desc: 'L2: 菱形判断分支 Y/N' },
-    { name: 'route-L3-backedge',  desc: 'L3: 回退循环 (back-edge)' },
-    { name: 'route-L3-fanout3',   desc: 'L3: 1→3 fan-out + group + 合并' },
-  ]},
-  { key: 'flow', label: 'Flow', color: '#69db7c', items: [
-    { name: 'flow-payment',       desc: 'Payment Flow — 多分支 + 回环 + 异常处理区' },
-    { name: 'flow-cicd',          desc: 'CI/CD Pipeline — 横向 + 并行 fan-out/converge' },
-    { name: 'flow-ecommerce',     desc: 'E-Commerce — 3 泳道 + 跨泳道连线' },
-    { name: 'flow-microservice',  desc: 'Microservice — Gateway + Service + DB + MQ' },
-    { name: 'flow-approval',      desc: 'Approval Workflow — 多级审批 + 驳回循环' },
-    { name: 'flow-etl',           desc: 'Data Pipeline (ETL) — 1→4 宽 fan-out + fan-in' },
-    { name: 'flow-event-driven',  desc: 'Event-Driven — 交叉订阅 + 三列分组' },
-    { name: 'flow-release',       desc: 'Release Pipeline — 横向链 + 垂直分支 + rollback' },
-  ]},
-  { key: 'arch', label: 'Grid / Architecture', color: '#ffa94d', items: [
-    { name: 'grid-roadmap',       desc: 'Product Roadmap — 季度×类别矩阵网格' },
-    { name: 'arch-layered',       desc: 'Layered Architecture — place() + route() 四层' },
-  ]},
-  { key: 'gantt-flat', label: 'Gantt — Flat (timePlace)', color: '#4dabf7', items: [
-    { name: 'gantt-timeline',     desc: 'Project Timeline — 简单甘特（行标签 + auto 月份线）' },
-    { name: 'gantt-sprint',       desc: 'Sprint Planning — 简单甘特 + milestones' },
-    { name: 'gantt-product-launch', desc: 'Product Launch Plan — complex gantt 24 tasks + milestones' },
-    { name: 'gantt-xfund',        desc: 'X-Fund 项目排期 — 前置→一期→二期 多阶段金融项目' },
-    { name: 'gantt-app-refactor', desc: 'App Refactor Migration — SDK+UI+Release 3 workstreams' },
-    { name: 'gantt-app-refactor-dark', desc: 'App Refactor (Dark Mode) — themeColor 暗黑模式' },
-  ]},
-  { key: 'gantt-group', label: 'Gantt — Group (timeGroupPlace)', color: '#f783ac', items: [
-    { name: 'gantt-group-xfund', desc: 'X-Fund — complex (phases + columns + 碰撞拆行)' },
-    { name: 'gantt-group-frontend', desc: 'Frontend Redesign — 简单版（3 group × 2-3 task）' },
-    { name: 'gantt-group-app-launch', desc: 'App Launch Plan — 4 groups, 10 tasks' },
-    { name: 'gantt-group-data-pipeline', desc: 'Data Pipeline Migration — 5 groups, 10 tasks' },
-    { name: 'gantt-group-wallet-sdk', desc: 'Wallet SDK Migration — 5 groups, float labels' },
-    { name: 'gantt-group-sprint-overlap', desc: 'Sprint with Overlap — 碰撞拆行测试' },
-    { name: 'gantt-group-timeline', desc: 'Project Timeline — 简单 4 groups' },
-    { name: 'gantt-group-sprint', desc: 'Sprint Planning — milestones + float labels' },
-    { name: 'gantt-group-app-refactor', desc: 'App Refactor — complex (phases + columns + subtask 展平)' },
-    { name: 'gantt-group-db-migration', desc: 'Database Migration — milestones' },
-  ]},
-  { key: 'other', label: 'Bar / Tree / Profile', color: '#da77f2', items: [
-    { name: 'bar-framework',      desc: 'Framework Popularity — barPlace 柱状图' },
-    { name: 'tree-webdev',        desc: 'Web Development — treePlace 思维导图' },
-    { name: 'profile-developer',  desc: 'Developer Profile — freePlace 5 sections 30 nodes' },
-  ]},
-  { key: 'capability-verify', label: 'Capability Verification (功能清单验证)', color: '#20c997', items: [
-    { name: 'flow-user-journey',    desc: '用户注册旅程 — hexagon + parallelogram + 决策回环' },
-    { name: 'flow-api-sequence',    desc: 'API 调用序列 — 垂直链 + 侧向服务 + 分层 group' },
-    { name: 'flow-ticket-swimlane', desc: '客服工单泳道 — 客户/客服/系统 三行 + 跨道连线' },
-    { name: 'flow-data-pipeline',   desc: '数据处理管道 — parallelogram I/O + hexagon 处理 + 3→1→3' },
-  ]},
-  { key: 'pressure', label: 'Pressure Tests', color: '#ff6b6b', items: [
-    { name: 'flow-wide-fanout',   desc: '1→6 宽 fan-out + 6→1 fan-in' },
-    { name: 'flow-deep-chain',    desc: '8 级串行 + 2 条回退 (跨 4 行)' },
-    { name: 'flow-cross-group',   desc: '3 group + 跨组对角连线' },
-    { name: 'gantt-dense',        desc: '23 bar 密排 + 日期碰撞去重' },
-    { name: 'gantt-mixed',        desc: '主任务 + 子任务 + milestone 混合' },
-  ]},
-  { key: 'color-themes', label: 'Color Themes (配色主题)', color: '#da77f2', items: [
+  { key: 'color-themes', label: 'Mindmap 配色主题', color: '#da77f2', items: [
     { name: 'mindmap-theme-default',     desc: 'default — Mantine/Open Color 通用配色' },
     { name: 'mindmap-theme-pastel',      desc: 'pastel — 低饱和柔和，会议/文档' },
     { name: 'mindmap-theme-nord',        desc: 'nord — 北极冰雪，极简专业' },
@@ -351,6 +288,23 @@ const layoutTestGroups = [
     { name: 'mindmap-theme-kanagawa',    desc: 'kanagawa — 日式水墨，东方美学' },
     { name: 'mindmap-theme-flexoki',     desc: 'flexoki — 墨水暖调，长文阅读' },
     { name: 'mindmap-theme-dracula',     desc: 'dracula — 暗夜鲜亮，技术演示' },
+  ]},
+  { key: 'cross-themes', label: '跨 Generator 配色验证', color: '#b197fc', items: [
+    { name: 'theme-bar-okabe-ito',        desc: 'Barchart × okabe-ito' },
+    { name: 'theme-flow-catppuccin',      desc: 'Flow × catppuccin' },
+    { name: 'theme-flow-dracula',         desc: 'Flow × dracula' },
+    { name: 'theme-flow-earth',           desc: 'Flow × earth' },
+    { name: 'theme-flow-flexoki',         desc: 'Flow × flexoki' },
+    { name: 'theme-flow-gruvbox',         desc: 'Flow × gruvbox' },
+    { name: 'theme-flow-nord',            desc: 'Flow × nord' },
+    { name: 'theme-flow-okabe-ito',       desc: 'Flow × okabe-ito' },
+    { name: 'theme-flow-pastel',          desc: 'Flow × pastel' },
+    { name: 'theme-flow-solarized',       desc: 'Flow × solarized' },
+    { name: 'theme-flow-tokyo-night',     desc: 'Flow × tokyo-night' },
+    { name: 'theme-gantt-gruvbox',        desc: 'Gantt × gruvbox' },
+    { name: 'theme-micro-tokyo-night',    desc: 'Microservice × tokyo-night' },
+    { name: 'theme-profile-catppuccin',   desc: 'Profile × catppuccin' },
+    { name: 'theme-tree-nord',            desc: 'Tree × nord' },
   ]},
   // === AUTO-CONFIG-START
   { key: 'cfg-gantt', label: 'Config — Gantt', color: '#4dabf7', items: [
@@ -398,15 +352,12 @@ const layoutTestGroups = [
     { name: 'mindmap-wallet-sdk-modules', desc: 'Wallet SDK Module Map' },
     { name: 'mindmap-xfunds-v2', desc: 'X-funds 资金中台重构' },
   ]},
-  { key: 'cfg-timeline', label: 'Config — Timeline', color: '#63e6be', items: [
-    { name: 'timeline-sdk-init-phases', desc: 'Wallet SDK Initialization Phases — 5 phases' },
-  ]},
-  { key: 'cfg-milestone', label: 'Config — Milestone', color: '#a9e34b', items: [
-    { name: 'milestone-xfund-progress', desc: '里程碑推进进度 — 5 items' },
-  ]},
   { key: 'cfg-stepper', label: 'Config — Stepper', color: '#ffd43b', items: [
+    { name: 'stepper-faka-release-flow', desc: '发卡上线流程' },
     { name: 'stepper-i18n-demo-flow', desc: 'i18n Plugin 演示流程 — 4 steps' },
     { name: 'stepper-onboarding', desc: 'User Onboarding Flow — 4 steps' },
+    { name: 'stepper-vt-wallet-meeting-flow', desc: 'VT 钱包会议流程' },
+    { name: 'stepper-xfunds-meeting-flow', desc: 'X-funds 会议流程' },
   ]},
   { key: 'cfg-flowchart', label: 'Config — Flowchart', color: '#f783ac', items: [
     { name: 'flowchart-i18n-export-import-loop', desc: '导出→导入闭环 Demo — 9 nodes, 8 edges' },
@@ -414,7 +365,13 @@ const layoutTestGroups = [
   ]},
   { key: 'cfg-barchart', label: 'Config — Barchart', color: '#ffa94d', items: [
     { name: 'barchart-api-response', desc: 'Wallet SDK — API Response Time' },
-    { name: 'barchart-api-response-formal', desc: 'Wallet SDK — API Response Time' },
+    { name: 'barchart-api-response-formal', desc: 'Wallet SDK — API Response Time (formal)' },
+  ]},
+  { key: 'cfg-timeline', label: 'Config — Timeline', color: '#63e6be', items: [
+    { name: 'timeline-sdk-init-phases', desc: 'Wallet SDK Initialization Phases — 5 phases' },
+  ]},
+  { key: 'cfg-milestone', label: 'Config — Milestone', color: '#a9e34b', items: [
+    { name: 'milestone-xfund-progress', desc: '里程碑推进进度 — 5 items' },
   ]},
   { key: 'cfg-table', label: 'Config — Table', color: '#e599f7', items: [
     { name: 'table-tech-comparison', desc: '技术方案对比' },
@@ -432,37 +389,13 @@ const layoutTestGroups = [
   { key: 'cfg-layered', label: 'Config — Layered', color: '#c0eb75', items: [
     { name: 'layered-wallet-sdk-arch', desc: 'Wallet SDK — Core Data Flow — 3 layers' },
   ]},
-  { key: 'refactor', label: 'Refactor — Pure Lib Composition', color: '#74c0fc', items: [
-    { name: 'refactor-stepper',     desc: 'Stepper — distributePoints + stepCircle + labeledRect' },
-    { name: 'refactor-layered',     desc: 'Layered Architecture — stackY + distributeBlocks + chain' },
-    { name: 'refactor-fan-out-in',  desc: 'Fan-out/Fan-in — fanOut + fanIn + expand + boundingBox' },
-    { name: 'refactor-org-chart',   desc: 'Org Chart — tree + labeledRect + origin:topLeft' },
-    { name: 'refactor-org-complex', desc: 'Complex Org — 4层 + personNode(labeledRect) + deptNode + 分组框' },
-  ]},
   // === AUTO-CONFIG-END
 ];
 
 // flatten for backward compat
 const layoutTestFiles = layoutTestGroups.flatMap(g => g.items);
 
-const astarSpikeFiles = [];
-const elkSpikeFiles = [];
-
-const pendingFiles = [
-  // Stepper redesign (v1 passed)
-  { name: 'stepper-draft-v2-minimal', version: 'v2', desc: 'Minimal — progress line + dot hierarchy + dates' },
-  { name: 'stepper-draft-v3-cards', version: 'v3', desc: 'Card Path — dots + hanging cards + dates' },
-  { name: 'stepper-draft-v4-timeline', version: 'v4', desc: 'Timeline — date-first, vertical ticks, progress overlay' },
-  { name: 'stepper-draft-v5-segments', version: 'v5', desc: 'Segmented Bar — pill segments with dates' },
-  { name: 'stepper-draft-v6-roadmap', version: 'v6', desc: 'Roadmap — large nodes, alternating info blocks' },
-  // Flowchart examples (config-driven atomic composition)
-  { name: 'flowchart-draft-f1-payment', version: 'f1', desc: 'Payment — multi-branch + error handling + dashedBoundary' },
-  { name: 'flowchart-draft-f2-cicd', version: 'f2', desc: 'CI/CD — horizontal flow + parallel fan-out/converge' },
-  { name: 'flowchart-draft-f3-decision', version: 'f3', desc: 'Decision Tree — nested diamonds, deep routing' },
-  { name: 'flowchart-draft-f4-ecommerce', version: 'f4', desc: 'E-Commerce — 3 swimlanes + hexagon + statusBadge (complex)' },
-  { name: 'flowchart-draft-f5-microservice', version: 'f5', desc: 'Microservice — cylinder + cloud + pill + nodeGroup (complex)' },
-  { name: 'flowchart-draft-f6-incident', version: 'f6', desc: 'Incident Response — parallelogram + tagBadge + parallel (complex)' },
-];
+const pendingFiles = [];
 
 // Per-file tags: complexity, style, theme, language
 // === AUTO-GENERATED: DO NOT EDIT MANUALLY === AUTO-START

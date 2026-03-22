@@ -37,6 +37,16 @@
 
 ## 架构决策
 
+**[2026-03-22] gantt legend 定位：与标题顶部 + group label 左边缘对齐**
+- legendY = `ctx.titleY`（renderTitle 运行时捕获的 ctx.curY，动态值）
+- legendX = 10（与 group label 共用同一 x 坐标）
+- 色块 16x14，文字 offset = 24px（16px 色块 + 8px gap），中文需要更大间距
+- 代码位置：`generators/gantt.js` renderLegend 函数
+
+**[2026-03-22] gantt legend 自动推断优先级**
+- config.legend 显式指定 > group.color 推断（按 group 名去重）> task.status 推断 > 兜底默认 Done/Active/Pending
+- meeting-schedule.json 是唯一使用 group-level color 的 config，导致 legend 显示 group 名而非 task 状态
+
 **[2026-03-22] layout.js + layout-render.js 是核心架构，generators 是 backup**
 - 核心管线：声明式 config → layout.js (measure → place → route) → layout-render.js (renderNode/Edge/Group) → .excalidraw
 - layout.js 6 种 place 策略：gridPlace / timePlace / timeGroupPlace / barPlace / treePlace / freePlace
@@ -58,6 +68,11 @@
 - 问题：sketch 模式下 arrow 默认 roughness=1，导致直线箭头弯曲抖动
 - 原则：节点 sketch（手绘感），连线 formal（直角精准）— 这是正确组合
 - 修复：renderEdge 里 arrow 强制 `roughness: 0`
+
+**[2026-03-22] legend 色块与文字间距不够（中文场景）**
+- 问题：原 offset 20px（色块宽 16 + gap 4），中文字体渲染后视觉上贴在一起
+- 修复：offset 改为 24px（色块宽 16 + gap 8）
+- 位置：`generators/gantt.js` renderLegend → `legendX + 24`
 
 **[2026-03-22] roundness 不能无脑全局加**
 - 问题：给所有 arrow 加 `roundness: {type:2}`，直线箭头出现微弯

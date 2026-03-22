@@ -80,6 +80,7 @@ function createCtx(config) {
 // ─── 模块化渲染函数 ───
 
 function renderTitle(ctx, config) {
+  ctx.titleY = ctx.curY; // 记录标题起始 y，供 legend 对齐
   if (config.title) {
     const tw = config.title.length * 18;
     const cx = (ctx.canvasLeft + ctx.canvasRight) / 2;
@@ -563,17 +564,17 @@ function renderLegend(ctx, config) {
       }
     }
   }
-  // 左上角竖排（与标题同高，不占布局空间）
+  // 与标题顶部平齐，左侧与 group label 对齐
   const itemH = 20;
   const legendX = 10;
-  const legendY = 0; // 贴顶
+  const legendY = ctx.titleY || 20;
   legendItems.forEach((item, i) => {
     const c = getColor(item.color);
     ctx.elements.push(rect(`leg_r_${i}`, legendX, legendY + i * itemH, 16, 14, {
       stroke: c.stroke, bg: c.fill || c.bg, strokeWidth: 1, roughness: 0,
     }));
     const labelW = item.label.length * 7.5 + 4;
-    ctx.elements.push(text(`leg_t_${i}`, legendX + 20, legendY + i * itemH - 1, labelW, 16, item.label, {
+    ctx.elements.push(text(`leg_t_${i}`, legendX + 24, legendY + i * itemH - 1, labelW, 16, item.label, {
       fontSize: 11, color: themeColor('label'),
     }));
   });
