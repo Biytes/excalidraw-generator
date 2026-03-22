@@ -309,6 +309,7 @@ function renderEdge(e, positioned) {
     els.push(arrow(edgeId, e.x, e.y, e.pts, {
       stroke,
       strokeStyle: e.dashed ? 'dashed' : 'solid',
+      roughness: 0,  // 连线始终 formal，不受 sketch 风格影响
       endArrowhead: e.endArrowhead || 'arrow',
       startBinding,
       endBinding,
@@ -1051,40 +1052,55 @@ function buildFromLayout(name, title, subtitle, config) {
           (milestoneXByRow[r] = milestoneXByRow[r] || []).push(n.x + (n.w || 0) / 2);
         }
       });
-      // 收集所有候选标签 { x, y, label, id }
-      const candidates = [];
+      // ── 交界点日期标注 ──
+      // 规则：日期标在 bar 的交界点（一个位置只出现一次）
+      // 相邻 bar 间隔 ≤1 天的，只标一个日期
+      const DAY_MS = 86400000;
+      const byRow = {};
       result.nodes.forEach(n => {
         if (n.type === 'milestone') return;
-        const barBottom = n.y + n.h;
-        if (n.start) {
-          const d = new Date(n.start);
-          candidates.push({ x: n.x - 5, y: barBottom + 10, row: n.row ?? n._groupIdx ?? Math.round(barBottom),
-            label: `${d.getMonth() + 1}/${d.getDate()}`, id: `dl_${n.id}_s` });
-        }
-        if (n.end && n.end !== n.start) {
-          const d = new Date(n.end);
-          candidates.push({ x: n.x + n.w - 30, y: barBottom + 10, row: n.row ?? n._groupIdx ?? Math.round(barBottom),
-            label: `${d.getMonth() + 1}/${d.getDate()}`, id: `dl_${n.id}_e` });
-        }
+        const row = n.row ?? n._groupIdx ?? 0;
+        if (!byRow[row]) byRow[row] = [];
+        byRow[row].push(n);
       });
-      // 按 row 分组，每组内按 x 排序，碰撞检测
-      const byRow = {};
-      candidates.forEach(c => { (byRow[c.row] = byRow[c.row] || []).push(c); });
-      Object.values(byRow).forEach(group => {
-        group.sort((a, b) => a.x - b.x);
-        const msXs = milestoneXByRow[group[0]?.row] || [];
+      Object.entries(byRow).forEach(([row, bars]) => {
+        // 收集所有日期节点（去重用 timestamp）
+        const datePoints = []; // { ts, x, y }
+        bars.sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+        bars.forEach(n => {
+          const barBottom = n.y + n.h;
+          if (n.start) {
+            datePoints.push({ ts: new Date(n.start).getTime(), x: n.x, y: barBottom + 10 });
+          }
+          if (n.end && n.end !== n.start) {
+            datePoints.push({ ts: new Date(n.end).getTime(), x: n.x + n.w, y: barBottom + 10 });
+          }
+        });
+        // 按时间排序
+        datePoints.sort((a, b) => a.ts - b.ts);
+        // 去重：间隔 ≤1 天的合并（保留后者的 x，因为它是交界点）
+        const merged = [];
+        datePoints.forEach(pt => {
+          if (merged.length > 0 && pt.ts - merged[merged.length - 1].ts <= DAY_MS) {
+            // 用两个点的中间 x 位置
+            merged[merged.length - 1].x = (merged[merged.length - 1].x + pt.x) / 2;
+            merged[merged.length - 1].ts = pt.ts; // 保留后者日期
+          } else {
+            merged.push({ ...pt });
+          }
+        });
+        // 渲染，跳过与 milestone 冲突的
+        const msXs = milestoneXByRow[Number(row)] || [];
         let lastX = -Infinity;
-        let lastLabel = '';
-        group.forEach(c => {
-          if (c.x - lastX < labelW) return; // 跳过与前一个标签位置重叠
-          if (c.label === lastLabel && c.x - lastX < labelW * 2) return; // 跳过相同日期（相邻 bar 共享边界）
-          // 跳过与 milestone 标签重叠
-          if (msXs.some(mx => Math.abs(c.x - mx) < labelW + 10)) return;
-          elements.push(text(c.id, c.x, c.y, 40, 12, c.label, {
+        merged.forEach((pt, i) => {
+          if (pt.x - lastX < labelW) return;
+          if (msXs.some(mx => Math.abs(pt.x - mx) < labelW + 10)) return;
+          const d = new Date(pt.ts);
+          const label = `${d.getMonth() + 1}/${d.getDate()}`;
+          elements.push(text(`dl_${row}_${i}`, pt.x - 15, pt.y, 40, 12, label, {
             fontSize: dateFontSize, color: themeColor('label'), opacity: 70,
           }));
-          lastX = c.x;
-          lastLabel = c.label;
+          lastX = pt.x;
         });
       });
     }
