@@ -9,7 +9,7 @@
  *   node layered.js wallet-sdk-arch        → 渲染指定配置
  */
 
-const { resetSeed, getColor, estimateTextWidth, text, rect, arrow, wrapExcalidraw } = require('../lib/elements');
+const { resetSeed, getColor, contrastText, estimateTextWidth, text, rect, arrow, wrapExcalidraw } = require('../lib/elements');
 const { titleBlock } = require('../lib/components');
 const { runGenerator } = require('../lib/cli');
 
@@ -168,14 +168,15 @@ function renderItemRow(elements, layer, idPrefix, curY, L, innerW) {
     const ix = layer.fullWidth ? startX : startX + ii * (itemW + L.itemGap);
     const fillStyle = item.fillStyle || 'solid';
 
+    const itemBg = c.fill || c.bg;
     elements.push(rect(itemId, ix, itemY, w, L.itemH, {
-      stroke: c.stroke, bg: c.bg, textId, fillStyle,
+      stroke: c.stroke, bg: itemBg, textId, fillStyle,
     }));
 
     const textLines = itemText.split('\n').length;
     const textH = textLines * 17;
     elements.push(text(textId, ix + 10, itemY + L.itemH / 2 - textH / 2, w - 20, textH, itemText, {
-      fontSize: item.fontSize || 13, color: c.stroke, containerId: itemId,
+      fontSize: item.fontSize || 13, color: contrastText(itemBg, c.stroke), containerId: itemId,
       textAlign: 'center', verticalAlign: 'middle',
     }));
   });

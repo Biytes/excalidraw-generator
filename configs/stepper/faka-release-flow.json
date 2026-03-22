@@ -1,0 +1,10 @@
+{
+  "title": "发卡二期发布流程",
+  "steps": [
+    { "icon": "1", "title": "UAT 回归", "tag": "90% 完成", "color": "green", "desc": "整体回归 90%\nP0 用例覆盖" },
+    { "icon": "2", "title": "卡产品配置", "tag": "今天完成", "color": "green", "desc": "测试环境配好\n导出生产 SQL" },
+    { "icon": "3", "title": "代码合并", "tag": "纪荣牵头", "color": "orange", "desc": "AU UAT 部署\n出金手续费同车" },
+    { "icon": "4", "title": "灰度发布", "tag": "03-21", "color": "gray", "desc": "生产灰度上线\n运维配置确认" },
+    { "icon": "5", "title": "全量上线", "tag": "待定", "color": "gray", "desc": "验证后放量\nVT 联通后续跟进" }
+  ]
+}

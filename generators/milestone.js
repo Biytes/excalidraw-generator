@@ -20,7 +20,7 @@
  *   node milestone.js xfund-progress     → 渲染指定配置
  */
 
-const { resetSeed, getColor, setStyle, setTheme, themeColor, estimateTextWidth, text, rect, line, ellipse, wrapExcalidraw } = require('../lib/elements');
+const { resetSeed, getColor, contrastText, setStyle, setTheme, themeColor, estimateTextWidth, text, rect, line, ellipse, wrapExcalidraw } = require('../lib/elements');
 const { titleBlock } = require('../lib/components');
 const { runGenerator } = require('../lib/cli');
 
@@ -114,15 +114,16 @@ function generateMilestone(config) {
     }
 
     elements.push(rect(cardId, cardX, cardY, cardW, cardH, {
-      stroke: c.stroke, bg: c.bg, textId: cardTextId,
+      stroke: c.stroke, bg: c.fill || c.bg, textId: cardTextId,
       strokeWidth: 0, roughness: 0,
     }));
 
     // 卡片标题
+    const cardBg = c.fill || c.bg;
     const titleText = item.name;
     elements.push(text(cardTextId, cardX + 10, cardY + (hasSub ? cardH * 0.3 : cardH / 2) - 10, cardW - 20, 20, titleText, {
       fontSize: 15, fontFamily: 1,
-      color: c.stroke, containerId: cardId,
+      color: contrastText(cardBg, c.stroke), containerId: cardId,
       textAlign: 'center', verticalAlign: hasSub ? 'top' : 'middle',
     }));
 

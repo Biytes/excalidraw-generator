@@ -93,7 +93,7 @@ function generateBarchart(config) {
     const txtId = `${barId}_t`;
 
     elements.push(rect(barId, x, y, barW, barH, {
-      stroke: c.stroke, bg: c.bg, textId: txtId,
+      stroke: c.stroke, bg: c.fill || c.bg, textId: txtId,
     }));
 
     // 数值标签

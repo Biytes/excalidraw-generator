@@ -1,0 +1,10 @@
+{
+  "title": "X-funds 资金中台 — 会议流程",
+  "steps": [
+    { "icon": "1", "title": "架构介绍", "tag": "Rocket", "color": "blue", "desc": "资金中台整体架构\n服务拆分 + 路由层" },
+    { "icon": "2", "title": "账户体系", "tag": "Rocket/Frida", "color": "teal", "desc": "资金账户 = 非交易账户\n对标交易所现金账户" },
+    { "icon": "3", "title": "产品演示", "tag": "PM 团队", "color": "orange", "desc": "开户/出入金/转账\n各模块 PRD 草图" },
+    { "icon": "4", "title": "前端分工", "tag": "焦哥", "color": "green", "desc": "Hank → Web/H5\n金辉 → APP" },
+    { "icon": "5", "title": "排期确认", "tag": "全员", "color": "purple", "desc": "前置 3月底\nX-fund 6月初上线" }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "title": "VT 钱包跟随 — 会议流程",
+  "steps": [
+    { "icon": "1", "title": "现状介绍", "tag": "NostalgiaSwag", "color": "blue", "desc": "Wallet H5 架构\n品牌变量 + 构建体系" },
+    { "icon": "2", "title": "方案讨论", "tag": "全员", "color": "teal", "desc": "复制 vs Entry 模式\nH5/Web 视图拆分" },
+    { "icon": "3", "title": "跟随策略", "tag": "YC/权腾", "color": "orange", "desc": "逻辑复用 + 视图重写\ncommit 追踪同步" },
+    { "icon": "4", "title": "UI 差异评估", "tag": "YC", "color": "purple", "desc": "日历/筛选/chart\n部分组件需重写" },
+    { "icon": "5", "title": "结论", "tag": "全员", "color": "green", "desc": "采用 Entry 模式\n后续考虑拆独立仓库" }
+  ]
+}

@@ -10,13 +10,23 @@
 
   /* ── Sidebar ── */
   .sidebar { width: 260px; background: #111; border-right: 1px solid #222; overflow-y: auto; flex-shrink: 0; padding: 20px 0; }
-  .sidebar-title { font-size: 16px; font-weight: 700; color: #4dabf7; padding: 12px 20px 16px; letter-spacing: 0.5px; }
+  .sidebar-title { font-size: 16px; font-weight: 700; color: #4dabf7; padding: 12px 20px 8px; letter-spacing: 0.5px; }
+  .search-box { padding: 0 12px 12px; }
+  .search-wrap { position: relative; }
+  .search-input { width: 100%; background: #1a1a1a; border: 1px solid #333; color: #ccc; padding: 8px 32px 8px 10px; border-radius: 6px; font-size: 13px; outline: none; transition: border-color 0.2s; }
+  .search-input:focus { border-color: #4dabf7; }
+  .search-input::placeholder { color: #555; }
+  .search-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #555; cursor: pointer; font-size: 16px; padding: 2px 4px; display: none; }
+  .search-clear:hover { color: #aaa; }
+  .search-kbd { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-size: 10px; color: #444; background: #222; border: 1px solid #333; border-radius: 3px; padding: 1px 5px; pointer-events: none; }
+  .search-no-result { text-align: center; color: #555; padding: 60px 20px; font-size: 14px; }
   .sidebar-group { margin-bottom: 4px; }
   .sidebar-group-label { font-size: 12px; font-weight: 600; color: #555; padding: 10px 20px 4px; text-transform: uppercase; letter-spacing: 0.5px; }
-  .sidebar-item { display: flex; align-items: center; gap: 10px; padding: 8px 20px; font-size: 14px; color: #888; cursor: pointer; transition: all 0.15s; border-left: 3px solid transparent; }
+  .sidebar-item { display: flex; align-items: center; gap: 10px; padding: 8px 20px; font-size: 14px; color: #888; cursor: pointer; transition: all 0.15s; border-left: 3px solid transparent; min-width: 0; }
   .sidebar-item:hover { background: #1a1a1a; color: #ccc; }
   .sidebar-item.active { background: #1a2332; color: #4dabf7; border-left-color: #4dabf7; }
-  .sidebar-count { font-size: 11px; color: #444; margin-left: auto; background: #1a1a1a; padding: 1px 8px; border-radius: 10px; }
+  .sidebar-item > span:not(.sidebar-count):not(.sidebar-dot) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sidebar-count { font-size: 11px; color: #444; margin-left: auto; background: #1a1a1a; padding: 1px 8px; border-radius: 10px; flex-shrink: 0; }
   .sidebar-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
   /* ── Main ── */
@@ -343,7 +353,7 @@ const layoutTestGroups = [
     { name: 'mindmap-theme-dracula',     desc: 'dracula — 暗夜鲜亮，技术演示' },
   ]},
   // === AUTO-CONFIG-START
-  { key: 'cfg-gantt', label: 'Config — Gantt (gantt)', color: '#4dabf7', items: [
+  { key: 'cfg-gantt', label: 'Config — Gantt', color: '#4dabf7', items: [
     { name: 'gantt-app-launch', desc: 'App Launch Plan — 4 groups, 10 tasks' },
     { name: 'gantt-complex-example', desc: 'Product Launch Plan — 5 groups, 12 tasks' },
     { name: 'gantt-complex-example-light', desc: 'Product Launch Plan — 5 groups, 12 tasks' },
@@ -352,50 +362,77 @@ const layoutTestGroups = [
     { name: 'gantt-frontend-redesign', desc: 'Frontend Redesign — 3 groups, 7 tasks' },
     { name: 'gantt-meeting-gantt', desc: 'Q2 产品排期 — 3 groups, 9 tasks' },
     { name: 'gantt-meeting-schedule', desc: '前端周会排期 — 3 groups, 8 tasks' },
+    { name: 'gantt-theme-catppuccin', desc: '配色演示 — catppuccin — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-d3', desc: '配色演示 — d3 — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-default', desc: '配色演示 — default — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-dracula', desc: '配色演示 — dracula — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-earth', desc: '配色演示 — earth — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-everforest', desc: '配色演示 — everforest — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-flexoki', desc: '配色演示 — flexoki — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-gruvbox', desc: '配色演示 — gruvbox — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-kanagawa', desc: '配色演示 — kanagawa — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-nord', desc: '配色演示 — nord — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-notion', desc: '配色演示 — notion — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-ocean', desc: '配色演示 — ocean — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-okabe-ito', desc: '配色演示 — okabe-ito — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-one-dark', desc: '配色演示 — one-dark — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-pastel', desc: '配色演示 — pastel — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-rose-pine', desc: '配色演示 — rose-pine — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-solarized', desc: '配色演示 — solarized — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-tableau', desc: '配色演示 — tableau — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-tokyo-night', desc: '配色演示 — tokyo-night — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-tol-bright', desc: '配色演示 — tol-bright — 4 groups, 10 tasks' },
+    { name: 'gantt-theme-vivid', desc: '配色演示 — vivid — 4 groups, 10 tasks' },
     { name: 'gantt-wallet-sdk', desc: 'Wallet SDK Migration Plan — 5 groups, 10 tasks' },
     { name: 'gantt-wallet-sdk-dark', desc: 'Wallet SDK Migration Plan — 5 groups, 10 tasks' },
     { name: 'gantt-xfund-complex', desc: 'X-Fund 项目排期 — 10 groups, 33 tasks' },
     { name: 'gantt-xfund-schedule', desc: 'X-Fund 项目排期 — 10 groups, 41 tasks' },
   ]},
-  { key: 'cfg-viz', label: 'Config — Viz (mindmap/timeline/milestone/stepper/flowchart)', color: '#69db7c', items: [
-    { name: 'flowchart-i18n-export-import-loop', desc: '导出→导入闭环 Demo — 9 nodes, 8 edges' },
-    { name: 'flowchart-wallet-deposit-flow', desc: 'Wallet Deposit Flow — 11 nodes, 10 edges' },
-    { name: 'milestone-xfund-progress', desc: '里程碑推进进度 — 5 items' },
+  { key: 'cfg-mindmap', label: 'Config — Mindmap', color: '#69db7c', items: [
+    { name: 'mindmap-faka-v2', desc: '发卡二期 灰度上线' },
     { name: 'mindmap-frontend-tech-stack', desc: 'Frontend Tech Stack' },
     { name: 'mindmap-meeting-mindmap', desc: 'Q2 产品规划会' },
+    { name: 'mindmap-theme-pastel', desc: '配色演示 — pastel' },
+    { name: 'mindmap-vt-wallet-v2', desc: 'VT 钱包跟随方案' },
     { name: 'mindmap-wallet-sdk-elbow', desc: 'wallet-sdk 架构组内审' },
     { name: 'mindmap-wallet-sdk-modules', desc: 'Wallet SDK Module Map' },
-    { name: 'stepper-i18n-demo-flow', desc: 'i18n Plugin 演示流程 — 4 steps' },
-    { name: 'stepper-onboarding', desc: 'User Onboarding Flow — 4 steps' },
+    { name: 'mindmap-xfunds-v2', desc: 'X-funds 资金中台重构' },
+  ]},
+  { key: 'cfg-timeline', label: 'Config — Timeline', color: '#63e6be', items: [
     { name: 'timeline-sdk-init-phases', desc: 'Wallet SDK Initialization Phases — 5 phases' },
   ]},
-  { key: 'cfg-data', label: 'Config — Data (barchart/table/matrix/cardgrid/profile/layered)', color: '#ffa94d', items: [
+  { key: 'cfg-milestone', label: 'Config — Milestone', color: '#a9e34b', items: [
+    { name: 'milestone-xfund-progress', desc: '里程碑推进进度 — 5 items' },
+  ]},
+  { key: 'cfg-stepper', label: 'Config — Stepper', color: '#ffd43b', items: [
+    { name: 'stepper-i18n-demo-flow', desc: 'i18n Plugin 演示流程 — 4 steps' },
+    { name: 'stepper-onboarding', desc: 'User Onboarding Flow — 4 steps' },
+  ]},
+  { key: 'cfg-flowchart', label: 'Config — Flowchart', color: '#f783ac', items: [
+    { name: 'flowchart-i18n-export-import-loop', desc: '导出→导入闭环 Demo — 9 nodes, 8 edges' },
+    { name: 'flowchart-wallet-deposit-flow', desc: 'Wallet Deposit Flow — 11 nodes, 10 edges' },
+  ]},
+  { key: 'cfg-barchart', label: 'Config — Barchart', color: '#ffa94d', items: [
     { name: 'barchart-api-response', desc: 'Wallet SDK — API Response Time' },
     { name: 'barchart-api-response-formal', desc: 'Wallet SDK — API Response Time' },
-    { name: 'cardgrid-framework-compare', desc: '前端框架选型 — 4 cards' },
-    { name: 'layered-wallet-sdk-arch', desc: 'Wallet SDK — Core Data Flow — 3 layers' },
-    { name: 'matrix-i18n-vs-ally', desc: 'Hytech I18n vs i18n-ally — 4 quadrants' },
-    { name: 'matrix-swot', desc: 'SWOT 分析 — 4 quadrants' },
-    { name: 'profile-project-overview', desc: 'Wallet SDK 迁移项目 — 3 sections' },
+  ]},
+  { key: 'cfg-table', label: 'Config — Table', color: '#e599f7', items: [
     { name: 'table-tech-comparison', desc: '技术方案对比' },
   ]},
-  // === AUTO-CONFIG-END
-  { key: 'random', label: 'Random Gen', color: '#aaa', items: [
-    { name: 'flow-state-machine', desc: '状态机 + 双向转换 + retry loop' },
-    { name: 'flow-nested-groups', desc: '嵌套 group (inner + outer)' },
-    { name: 'flow-horizontal',    desc: '纯横向 7 节点 + 多形状混合' },
-    { name: 'gantt-overlap',      desc: '重叠 bar + 密集 milestone' },
-    { name: 'flow-oauth',         desc: 'OAuth2 认证流程 + token 刷新回环' },
-    { name: 'arch-hexagonal',     desc: '六角架构 (ports & adapters) + hexagon' },
-    { name: 'bar-api-latency',    desc: 'API P99 延迟对比 7 服务柱状图' },
-    { name: 'flow-saga',          desc: 'Saga 分布式事务 + 补偿链' },
-    { name: 'gantt-db-migration', desc: '数据库迁移甘特 (双写→验证→切换)' },
-    { name: 'flow-bluegreen',     desc: '蓝绿部署 + rollback back-edge' },
-    { name: 'flow-error-cascade', desc: '错误处理级联 (retry → circuit breaker → fallback)' },
-    { name: 'grid-skill-matrix',  desc: '团队技能矩阵 5×5 (ellipse 等级)' },
-    { name: 'tree-design-system', desc: '设计系统组件树 (Atomic Design 4 层 18 节点)' },
-    { name: 'profile-project',    desc: '项目概况卡 5 section 21 节点' },
+  { key: 'cfg-matrix', label: 'Config — Matrix', color: '#74c0fc', items: [
+    { name: 'matrix-i18n-vs-ally', desc: 'Hytech I18n vs i18n-ally — 4 quadrants' },
+    { name: 'matrix-swot', desc: 'SWOT 分析 — 4 quadrants' },
   ]},
+  { key: 'cfg-cardgrid', label: 'Config — Cardgrid', color: '#ff8787', items: [
+    { name: 'cardgrid-framework-compare', desc: '前端框架选型 — 4 cards' },
+  ]},
+  { key: 'cfg-profile', label: 'Config — Profile', color: '#66d9e8', items: [
+    { name: 'profile-project-overview', desc: 'Wallet SDK 迁移项目 — 3 sections' },
+  ]},
+  { key: 'cfg-layered', label: 'Config — Layered', color: '#c0eb75', items: [
+    { name: 'layered-wallet-sdk-arch', desc: 'Wallet SDK — Core Data Flow — 3 layers' },
+  ]},
+  // === AUTO-CONFIG-END
 ];
 
 // flatten for backward compat
@@ -436,6 +473,27 @@ const fileTags = {
   'gantt-frontend-redesign': {'complexity':'medium','style':'sketch','theme':'light','lang':'english','elements':42},
   'gantt-meeting-gantt': {'complexity':'medium','style':'formal','theme':'light','lang':'chinese','elements':47},
   'gantt-meeting-schedule': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':48},
+  'gantt-theme-catppuccin': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-d3': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-default': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-dracula': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-earth': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-everforest': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-flexoki': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-gruvbox': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-kanagawa': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-nord': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-notion': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-ocean': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-okabe-ito': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-one-dark': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-pastel': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-rose-pine': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-solarized': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-tableau': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-tokyo-night': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-tol-bright': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
+  'gantt-theme-vivid': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
   'gantt-wallet-sdk': {'complexity':'medium','style':'sketch','theme':'light','lang':'english','elements':63},
   'gantt-wallet-sdk-dark': {'complexity':'medium','style':'sketch','theme':'dark','lang':'english','elements':63},
   'gantt-xfund-complex': {'complexity':'complex','style':'sketch','theme':'light','lang':'chinese','elements':200},
@@ -444,20 +502,14 @@ const fileTags = {
   'matrix-i18n-vs-ally': {'complexity':'simple','style':'sketch','theme':'light','lang':'english','elements':23},
   'matrix-swot': {'complexity':'simple','style':'sketch','theme':'light','lang':'chinese','elements':23},
   'milestone-xfund-progress': {'complexity':'simple','style':'sketch','theme':'light','lang':'chinese','elements':28},
+  'mindmap-faka-v2': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':54},
   'mindmap-frontend-tech-stack': {'complexity':'complex','style':'sketch','theme':'light','lang':'english','elements':126},
   'mindmap-meeting-mindmap': {'complexity':'simple','style':'formal','theme':'light','lang':'chinese','elements':39},
-  'mindmap-theme-catppuccin': {'complexity':'complex','style':'sketch','theme':'light','lang':'english','elements':126,'colorTheme':'catppuccin'},
-  'mindmap-theme-default': {'complexity':'complex','style':'sketch','theme':'light','lang':'english','elements':126,'colorTheme':'default'},
-  'mindmap-theme-dracula': {'complexity':'complex','style':'sketch','theme':'light','lang':'english','elements':126,'colorTheme':'dracula'},
-  'mindmap-theme-flexoki': {'complexity':'complex','style':'sketch','theme':'light','lang':'english','elements':126,'colorTheme':'flexoki'},
-  'mindmap-theme-gruvbox': {'complexity':'complex','style':'sketch','theme':'light','lang':'english','elements':126,'colorTheme':'gruvbox'},
-  'mindmap-theme-kanagawa': {'complexity':'complex','style':'sketch','theme':'light','lang':'english','elements':126,'colorTheme':'kanagawa'},
-  'mindmap-theme-nord': {'complexity':'complex','style':'sketch','theme':'light','lang':'english','elements':126,'colorTheme':'nord'},
-  'mindmap-theme-okabe-ito': {'complexity':'complex','style':'sketch','theme':'light','lang':'english','elements':126,'colorTheme':'okabe-ito'},
-  'mindmap-theme-pastel': {'complexity':'simple','style':'sketch','theme':'light','lang':'chinese','elements':36,'colorTheme':'pastel'},
-  'mindmap-theme-tokyo-night': {'complexity':'complex','style':'sketch','theme':'light','lang':'english','elements':126,'colorTheme':'tokyo-night'},
+  'mindmap-theme-pastel': {'complexity':'simple','style':'sketch','theme':'light','lang':'chinese','elements':36},
+  'mindmap-vt-wallet-v2': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':63},
   'mindmap-wallet-sdk-elbow': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':95},
   'mindmap-wallet-sdk-modules': {'complexity':'medium','style':'sketch','theme':'light','lang':'english','elements':51},
+  'mindmap-xfunds-v2': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':63},
   'profile-project-overview': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':53},
   'stepper-i18n-demo-flow': {'complexity':'simple','style':'sketch','theme':'light','lang':'chinese','elements':29},
   'stepper-onboarding': {'complexity':'simple','style':'sketch','theme':'light','lang':'english','elements':29},
@@ -479,6 +531,27 @@ const verifyFiles = [
   'gantt-frontend-redesign',
   'gantt-meeting-gantt',
   'gantt-meeting-schedule',
+  'gantt-theme-catppuccin',
+  'gantt-theme-d3',
+  'gantt-theme-default',
+  'gantt-theme-dracula',
+  'gantt-theme-earth',
+  'gantt-theme-everforest',
+  'gantt-theme-flexoki',
+  'gantt-theme-gruvbox',
+  'gantt-theme-kanagawa',
+  'gantt-theme-nord',
+  'gantt-theme-notion',
+  'gantt-theme-ocean',
+  'gantt-theme-okabe-ito',
+  'gantt-theme-one-dark',
+  'gantt-theme-pastel',
+  'gantt-theme-rose-pine',
+  'gantt-theme-solarized',
+  'gantt-theme-tableau',
+  'gantt-theme-tokyo-night',
+  'gantt-theme-tol-bright',
+  'gantt-theme-vivid',
   'gantt-wallet-sdk',
   'gantt-wallet-sdk-dark',
   'gantt-xfund-complex',
@@ -487,20 +560,14 @@ const verifyFiles = [
   'matrix-i18n-vs-ally',
   'matrix-swot',
   'milestone-xfund-progress',
+  'mindmap-faka-v2',
   'mindmap-frontend-tech-stack',
   'mindmap-meeting-mindmap',
-  'mindmap-theme-catppuccin',
-  'mindmap-theme-default',
-  'mindmap-theme-dracula',
-  'mindmap-theme-flexoki',
-  'mindmap-theme-gruvbox',
-  'mindmap-theme-kanagawa',
-  'mindmap-theme-nord',
-  'mindmap-theme-okabe-ito',
   'mindmap-theme-pastel',
-  'mindmap-theme-tokyo-night',
+  'mindmap-vt-wallet-v2',
   'mindmap-wallet-sdk-elbow',
   'mindmap-wallet-sdk-modules',
+  'mindmap-xfunds-v2',
   'profile-project-overview',
   'stepper-i18n-demo-flow',
   'stepper-onboarding',
@@ -753,9 +820,112 @@ function buildCard(name, idx, desc) {
 }
 
 // ── Sidebar + Gallery rendering ──
+// ── Search ──
+let _searchQuery = '';
+
+// Build flat index for search: [{name, desc, group, groupLabel}]
+const _searchIndex = layoutTestGroups.flatMap(g =>
+  g.items.map(item => ({
+    name: item.name,
+    desc: item.desc || '',
+    groupKey: g.key,
+    groupLabel: g.label,
+    groupColor: g.color,
+  }))
+);
+
+function doSearch(query) {
+  _searchQuery = query.trim().toLowerCase();
+  const gallery = document.getElementById('gallery');
+  gallery.innerHTML = '';
+  visibleFiles = [];
+
+  // Clear sidebar active state
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+
+  if (!_searchQuery) {
+    // Empty search → show all (re-select 'all')
+    document.querySelector('.sidebar-item[data-key="all"]')?.classList.add('active');
+    selectGroup('all');
+    return;
+  }
+
+  const terms = _searchQuery.split(/\s+/);
+  const matches = _searchIndex.filter(item => {
+    const haystack = `${item.name} ${item.desc} ${item.groupLabel}`.toLowerCase();
+    return terms.every(t => haystack.includes(t));
+  });
+
+  if (matches.length === 0) {
+    gallery.innerHTML = `<div class="search-no-result">No results for "<strong>${_searchQuery}</strong>"</div>`;
+    document.getElementById('mainTitle').textContent = 'Search';
+    document.getElementById('pngCount').textContent = '0 charts';
+    return;
+  }
+
+  // Group results by their original group
+  const grouped = {};
+  matches.forEach(m => {
+    (grouped[m.groupKey] = grouped[m.groupKey] || { label: m.groupLabel, color: m.groupColor, items: [] }).items.push(m);
+  });
+
+  Object.values(grouped).forEach(g => {
+    const section = document.createElement('div');
+    section.className = 'section';
+    section.innerHTML = `<h3 class="section-title" style="color:${g.color}">${g.label} <span style="color:#555; font-weight:400; font-size:12px">(${g.items.length})</span></h3>`;
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    g.items.forEach(item => {
+      const idx = visibleFiles.length;
+      visibleFiles.push(item.name);
+      grid.appendChild(buildCard(item.name, idx, item.desc));
+    });
+    section.appendChild(grid);
+    gallery.appendChild(section);
+  });
+
+  document.getElementById('mainTitle').textContent = `Search: ${_searchQuery}`;
+  document.getElementById('pngCount').textContent = `${matches.length} charts`;
+  document.getElementById('mainContent').scrollTop = 0;
+}
+
 function buildSidebar() {
   const sidebar = document.getElementById('sidebar');
   sidebar.innerHTML = '<div class="sidebar-title">Gallery</div>';
+
+  // Search box
+  const searchBox = document.createElement('div');
+  searchBox.className = 'search-box';
+  searchBox.innerHTML = `
+    <div class="search-wrap">
+      <input class="search-input" id="searchInput" type="text" placeholder="Search charts..." autocomplete="off">
+      <span class="search-kbd" id="searchKbd">/</span>
+      <button class="search-clear" id="searchClear">&times;</button>
+    </div>
+  `;
+  sidebar.appendChild(searchBox);
+
+  const input = searchBox.querySelector('#searchInput');
+  const clearBtn = searchBox.querySelector('#searchClear');
+  const kbd = searchBox.querySelector('#searchKbd');
+
+  let debounceTimer;
+  input.addEventListener('input', () => {
+    const val = input.value;
+    clearBtn.style.display = val ? 'block' : 'none';
+    kbd.style.display = val ? 'none' : 'block';
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => doSearch(val), 150);
+  });
+  input.addEventListener('focus', () => { kbd.style.display = input.value ? 'none' : 'none'; });
+  input.addEventListener('blur', () => { if (!input.value) kbd.style.display = 'block'; });
+  clearBtn.addEventListener('click', () => {
+    input.value = '';
+    clearBtn.style.display = 'none';
+    kbd.style.display = 'block';
+    doSearch('');
+    input.focus();
+  });
 
   // "All" item
   const allItem = document.createElement('div');
@@ -763,7 +933,7 @@ function buildSidebar() {
   allItem.dataset.key = 'all';
   const total = layoutTestGroups.reduce((s, g) => s + g.items.length, 0);
   allItem.innerHTML = `<span>All Charts</span><span class="sidebar-count">${total}</span>`;
-  allItem.onclick = () => selectGroup('all');
+  allItem.onclick = () => { input.value = ''; clearBtn.style.display = 'none'; kbd.style.display = 'block'; _searchQuery = ''; selectGroup('all'); };
   sidebar.appendChild(allItem);
 
   layoutTestGroups.forEach(g => {
@@ -771,7 +941,7 @@ function buildSidebar() {
     item.className = 'sidebar-item';
     item.dataset.key = g.key;
     item.innerHTML = `<span class="sidebar-dot" style="background:${g.color}"></span><span>${g.label}</span><span class="sidebar-count">${g.items.length}</span>`;
-    item.onclick = () => selectGroup(g.key);
+    item.onclick = () => { input.value = ''; clearBtn.style.display = 'none'; kbd.style.display = 'block'; _searchQuery = ''; selectGroup(g.key); };
     sidebar.appendChild(item);
   });
 }
@@ -812,9 +982,35 @@ function selectGroup(key) {
 
 // Keyboard navigation
 document.addEventListener('keydown', e => {
-  if (!document.getElementById('lightbox').classList.contains('open')) return;
+  const lightboxOpen = document.getElementById('lightbox').classList.contains('open');
+  const searchInput = document.getElementById('searchInput');
+  const isSearchFocused = document.activeElement === searchInput;
+
+  // `/` to focus search (when not typing and lightbox closed)
+  if (e.key === '/' && !lightboxOpen && !isSearchFocused) {
+    e.preventDefault();
+    searchInput.focus();
+    return;
+  }
+
+  // Escape: clear search if focused, else close lightbox
+  if (e.key === 'Escape') {
+    if (isSearchFocused) {
+      if (searchInput.value) {
+        searchInput.value = '';
+        document.getElementById('searchClear').style.display = 'none';
+        document.getElementById('searchKbd').style.display = 'block';
+        doSearch('');
+      } else {
+        searchInput.blur();
+      }
+      return;
+    }
+    if (lightboxOpen) { closeLightbox(); return; }
+  }
+
+  if (!lightboxOpen) return;
   switch(e.key) {
-    case 'Escape': closeLightbox(); break;
     case 'ArrowLeft': navLightbox(-1); break;
     case 'ArrowRight': navLightbox(1); break;
     case '+': case '=': zoomTo(null, 1); e.preventDefault(); break;

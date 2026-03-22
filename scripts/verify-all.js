@@ -218,16 +218,31 @@ ${filesCode},
 ];
 // === AUTO-END`;
 
-  // ─── 生成 sidebar config 组 ───
-  const CONFIG_GROUPS = {
-    'cfg-gantt': { label: 'Config — Gantt', color: '#4dabf7', types: ['gantt'] },
-    'cfg-viz':   { label: 'Config — Viz', color: '#69db7c', types: ['mindmap', 'timeline', 'milestone', 'stepper', 'flowchart'] },
-    'cfg-data':  { label: 'Config — Data', color: '#ffa94d', types: ['barchart', 'table', 'matrix', 'cardgrid', 'profile', 'layered'] },
+  // ─── 生成 sidebar config 组（每个 type 一组，按 type 顺序）───
+  const TYPE_COLORS = {
+    gantt:     '#4dabf7',
+    mindmap:   '#69db7c',
+    timeline:  '#63e6be',
+    milestone: '#a9e34b',
+    stepper:   '#ffd43b',
+    flowchart: '#f783ac',
+    barchart:  '#ffa94d',
+    table:     '#e599f7',
+    matrix:    '#74c0fc',
+    cardgrid:  '#ff8787',
+    profile:   '#66d9e8',
+    layered:   '#c0eb75',
   };
+  const TYPE_ORDER = Object.keys(TYPE_COLORS);
 
-  const configGroupsCode = Object.entries(CONFIG_GROUPS).map(([key, g]) => {
+  // 只输出有 config 的 type
+  const activeTypes = TYPE_ORDER.filter(t => passed.some(r => r.type === t));
+
+  const configGroupsCode = activeTypes.map(type => {
+    const color = TYPE_COLORS[type] || '#888';
+    const label = `Config — ${type.charAt(0).toUpperCase() + type.slice(1)}`;
     const items = passed
-      .filter(r => g.types.includes(r.type))
+      .filter(r => r.type === type)
       .sort((a, b) => a.outName.localeCompare(b.outName))
       .map(r => {
         const gen = GENERATORS[r.type];
@@ -237,8 +252,7 @@ ${filesCode},
         return `    { name: '${r.outName}', desc: '${desc.replace(/'/g, "\\'")}' }`;
       })
       .join(',\n');
-    const typeList = g.types.join('/');
-    return `  { key: '${key}', label: '${g.label} (${typeList})', color: '${g.color}', items: [\n${items},\n  ]}`;
+    return `  { key: 'cfg-${type}', label: '${label}', color: '${color}', items: [\n${items},\n  ]}`;
   }).join(',\n');
 
   const configBlock = `// === AUTO-CONFIG-START\n${configGroupsCode},\n  // === AUTO-CONFIG-END`;
@@ -269,7 +283,7 @@ ${filesCode},
   }
 
   fs.writeFileSync(GALLERY_PATH, html);
-  console.log(`\n  ✓ gallery.html synced: ${verifyFiles.length} files, ${Object.keys(CONFIG_GROUPS).length} sidebar groups`);
+  console.log(`\n  ✓ gallery.html synced: ${verifyFiles.length} files, ${activeTypes.length} sidebar groups`);
 }
 
 // ─── 主流程 ───

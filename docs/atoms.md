@@ -335,19 +335,161 @@ const naturalElements = applyOrganic(elements, organic);
 
 ---
 
+## position.js — 相对定位工具
+
+消除手动坐标计算，所有函数基于 bounds `{ x, y, w, h }` 格式。
+
+```js
+const { below, rightOf, centerX, anchor, distributePoints, stackY, grid, expand } = require('./lib/position');
+```
+
+### 相对定位
+
+| 函数 | 签名 | 说明 |
+|------|------|------|
+| `below` | `(bounds, gap?) → {x, y}` | bounds 下方 |
+| `rightOf` | `(bounds, gap?) → {x, y}` | bounds 右侧 |
+| `above` | `(bounds, itemH, gap?) → {x, y}` | bounds 上方（需传入元素高度） |
+| `leftOf` | `(bounds, itemW, gap?) → {x, y}` | bounds 左侧（需传入元素宽度） |
+
+### 居中
+
+| 函数 | 签名 | 说明 |
+|------|------|------|
+| `centerX` | `(bounds) → number` | 水平中心 |
+| `centerY` | `(bounds) → number` | 垂直中心 |
+| `center` | `(bounds) → {x, y}` | 中心点 |
+| `centerIn` | `(container, itemW, itemH) → {x, y}` | 居中放入容器 |
+| `alignCenterX` | `(ref, itemW) → number` | 水平对齐 ref 中心 |
+| `alignCenterY` | `(ref, itemH) → number` | 垂直对齐 ref 中心 |
+
+### 锚点
+
+| 函数 | 签名 | 说明 |
+|------|------|------|
+| `anchor` | `(bounds, side) → {x, y}` | 边上的锚点。side: top/bottom/left/right/center/topLeft/topRight/bottomLeft/bottomRight |
+| `anchorOffset` | `(bounds, side, offset) → {x, y}` | 带偏移的锚点。offset: -0.5~0.5，0=中点 |
+
+### 分布
+
+| 函数 | 签名 | 说明 |
+|------|------|------|
+| `distributePoints` | `(count, start, end) → number[]` | 等距分布点位（1个=居中） |
+| `distributeBlocks` | `(count, totalW, gap, startX?) → {x, w}[]` | 等距分布矩形块 |
+
+### 堆叠
+
+| 函数 | 签名 | 说明 |
+|------|------|------|
+| `stackY` | `(startY, heights[], gap?) → number[]` | 纵向堆叠，返回每个 y |
+| `stackX` | `(startX, widths[], gap?) → number[]` | 横向堆叠，返回每个 x |
+| `stackNext` | `(dir, gap, boundsList) → {x, y}` | 下一个应放的位置 |
+| `boundingBox` | `(boundsList) → bounds` | 总包围盒 |
+
+### 网格
+
+```js
+const { positions, bounds } = grid({
+  cols: 3,
+  items: [{ w: 100, h: 50 }, ...],
+  gapX: 10, gapY: 10,
+  startX: 0, startY: 0,
+  colMode: 'stretch', // 'stretch' | 'fixed'
+});
+```
+
+### 辅助
+
+| 函数 | 说明 |
+|------|------|
+| `bounds(x, y, w, h)` | 创建 bounds 对象 |
+| `expand(b, padding)` | 扩展（padding 可以是 number 或 `{top,right,bottom,left}`） |
+| `shrink(b, padding)` | 收缩 |
+| `offset(b, dx, dy)` | 偏移 |
+
+---
+
+## topology.js — 连线拓扑模板
+
+解决"N 条独立箭头"的反模式，提供人类直觉的连线策略。
+
+```js
+const { fanOut, fanIn, chain, bus, tree, bidir } = require('./lib/topology');
+```
+
+所有函数返回 `{ elements: [...], bounds: { x, y, w, h } }`，与 components.js 统一格式。
+
+### fanOut(source, targets, opts?)
+
+1→N 分发：主干 + 母线 + 分支箭头。
+
+```
+  Source
+    |           ← trunk
+    ├──┬──┬──┐  ← bus bar
+    ↓  ↓  ↓  ↓  ← branches
+   T1 T2 T3 T4
+```
+
+| option | 默认 | 说明 |
+|--------|------|------|
+| `direction` | 'auto' | 'vertical' / 'horizontal' / 'auto' |
+| `trunkRatio` | 0.4 | 主干占间距比例 |
+| `stroke` | themeColor('title') | 线条颜色 |
+| `endArrowhead` | 'arrow' | 箭头样式 |
+
+### fanIn(sources, target, opts?)
+
+N→1 聚合：分支 + 母线 + 主干箭头。参数同 fanOut。
+
+### chain(nodes, opts?)
+
+串联 A→B→C→D。自动判断每段方向（上下/左右）。
+
+### bus(opts)
+
+总线拓扑：一条母线 + N 个挂载节点。
+
+```js
+bus({
+  spineDirection: 'horizontal',
+  spineStart: { x: 0, y: 200 },
+  spineEnd: { x: 800, y: 200 },
+  drops: [nodeA, nodeB, nodeC],  // bounds 数组
+  arrows: true,                  // 分支带箭头
+});
+```
+
+### tree(root, children, opts?)
+
+递归树形连线。children 结构可嵌套：
+
+```js
+tree(rootBounds, [
+  { bounds: child1, children: [{ bounds: leaf1 }, { bounds: leaf2 }] },
+  { bounds: child2 },
+], { direction: 'vertical', arrows: true });
+```
+
+### bidir(a, b, opts?)
+
+双向箭头（A ↔ B）。
+
+---
+
 ## 组装模式
 
-### 模式 1：纯原子
+### 模式 1：position + 原子
 
-直接用 text/rect/line/arrow 手动定位。适合简单的自定义图。
+用 `below()` / `rightOf()` / `anchor()` 定位，用原子画图。替代手动坐标计算。
 
-### 模式 2：组件 + 原子
+### 模式 2：组件 + topology
 
-先用组件搭骨架（titleBlock → titledBox/nodeGroup → card），再用原子填细节。典型架构图做法。
+先用组件搭节点（titleBlock → card / titledBox），再用 `fanOut` / `chain` 连线。
 
 ### 模式 3：读 generator 源码学模式
 
-12 个 generator 本身就是原子组装的范例：
+12 个 generator 本身就是组装的范例：
 - `stepper.js` — stepCircle + tagBadge + titleBlock 组合
 - `layered.js` — rect 嵌套 + arrow 连接
 - `mindmap.js` — 递归渲染 + sCurvePoints 曲线

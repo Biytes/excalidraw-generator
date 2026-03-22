@@ -10,7 +10,7 @@
  *   node mindmap.js wallet-sdk-modules   → 渲染指定配置
  */
 
-const { resetSeed, setStyle, getColor, estimateTextWidth, cubicBezier, sCurvePoints, text, rect, line, wrapExcalidraw } = require('../lib/elements');
+const { resetSeed, setStyle, getColor, contrastText, estimateTextWidth, cubicBezier, sCurvePoints, text, rect, line, wrapExcalidraw } = require('../lib/elements');
 const { titleBlock } = require('../lib/components');
 const { runGenerator } = require('../lib/cli');
 
@@ -80,8 +80,8 @@ function generateMindmap(config) {
     const centerY = y + availH / 2;
     const nodeY = centerY - h / 2;
 
-    // 深层节点用 bgLight（更淡），root 和 level 1 用 bg（更饱和）
-    const nodeBg = level >= 2 ? c.bgLight : c.bg;
+    // 深层节点用 bg（淡），root 和 level 1 用 fill（中等饱和）
+    const nodeBg = level >= 2 ? c.bg : (c.fill || c.bg);
     // 根节点加粗边框
     const sw = isRoot ? 2.5 : (level === 1 ? 1.5 : 1);
 
@@ -90,7 +90,7 @@ function generateMindmap(config) {
     }));
     const textH = Math.ceil(fontSize * 1.25);
     elements.push(text(txtId, x + 8, nodeY + h / 2 - textH / 2, w - 16, textH, node.text, {
-      fontSize, color: c.stroke, containerId: id,
+      fontSize, color: contrastText(nodeBg, c.stroke), containerId: id,
       textAlign: 'center', verticalAlign: 'middle',
     }));
 
@@ -126,7 +126,7 @@ function generateMindmap(config) {
 
         // 1. 父节点 → 竖干（水平线）
         elements.push(line(`trunk_h_${idCounter++}`, x + w, centerY,
-          [[trunkX - (x + w), 0]], {
+          [[0, 0], [trunkX - (x + w), 0]], {
             stroke: trunkColor.stroke, strokeWidth: lineWidth, roughness: 0,
           }));
 
@@ -135,7 +135,7 @@ function generateMindmap(config) {
           const topY = childCenters[0];
           const botY = childCenters[childCenters.length - 1];
           elements.push(line(`trunk_v_${idCounter++}`, trunkX, topY,
-            [[0, botY - topY]], {
+            [[0, 0], [0, botY - topY]], {
               stroke: trunkColor.stroke, strokeWidth: lineWidth, roughness: 0,
             }));
         }
@@ -150,7 +150,7 @@ function generateMindmap(config) {
           const childLineWidth = level === 0 ? 1.5 : 1;
 
           elements.push(line(`branch_${idCounter++}`, trunkX, childCenterY,
-            [[childX - trunkX, 0]], {
+            [[0, 0], [childX - trunkX, 0]], {
               stroke: lineColor.stroke, strokeWidth: childLineWidth, roughness: 0,
             }));
 

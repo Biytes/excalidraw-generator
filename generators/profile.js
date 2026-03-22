@@ -109,7 +109,7 @@ function generateProfile(config) {
 
         // Circle
         elements.push(ellipse(`${p}_c`, cx - r, circleY - r, r * 2, r * 2, {
-          stroke: c.stroke, bg: c.bg,
+          stroke: c.stroke, bg: c.fill || c.bg,
         }));
 
         // Icon

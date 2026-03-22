@@ -12,7 +12,7 @@
  *   node gantt.js wallet-sdk          → 渲染 configs/gantt/wallet-sdk.json
  */
 
-const { resetSeed, setStyle, setTheme, isDark, themeColor, getColor, text, rect, line, ellipse, arrow, wrapExcalidraw } = require('../lib/elements');
+const { resetSeed, setStyle, setTheme, isDark, themeColor, getColor, contrastText, text, rect, line, ellipse, arrow, wrapExcalidraw } = require('../lib/elements');
 const { runGenerator } = require('../lib/cli');
 
 // ─── 默认布局 ───
@@ -234,11 +234,23 @@ function renderBar(ctx, task, rowY, barH, fontSize, gi, ti, prefix, padOverride,
   }
 
   const isSub = prefix === 'sub';
-  const barBg = isSub ? (c.bgLight || c.bg) : c.bg;
-  const barStroke = isSub ? (c.bgLight ? c.bg : c.stroke) : c.stroke;
-  ctx.elements.push(rect(barId, x1, rowY, barW, barH, { stroke: barStroke, bg: barBg, textId: txtId, opacity: isSub ? 75 : 100 }));
+  const statusKey = task.status || '';
+  let barBg, barOpacity = 100;
+  if (isSub) {
+    barBg = c.bgLight || c.bg;
+    barOpacity = 75;
+  } else if (statusKey === 'done') {
+    barBg = c.bg;           // 最浅 — 视觉退后
+  } else if (statusKey === 'pending') {
+    barBg = c.fill || c.bg;
+    barOpacity = 70;         // 半透明 — 次要
+  } else {
+    barBg = c.fill || c.bg;  // 饱和 — 突出
+  }
+  const barStroke = isSub ? (c.bg || c.stroke) : c.stroke;
+  ctx.elements.push(rect(barId, x1, rowY, barW, barH, { stroke: barStroke, bg: barBg, textId: txtId, opacity: barOpacity }));
   ctx.elements.push(text(txtId, x1 + 5, rowY + barH / 2 - 8, availW, 16, barLabel, {
-    fontSize: barFontSize, color: c.text, containerId: barId, textAlign: 'center', verticalAlign: 'middle',
+    fontSize: barFontSize, color: contrastText(barBg, c.text), containerId: barId, textAlign: 'center', verticalAlign: 'middle',
   }));
 
   // shortName 标注
@@ -532,15 +544,18 @@ function renderLegend(ctx, config) {
       }
     }
   }
-  const legendY = ctx.curY + 25;
+  // 左上角竖排（与标题同高，不占布局空间）
+  const itemH = 20;
+  const legendX = 10;
+  const legendY = 0; // 贴顶
   legendItems.forEach((item, i) => {
-    const ix = ctx.canvasLeft + i * 120;
     const c = getColor(item.color);
-    ctx.elements.push(rect(`leg_r_${i}`, ix, legendY, 20, 16, {
-      stroke: c.stroke, bg: c.bg, strokeWidth: 1, roughness: 0,
+    ctx.elements.push(rect(`leg_r_${i}`, legendX, legendY + i * itemH, 16, 14, {
+      stroke: c.stroke, bg: c.fill || c.bg, strokeWidth: 1, roughness: 0,
     }));
-    ctx.elements.push(text(`leg_t_${i}`, ix + 26, legendY - 1, 60, 16, item.label, {
-      fontSize: 12, color: themeColor('label'),
+    const labelW = item.label.length * 7.5 + 4;
+    ctx.elements.push(text(`leg_t_${i}`, legendX + 20, legendY + i * itemH - 1, labelW, 16, item.label, {
+      fontSize: 11, color: themeColor('label'),
     }));
   });
 }
@@ -668,6 +683,7 @@ function generateGantt(config) {
   const ctx = createCtx(config);
 
   renderTitle(ctx, config);
+  renderLegend(ctx, config);
   renderPhases(ctx, config);
   renderColumns(ctx, config);
   renderAxis(ctx);
@@ -676,7 +692,6 @@ function generateGantt(config) {
   renderColumnLines(ctx, config);
   renderDependencies(ctx, config);
   renderToday(ctx, config);
-  renderLegend(ctx, config);
 
   // 后置：背景层（unshift 到数组头部，渲染在最底层）
   renderPhaseBackgrounds(ctx, config);

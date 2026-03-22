@@ -8,7 +8,7 @@
 
 const path = require('path');
 const fs = require('fs');
-const { resetSeed, setStyle, setTheme, getColor, themeColor, estimateTextWidth, text, rect, diamond, ellipse, arrow, hexagon, parallelogram, pill, line, wrapExcalidraw } = require(path.join(__dirname, '..', 'lib', 'elements'));
+const { resetSeed, setStyle, setTheme, setColorTheme, getColor, themeColor, estimateTextWidth, text, rect, diamond, ellipse, arrow, hexagon, parallelogram, pill, line, wrapExcalidraw } = require(path.join(__dirname, '..', 'lib', 'elements'));
 const { titleBlock, dashedBoundary, columnMarker, timeBar, todayMarker, rowStripe, phaseBar, legend: legendComp } = require(path.join(__dirname, '..', 'lib', 'components'));
 const { layout, validateRouting, validateConfig } = require(path.join(__dirname, '..', 'lib', 'layout'));
 const { render: renderNodeFromType } = require(path.join(__dirname, '..', 'lib', 'node-types'));
@@ -326,6 +326,8 @@ function buildFromLayout(name, title, subtitle, config) {
   setStyle('sketch');
   // 支持 config._theme: 'dark' | 'light' (默认 light)
   if (config._theme) setTheme(config._theme);
+  // 支持 config._colorTheme: 配色主题（21 套）
+  setColorTheme(config._colorTheme || 'default');
   const elements = [];
 
   // 运行布局引擎
@@ -640,21 +642,22 @@ function buildFromLayout(name, title, subtitle, config) {
       }
     }
 
-    // ─── Layer 4: Legend（底部图例）───
+    // ─── Layer 4: Legend（左上角竖排，与标题同高）───
     if (config._legend) {
-      const legendY = bottomY + 30;
-      let legendX = m.timeAreaLeft;
+      const itemH = 20;
+      const legendStartY = 0; // 贴顶
+      const legendX = 10;
       config._legend.forEach((item, i) => {
         const c = getColor(item.color || 'blue');
-        const boxW = 20, boxH = 16, gap = 8;
-        elements.push(rect(`leg_${i}_box`, legendX, legendY, boxW, boxH, {
-          stroke: c.stroke, bg: c.bg, strokeWidth: 1, roughness: 0,
+        const boxW = 16, boxH = 14;
+        const ly = legendStartY + i * itemH;
+        elements.push(rect(`leg_${i}_box`, legendX, ly, boxW, boxH, {
+          stroke: c.stroke, bg: c.fill || c.bg, strokeWidth: 1, roughness: 0,
         }));
         const tw = item.label.length * 8 + 4;
-        elements.push(text(`leg_${i}_t`, legendX + boxW + 4, legendY - 1, tw, 14, item.label, {
+        elements.push(text(`leg_${i}_t`, legendX + boxW + 4, ly - 1, tw, 14, item.label, {
           fontSize: 10, color: themeColor('label'),
         }));
-        legendX += boxW + tw + gap + 12;
       });
     }
   }
@@ -823,21 +826,22 @@ function buildFromLayout(name, title, subtitle, config) {
 
     // ─── Layer 3: Today 标记线 → 移至 post-overlay（渲染在 bar 上方）───
 
-    // ─── Layer 4: Legend ───
+    // ─── Layer 4: Legend（左上角竖排，与标题同高）───
     if (config._legend) {
-      const legendY = bottomY + 30;
-      let legendX = gm.timeAreaLeft;
+      const itemH = 20;
+      const legendStartY = 0; // 贴顶
+      const legendX = 10;
       config._legend.forEach((item, i) => {
         const c = getColor(item.color || 'blue');
-        const boxW = 20, boxH = 16, gap = 8;
-        elements.push(rect(`gg_leg_${i}_box`, legendX, legendY, boxW, boxH, {
-          stroke: c.stroke, bg: c.bg, strokeWidth: 1, roughness: 0,
+        const boxW = 16, boxH = 14;
+        const ly = legendStartY + i * itemH;
+        elements.push(rect(`gg_leg_${i}_box`, legendX, ly, boxW, boxH, {
+          stroke: c.stroke, bg: c.fill || c.bg, strokeWidth: 1, roughness: 0,
         }));
         const tw = item.label.length * 8 + 4;
-        elements.push(text(`gg_leg_${i}_t`, legendX + boxW + 4, legendY - 1, tw, 14, item.label, {
+        elements.push(text(`gg_leg_${i}_t`, legendX + boxW + 4, ly - 1, tw, 14, item.label, {
           fontSize: 10, color: themeColor('label'),
         }));
-        legendX += boxW + tw + gap + 12;
       });
     }
 
@@ -960,23 +964,13 @@ function buildFromLayout(name, title, subtitle, config) {
   // Groups (background)
   result.groups.forEach(g => elements.push(...renderGroup(g)));
 
-  // Nodes（milestone 注入 _todayX + _atTop 覆盖 Y 到圆点行）
+  // Nodes（milestone 注入 _todayX）
   if (result.meta) {
     const m = result.meta;
     if (config._today) {
       const todayTs = new Date(config._today).getTime();
       const todayX = (m.timeAreaLeft || 0) + (todayTs - (m.timeMin || 0)) * (m.pxPerMs || 0);
       result.nodes.forEach(n => { if (n.type === 'milestone') n._todayX = todayX; });
-    }
-    // group 模式 milestone 上置到圆点行
-    if (m.ganttGroups) {
-      const axisY = m.padY - 8;
-      const dotY = axisY - 64;
-      result.nodes.forEach(n => {
-        if (n._atTop) {
-          n.y = dotY - n.h / 2; // 菱形垂直居中于圆点行
-        }
-      });
     }
   }
   result.nodes.forEach(n => elements.push(...renderNode(n)));
@@ -3666,6 +3660,22 @@ const tests = [
   { name: 'grid-skill-matrix',  title: 'Team Skill Matrix',          subtitle: 'random gen', config: r8_skill_matrix },
   { name: 'tree-design-system', title: 'Design System',              subtitle: 'random gen', config: r9_design_tree },
   { name: 'profile-project',    title: 'Project Overview',           subtitle: 'random gen', config: r14_project_profile },
+  // ── Color Theme 展示（layout engine × 配色主题）──
+  { name: 'theme-flow-gruvbox',     title: 'Payment Flow',            subtitle: 'colorTheme: gruvbox',     config: { ...f1_config, _colorTheme: 'gruvbox' } },
+  { name: 'theme-flow-tokyo-night', title: 'Payment Flow',            subtitle: 'colorTheme: tokyo-night', config: { ...f1_config, _colorTheme: 'tokyo-night' } },
+  { name: 'theme-flow-okabe-ito',   title: 'Payment Flow',            subtitle: 'colorTheme: okabe-ito',   config: { ...f1_config, _colorTheme: 'okabe-ito' } },
+  { name: 'theme-flow-dracula',     title: 'Payment Flow',            subtitle: 'colorTheme: dracula',     config: { ...f1_config, _colorTheme: 'dracula' } },
+  { name: 'theme-flow-nord',        title: 'Payment Flow',            subtitle: 'colorTheme: nord',        config: { ...f1_config, _colorTheme: 'nord' } },
+  { name: 'theme-flow-catppuccin',  title: 'Payment Flow',            subtitle: 'colorTheme: catppuccin',  config: { ...f1_config, _colorTheme: 'catppuccin' } },
+  { name: 'theme-flow-pastel',      title: 'Payment Flow',            subtitle: 'colorTheme: pastel',      config: { ...f1_config, _colorTheme: 'pastel' } },
+  { name: 'theme-flow-solarized',   title: 'Payment Flow',            subtitle: 'colorTheme: solarized',   config: { ...f1_config, _colorTheme: 'solarized' } },
+  { name: 'theme-flow-flexoki',     title: 'Payment Flow',            subtitle: 'colorTheme: flexoki',     config: { ...f1_config, _colorTheme: 'flexoki' } },
+  { name: 'theme-flow-earth',       title: 'Payment Flow',            subtitle: 'colorTheme: earth',       config: { ...f1_config, _colorTheme: 'earth' } },
+  { name: 'theme-micro-tokyo-night', title: 'Microservice Architecture', subtitle: 'colorTheme: tokyo-night', config: { ...f5_config, _colorTheme: 'tokyo-night' } },
+  { name: 'theme-gantt-gruvbox',    title: 'Product Launch Plan',     subtitle: 'colorTheme: gruvbox',     config: { ...gantt1_config, _colorTheme: 'gruvbox' } },
+  { name: 'theme-bar-okabe-ito',    title: 'Framework Popularity',    subtitle: 'colorTheme: okabe-ito',   config: { ...b1_config, _colorTheme: 'okabe-ito' } },
+  { name: 'theme-tree-nord',        title: 'Web Development',         subtitle: 'colorTheme: nord',        config: { ...tr1_config, _colorTheme: 'nord' } },
+  { name: 'theme-profile-catppuccin', title: 'Developer Profile',     subtitle: 'colorTheme: catppuccin',  config: { ...fr1_config, _colorTheme: 'catppuccin' } },
 ];
 
 let totalIssues = 0;

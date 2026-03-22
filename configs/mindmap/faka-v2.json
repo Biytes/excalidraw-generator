@@ -1,0 +1,45 @@
+{
+  "title": "发卡二期 灰度上线",
+  "root": {
+    "text": "发卡二期 灰度上线",
+    "children": [
+      {
+        "text": "测试进度",
+        "color": "blue",
+        "children": [
+          { "text": "整体完成约 90%", "color": "blue" },
+          { "text": "P0 用例全覆盖" },
+          { "text": "遗留问题已挂单" }
+        ]
+      },
+      {
+        "text": "今日待办",
+        "color": "teal",
+        "children": [
+          { "text": "合并 Feature 分支" },
+          { "text": "补充 UAT 测试环境配置" },
+          { "text": "Review 灰度策略配置" },
+          { "text": "确认上线 checklist" }
+        ]
+      },
+      {
+        "text": "VT 联通测试方案",
+        "color": "orange",
+        "children": [
+          { "text": "用 AU 账户代替 VT 账户测试" },
+          { "text": "AU/VT 逻辑一致，风险可控" },
+          { "text": "正式 VT 账户待申请" }
+        ]
+      },
+      {
+        "text": "明日目标",
+        "color": "green",
+        "children": [
+          { "text": "发布灰度 1% 流量", "color": "green" },
+          { "text": "监控 1h 无异常后扩量" },
+          { "text": "准备回滚方案" }
+        ]
+      }
+    ]
+  }
+}

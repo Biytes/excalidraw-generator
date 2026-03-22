@@ -9,7 +9,7 @@
  *   node flowchart.js wallet-deposit-flow      → 渲染指定配置
  */
 
-const { resetSeed, getColor, estimateTextWidth, text, rect, diamond, arrow, wrapExcalidraw } = require('../lib/elements');
+const { resetSeed, getColor, contrastText, estimateTextWidth, text, rect, diamond, arrow, wrapExcalidraw } = require('../lib/elements');
 const { titleBlock } = require('../lib/components');
 const { runGenerator } = require('../lib/cli');
 
@@ -79,16 +79,18 @@ function generateFlowchart(config) {
     const textLines = (node.text || '').split('\n').length;
     const textH = textLines * 17;
 
+    const nodeBg = c.fill || c.bg;
+    const nodeTextColor = contrastText(nodeBg, c.stroke);
     if (pos.type === 'diamond') {
-      elements.push(diamond(nodeId, pos.x, pos.y, pos.w, pos.h, { stroke: c.stroke, bg: c.bg, textId }));
+      elements.push(diamond(nodeId, pos.x, pos.y, pos.w, pos.h, { stroke: c.stroke, bg: nodeBg, textId }));
       elements.push(text(textId, pos.x + pos.w / 2 - 60, pos.y + pos.h / 2 - textH / 2, 120, textH, node.text, {
-        fontSize: node.fontSize || 14, color: c.stroke, containerId: nodeId,
+        fontSize: node.fontSize || 14, color: nodeTextColor, containerId: nodeId,
         textAlign: 'center', verticalAlign: 'middle',
       }));
     } else {
-      elements.push(rect(nodeId, pos.x, pos.y, pos.w, pos.h, { stroke: c.stroke, bg: c.bg, textId }));
+      elements.push(rect(nodeId, pos.x, pos.y, pos.w, pos.h, { stroke: c.stroke, bg: nodeBg, textId }));
       elements.push(text(textId, pos.x + 15, pos.y + pos.h / 2 - textH / 2, pos.w - 30, textH, node.text, {
-        fontSize: node.fontSize || 14, color: c.stroke, containerId: nodeId,
+        fontSize: node.fontSize || 14, color: nodeTextColor, containerId: nodeId,
         textAlign: 'center', verticalAlign: 'middle',
       }));
     }
@@ -156,9 +158,9 @@ function generateFlowchart(config) {
       const c = getColor(item.color);
       const iy = L.legendY + 35 + i * 27;
       if (item.shape === 'diamond') {
-        elements.push(diamond(`leg_s_${i}`, L.legendX + 17, iy + 1, 26, 18, { stroke: c.stroke, bg: c.bg, strokeWidth: 1 }));
+        elements.push(diamond(`leg_s_${i}`, L.legendX + 17, iy + 1, 26, 18, { stroke: c.stroke, bg: c.fill || c.bg, strokeWidth: 1 }));
       } else {
-        elements.push(rect(`leg_s_${i}`, L.legendX + 20, iy + 2, 20, 14, { stroke: c.stroke, bg: c.bg, strokeWidth: 1 }));
+        elements.push(rect(`leg_s_${i}`, L.legendX + 20, iy + 2, 20, 14, { stroke: c.stroke, bg: c.fill || c.bg, strokeWidth: 1 }));
       }
       elements.push(text(`leg_t_${i}`, L.legendX + 50, iy, 140, 18, item.label, {
         fontSize: 12, color: '#1e1e1e', textAlign: 'left',

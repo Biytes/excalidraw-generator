@@ -1,0 +1,53 @@
+{
+  "title": "VT 钱包跟随方案",
+  "root": {
+    "text": "VT 钱包跟随",
+    "children": [
+      {
+        "text": "现状分析",
+        "color": "blue",
+        "children": [
+          { "text": "VT 品牌独立入口诉求" },
+          { "text": "当前共用主钱包路由" },
+          { "text": "UI 风格差异较大" }
+        ]
+      },
+      {
+        "text": "方案对比",
+        "color": "teal",
+        "children": [
+          { "text": "方案A: Entry 按品牌分流" },
+          { "text": "方案B: 统一入口+皮肤切换" },
+          { "text": "方案C: 独立 App" }
+        ]
+      },
+      {
+        "text": "结论",
+        "color": "green",
+        "children": [
+          { "text": "采用 Entry 分品牌方案", "color": "green" },
+          { "text": "复用底层 wallet-sdk" },
+          { "text": "UI 层各自定制" }
+        ]
+      },
+      {
+        "text": "风险",
+        "color": "orange",
+        "children": [
+          { "text": "双路由维护成本上升" },
+          { "text": "测试覆盖需翻倍" },
+          { "text": "版本锁定保护机制待设计" }
+        ]
+      },
+      {
+        "text": "下一步",
+        "color": "purple",
+        "children": [
+          { "text": "明确 VT Entry 接入时间节点" },
+          { "text": "制定品牌路由规范文档" },
+          { "text": "wallet-sdk 复用率目标 70%", "color": "purple" }
+        ]
+      }
+    ]
+  }
+}

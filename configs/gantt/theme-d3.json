@@ -1,0 +1,128 @@
+{
+  "title": "配色演示 — d3",
+  "colorTheme": "d3",
+  "subtitle": "MVP → Beta → GA  |  ~8 weeks",
+  "today": "2026-03-21",
+  "timeRange": [
+    "2026-03-08",
+    "2026-05-08"
+  ],
+  "months": [
+    {
+      "label": "Mar",
+      "date": "2026-03-15"
+    },
+    {
+      "label": "Apr",
+      "date": "2026-04-01"
+    },
+    {
+      "label": "May",
+      "date": "2026-05-01"
+    }
+  ],
+  "layout": {
+    "canvasWidth": 1300
+  },
+  "legend": [
+    {
+      "label": "Done",
+      "color": "done"
+    },
+    {
+      "label": "In Progress",
+      "color": "active"
+    },
+    {
+      "label": "Dev",
+      "color": "blue"
+    },
+    {
+      "label": "Launch",
+      "color": "red"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Backend",
+      "tasks": [
+        {
+          "name": "Auth API",
+          "start": "2026-03-10",
+          "end": "2026-03-20",
+          "status": "done",
+          "done": true
+        },
+        {
+          "name": "Payment API",
+          "start": "2026-03-20",
+          "end": "2026-04-03",
+          "status": "active"
+        },
+        {
+          "name": "Notification",
+          "start": "2026-04-03",
+          "end": "2026-04-12",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "name": "Mobile",
+      "tasks": [
+        {
+          "name": "UI Shell",
+          "start": "2026-03-15",
+          "end": "2026-03-28",
+          "status": "active"
+        },
+        {
+          "name": "Core Features",
+          "start": "2026-03-28",
+          "end": "2026-04-15",
+          "status": "blue"
+        },
+        {
+          "name": "Polish & A11y",
+          "start": "2026-04-15",
+          "end": "2026-04-25",
+          "status": "blue"
+        }
+      ]
+    },
+    {
+      "name": "QA",
+      "tasks": [
+        {
+          "name": "Unit Tests",
+          "start": "2026-03-25",
+          "end": "2026-04-08",
+          "status": "teal"
+        },
+        {
+          "name": "E2E & Perf",
+          "start": "2026-04-08",
+          "end": "2026-04-22",
+          "status": "teal"
+        }
+      ]
+    },
+    {
+      "name": "Launch",
+      "tasks": [
+        {
+          "name": "Beta",
+          "start": "2026-04-22",
+          "end": "2026-04-30",
+          "status": "yellow"
+        },
+        {
+          "name": "GA Release",
+          "start": "2026-04-30",
+          "end": "2026-05-05",
+          "status": "red"
+        }
+      ]
+    }
+  ]
+}

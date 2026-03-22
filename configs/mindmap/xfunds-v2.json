@@ -1,0 +1,53 @@
+{
+  "title": "X-funds 资金中台重构",
+  "root": {
+    "text": "X-funds 资金中台",
+    "children": [
+      {
+        "text": "账户体系",
+        "color": "blue",
+        "children": [
+          { "text": "Payment 专注出入金" },
+          { "text": "FBS 承接划转" },
+          { "text": "账单独立服务" }
+        ]
+      },
+      {
+        "text": "服务拆分",
+        "color": "teal",
+        "children": [
+          { "text": "中台网关统一路由" },
+          { "text": "前端不直连各服务" },
+          { "text": "灰度渐进迁移" }
+        ]
+      },
+      {
+        "text": "前端分工",
+        "color": "orange",
+        "children": [
+          { "text": "出入金页面切网关" },
+          { "text": "余额展示走 FBS" },
+          { "text": "划转流程切 FBS" }
+        ]
+      },
+      {
+        "text": "H1 核心目标",
+        "color": "green",
+        "children": [
+          { "text": "6月底完成核心链路切换", "color": "green" },
+          { "text": "旧接口保留过渡 3 个月" },
+          { "text": "前端零感知迁移" }
+        ]
+      },
+      {
+        "text": "排期",
+        "color": "purple",
+        "children": [
+          { "text": "3月底：网关方案评审" },
+          { "text": "5月初：灰度 10%" },
+          { "text": "6月底：全量切换" }
+        ]
+      }
+    ]
+  }
+}

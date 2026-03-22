@@ -8,18 +8,28 @@ AI-first 的 Excalidraw 图表工具库。两条路径：
 
 AI 读 SKILL.md → 判断用哪条路径 → 生成 .excalidraw → 渲染 PNG。
 
-## 四层架构
+## 架构
 
 ```
-lib/elements.js     ← 原子层：9 个原子 + 5 个工具函数
-lib/components.js   ← 组件层：17 个 compound components
-lib/organic.js      ← 自然化引擎（jitter, roughnessVar 等）
+lib/elements.js     ← 元素工厂：9 个图形构造函数 + 工具函数（JSON 序列化便利层）
+lib/components.js   ← 复合组件：17 个（card, titleBlock, cylinder, cloud...）
+lib/position.js     ← 相对定位：below/rightOf/anchor/distribute/stack/grid（消除手动坐标）
+lib/topology.js     ← 连线拓扑：fanOut/fanIn/chain/bus/tree/bidir（消除独立箭头反模式）
+lib/layout.js       ← 声明式布局引擎（gridPlace + timePlace，目前仅 flowchart 使用）
+lib/organic.js      ← 自然化（jitter, roughnessVar）
+lib/palettes.js     ← 21 套配色主题
 lib/cli.js          ← CLI 模板（12 个 generator 共享 runGenerator）
-generators/*.js     ← 生成器层：12 个模板（gantt/timeline/flowchart/...）
-configs/*.json      ← 配置层：JSON config 驱动生成器
-scripts/            ← 资产管理（catalog, to-library, verify-asset）
+generators/*.js     ← 12 个模板生成器（gantt/timeline/flowchart/...）
+configs/*.json      ← JSON config 驱动生成器
+scripts/            ← 验证 + 资产管理
 render/             ← Playwright 渲染器
 ```
+
+**能力边界说清楚**：
+- elements.js 不是"原子化组合引擎"，是 Excalidraw JSON 的构造函数（带默认值的工厂）
+- position.js 提供相对定位，但不是约束求解（不会自动布局，只是消除手算坐标）
+- topology.js 提供连线策略模板（fanOut 等），但不是智能路由（layout.js 的 A* 路由仅限 flowchart）
+- 主要使用路径是 MCP → 12 模板 → 配置驱动，自定义脚本是补充路径
 
 ### 数据流
 
@@ -34,7 +44,7 @@ render/             ← Playwright 渲染器
 |------|------|--------|
 | `SKILL.md` | AI 入口：决策树 + 快速总览 | 每次任务开始 |
 | `docs/generators.md` | 12 种模板的完整 config 规格 | 走路径 A 时 |
-| `docs/atoms.md` | 9 原子 + 17 组件的 API 参考 | 走路径 B 时 |
+| `docs/atoms.md` | 元素工厂 + 组件 + position + topology API 参考 | 走路径 B 时 |
 | `docs/design.md` | 设计思维：8 视觉模式 + 3 设计原则 | 需要选图表类型 / 设计布局时 |
 | `docs/flowchart-capabilities.md` | flowchart 功能清单 + 验证矩阵 | 开发/验证 flowchart 能力时 |
 | `docs/gantt-capabilities.md` | gantt 功能清单 + 验证矩阵 | 开发/验证 gantt 能力时 |
