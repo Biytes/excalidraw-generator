@@ -284,26 +284,46 @@ function renderNode(n) {
   return renderNodeFromType(n);
 }
 
-function renderEdge(e) {
+function renderEdge(e, positioned) {
   const els = [];
   const stroke = e.color ? (e.color.startsWith('#') ? e.color : getColor(e.color).stroke) : themeColor('title');
+  const edgeId = e.id || `e_${e.from}_${e.to}`;
+
+  // 计算 binding（箭头绑定到 from/to 节点）
+  let startBinding = null, endBinding = null;
+  if (positioned) {
+    const fromNode = positioned[e.from];
+    const toNode = positioned[e.to];
+    if (fromNode) startBinding = { elementId: fromNode.id, focus: 0, gap: 1 };
+    if (toNode)   endBinding   = { elementId: toNode.id,   focus: 0, gap: 1 };
+  }
+
   if (e._curveType === 'sCurve') {
     // 树状图 S 曲线：用 line 不用 arrow（Markmap 风格，无箭头）
-    els.push(line(e.id || `e_${e.from}_${e.to}`, e.x, e.y, e.pts, {
+    els.push(line(edgeId, e.x, e.y, e.pts, {
       stroke,
       strokeWidth: 1.5,
       roughness: 0,
     }));
   } else {
-    els.push(arrow(e.id || `e_${e.from}_${e.to}`, e.x, e.y, e.pts, {
+    els.push(arrow(edgeId, e.x, e.y, e.pts, {
       stroke,
       strokeStyle: e.dashed ? 'dashed' : 'solid',
       endArrowhead: e.endArrowhead || 'arrow',
+      startBinding,
+      endBinding,
+      // 只有多段折线（3+ points）才加圆角，直线不弯
+      roundness: e.pts.length > 2 ? { type: 2 } : null,
     }));
-  }
-  if (e.label) {
-    const lc = e.labelColor ? (e.labelColor.startsWith('#') ? e.labelColor : getColor(e.labelColor).stroke) : stroke;
-    els.push(text((e.id || `e_${e.from}_${e.to}`) + '_l', e.lx, e.ly, 40, 14, e.label, { fontSize: e.labelFontSize || 10, color: lc }));
+
+    // 边标签：独立 text（不绑到箭头上，避免被线遮挡）
+    if (e.label) {
+      const lc = e.labelColor ? (e.labelColor.startsWith('#') ? e.labelColor : getColor(e.labelColor).stroke) : stroke;
+      els.push(text(`${edgeId}_l`, e.lx, e.ly, 40, 14, e.label, {
+        fontSize: e.labelFontSize || 10,
+        color: lc,
+      }));
+    }
   }
   return els;
 }
@@ -976,7 +996,10 @@ function buildFromLayout(name, title, subtitle, config) {
   result.nodes.forEach(n => elements.push(...renderNode(n)));
 
   // Edges
-  result.edges.forEach(e => elements.push(...renderEdge(e)));
+  // 构建 nodeMap 供 binding 查找
+  const nodeMap = {};
+  result.nodes.forEach(n => { nodeMap[n.id] = n; });
+  result.edges.forEach(e => elements.push(...renderEdge(e, nodeMap)));
 
   // ── Post-node overlays (渲染在 nodes 之上) ──
   if (layoutType === 'time' && result.meta) {
@@ -1088,12 +1111,12 @@ const f7_config = {
   ],
   edges: [
     { from: 'submit', to: 'mgr' },
-    { from: 'mgr', to: 'dir',    label: 'Y', labelColor: 'green', fromPort: 'bottom' },
-    { from: 'mgr', to: 'revise', label: 'N', labelColor: 'red',   fromPort: 'left' },
-    { from: 'dir', to: 'vp',     label: 'Y', labelColor: 'green', fromPort: 'bottom' },
-    { from: 'dir', to: 'revise', label: 'N', labelColor: 'red',   fromPort: 'left' },
-    { from: 'vp',  to: 'exec',   label: 'Y', labelColor: 'green', fromPort: 'bottom' },
-    { from: 'vp',  to: 'reject', label: 'N', labelColor: 'red',   fromPort: 'right' },
+    { from: 'mgr', to: 'dir',    label: 'Yes', labelColor: 'green', fromPort: 'bottom' },
+    { from: 'mgr', to: 'revise', label: 'No', labelColor: 'red',   fromPort: 'left' },
+    { from: 'dir', to: 'vp',     label: 'Yes', labelColor: 'green', fromPort: 'bottom' },
+    { from: 'dir', to: 'revise', label: 'No', labelColor: 'red',   fromPort: 'left' },
+    { from: 'vp',  to: 'exec',   label: 'Yes', labelColor: 'green', fromPort: 'bottom' },
+    { from: 'vp',  to: 'reject', label: 'No', labelColor: 'red',   fromPort: 'right' },
     { from: 'revise', to: 'submit', dashed: true, color: 'gray', backEdgeSide: 'left' },
     { from: 'exec', to: 'done' },
   ],
@@ -2074,8 +2097,8 @@ const L2_diamond = {
   ],
   edges: [
     { from: 'start', to: 'd' },
-    { from: 'd', to: 'yes', label: 'Y', labelColor: 'green', fromPort: 'top' },
-    { from: 'd', to: 'no',  label: 'N', labelColor: 'red',   fromPort: 'bottom' },
+    { from: 'd', to: 'yes', label: 'Yes', labelColor: 'green', fromPort: 'top' },
+    { from: 'd', to: 'no',  label: 'No', labelColor: 'red',   fromPort: 'bottom' },
   ],
   groups: [],
 };
@@ -2094,8 +2117,8 @@ const L3_backedge = {
     { from: 's1', to: 's2' },
     { from: 's2', to: 's3' },
     { from: 's3', to: 'd' },
-    { from: 'd', to: 'end', label: 'Y', labelColor: 'green', fromPort: 'bottom' },
-    { from: 'd', to: 's1', label: 'N', labelColor: 'red', dashed: true, color: 'red', backEdge: true },
+    { from: 'd', to: 'end', label: 'Yes', labelColor: 'green', fromPort: 'bottom' },
+    { from: 'd', to: 's1', label: 'No', labelColor: 'red', dashed: true, color: 'red', backEdge: true },
   ],
   groups: [],
 };
@@ -2185,12 +2208,12 @@ const p2_deep_chain = {
     { from: 's1', to: 's2' },
     { from: 's2', to: 's3' },
     { from: 's3', to: 'd1' },
-    { from: 'd1', to: 's4', label: 'Y', labelColor: 'green', fromPort: 'bottom' },
-    { from: 'd1', to: 'err1', label: 'N', labelColor: 'red', fromPort: 'right' },
+    { from: 'd1', to: 's4', label: 'Yes', labelColor: 'green', fromPort: 'bottom' },
+    { from: 'd1', to: 'err1', label: 'No', labelColor: 'red', fromPort: 'right' },
     { from: 's4', to: 's5' },
     { from: 's5', to: 'd2' },
-    { from: 'd2', to: 's6', label: 'Y', labelColor: 'green', fromPort: 'bottom' },
-    { from: 'd2', to: 'err2', label: 'N', labelColor: 'red', fromPort: 'right' },
+    { from: 'd2', to: 's6', label: 'Yes', labelColor: 'green', fromPort: 'bottom' },
+    { from: 'd2', to: 'err2', label: 'No', labelColor: 'red', fromPort: 'right' },
     { from: 's6', to: 'end' },
     // 回退：err1 → s2 (短回退)
     { from: 'err1', to: 's2', dashed: true, color: 'red', backEdge: true },
@@ -2373,8 +2396,8 @@ const r1_state_machine = {
     { from: 'loading', to: 'ready', label: 'ok', labelColor: 'green' },
     { from: 'loading', to: 'error', label: 'fail', labelColor: 'red' },
     { from: 'error',   to: 'd_retry' },
-    { from: 'd_retry', to: 'loading', label: 'Y', labelColor: 'green', dashed: true, backEdge: true, backEdgeSide: 'left' },
-    { from: 'd_retry', to: 'done',    label: 'N', labelColor: 'red', fromPort: 'right' },
+    { from: 'd_retry', to: 'loading', label: 'Yes', labelColor: 'green', dashed: true, backEdge: true, backEdgeSide: 'left' },
+    { from: 'd_retry', to: 'done',    label: 'No', labelColor: 'red', fromPort: 'right' },
     { from: 'ready',   to: 'done' },
   ],
   groups: [
@@ -2440,8 +2463,8 @@ const r3_horizontal = {
     { from: 'input',  to: 'parse' },
     { from: 'parse',  to: 'valid' },
     { from: 'valid',  to: 'd_ok' },
-    { from: 'd_ok',   to: 'enrich', fromPort: 'right', label: 'Y', labelColor: 'green' },
-    { from: 'd_ok',   to: 'err',    fromPort: 'bottom', label: 'N', labelColor: 'red' },
+    { from: 'd_ok',   to: 'enrich', fromPort: 'right', label: 'Yes', labelColor: 'green' },
+    { from: 'd_ok',   to: 'err',    fromPort: 'bottom', label: 'No', labelColor: 'red' },
     { from: 'enrich', to: 'output' },
     { from: 'output', to: 'log' },
   ],
@@ -2509,8 +2532,8 @@ const r5_oauth = {
     { from: 'user',    to: 'app',     label: '登录' },
     { from: 'app',     to: 'auth',    label: '请求授权' },
     { from: 'auth',    to: 'consent' },
-    { from: 'consent', to: 'code',    label: 'Y', labelColor: 'green', fromPort: 'left' },
-    { from: 'consent', to: 'denied',  label: 'N', labelColor: 'red',   fromPort: 'right' },
+    { from: 'consent', to: 'code',    label: 'Yes', labelColor: 'green', fromPort: 'left' },
+    { from: 'consent', to: 'denied',  label: 'No', labelColor: 'red',   fromPort: 'right' },
     { from: 'code',    to: 'token',   label: '换 token' },
     { from: 'token',   to: 'api',     label: '调用 API' },
     { from: 'token',   to: 'refresh', label: '过期', dashed: true, color: 'yellow' },
@@ -2577,11 +2600,11 @@ const r7_error_cascade = {
   edges: [
     { from: 'req',     to: 'retry' },
     { from: 'retry',   to: 'd_retry' },
-    { from: 'd_retry', to: 'ok',    label: 'Y', labelColor: 'green', fromPort: 'right' },
-    { from: 'd_retry', to: 'cb',    label: 'N', labelColor: 'red',   fromPort: 'bottom' },
+    { from: 'd_retry', to: 'ok',    label: 'Yes', labelColor: 'green', fromPort: 'right' },
+    { from: 'd_retry', to: 'cb',    label: 'No', labelColor: 'red',   fromPort: 'bottom' },
     { from: 'cb',      to: 'd_cb' },
-    { from: 'd_cb',    to: 'fb',    label: 'Y', labelColor: 'red',   fromPort: 'bottom' },
-    { from: 'd_cb',    to: 'half',  label: 'N', labelColor: 'green', fromPort: 'right' },
+    { from: 'd_cb',    to: 'fb',    label: 'Yes', labelColor: 'red',   fromPort: 'bottom' },
+    { from: 'd_cb',    to: 'half',  label: 'No', labelColor: 'green', fromPort: 'right' },
     { from: 'half',    to: 'ok',    dashed: true, color: 'green', backEdge: true, backEdgeSide: 'right' },
     { from: 'fb',      to: 'log' },
     { from: 'fb',      to: 'resp' },
@@ -2807,8 +2830,8 @@ const r13_bluegreen = {
     { from: 'green',  to: 'db' },
     { from: 'deploy', to: 'green' },
     { from: 'green',  to: 'test' },
-    { from: 'test',   to: 'switch', label: 'Y', labelColor: 'green', fromPort: 'bottom' },
-    { from: 'test',   to: 'rollback', label: 'N', labelColor: 'red', fromPort: 'left' },
+    { from: 'test',   to: 'switch', label: 'Yes', labelColor: 'green', fromPort: 'bottom' },
+    { from: 'test',   to: 'rollback', label: 'No', labelColor: 'red', fromPort: 'left' },
     { from: 'switch', to: 'done' },
     { from: 'rollback', to: 'lb',   dashed: true, color: 'red', backEdge: true, backEdgeSide: 'left' },
   ],
@@ -3460,13 +3483,13 @@ const flow_user_journey = {
   edges: [
     { from: 'start', to: 'input' },
     { from: 'input', to: 'valid' },
-    { from: 'valid', to: 'prep', label: 'Y', color: 'green' },
-    { from: 'valid', to: 'err_input', label: 'N', color: 'red', fromPort: 'bottom' },
+    { from: 'valid', to: 'prep', label: 'Yes', color: 'green' },
+    { from: 'valid', to: 'err_input', label: 'No', color: 'red', fromPort: 'bottom' },
     { from: 'err_input', to: 'input', dashed: true, color: 'red', backEdge: false, fromPort: 'left', toPort: 'bottom' },
     { from: 'prep', to: 'create' },
     { from: 'create', to: 'verify' },
-    { from: 'verify', to: 'welcome', label: 'Y', color: 'green' },
-    { from: 'verify', to: 'retry', label: 'N', color: 'orange', fromPort: 'bottom' },
+    { from: 'verify', to: 'welcome', label: 'Yes', color: 'green' },
+    { from: 'verify', to: 'retry', label: 'No', color: 'orange', fromPort: 'bottom' },
     { from: 'retry', to: 'verify', dashed: true, color: 'orange', backEdge: false, fromPort: 'top', toPort: 'bottom' },
     { from: 'welcome', to: 'end' },
   ],
@@ -3534,8 +3557,8 @@ const flow_ticket_swimlane = {
     { from: 'reply',   to: 'wait', fromPort: 'top', toPort: 'bottom' },
     { from: 'reply',   to: 'log', dashed: true, color: 'gray' },
     { from: 'wait',    to: 'confirm' },
-    { from: 'confirm', to: 'close', label: 'Y', color: 'green' },
-    { from: 'confirm', to: 'escalate', label: 'N', color: 'red', fromPort: 'bottom' },
+    { from: 'confirm', to: 'close', label: 'Yes', color: 'green' },
+    { from: 'confirm', to: 'escalate', label: 'No', color: 'red', fromPort: 'bottom' },
     { from: 'escalate', to: 'review', dashed: true, color: 'red', backEdge: false, fromPort: 'bottom', toPort: 'bottom' },
     { from: 'close',   to: 'notify' },
   ],
@@ -3568,8 +3591,8 @@ const flow_data_pipeline = {
     { from: 'input_db',  to: 'merge' },
     { from: 'merge',     to: 'clean' },
     { from: 'clean',     to: 'validate' },
-    { from: 'validate',  to: 'transform', label: 'Y', color: 'green' },
-    { from: 'validate',  to: 'reject', label: 'N', color: 'red', fromPort: 'bottom' },
+    { from: 'validate',  to: 'transform', label: 'Yes', color: 'green' },
+    { from: 'validate',  to: 'reject', label: 'No', color: 'red', fromPort: 'bottom' },
     { from: 'transform', to: 'output_dw' },
     { from: 'transform', to: 'output_rpt' },
     { from: 'transform', to: 'output_api' },
