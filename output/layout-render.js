@@ -653,15 +653,7 @@ function buildFromLayout(name, title, subtitle, config) {
       }
     }
 
-    // ─── Layer 3: Today 标记线 ───
-    if (config._today) {
-      const todayTs = new Date(config._today).getTime();
-      const todayX = m.timeAreaLeft + (todayTs - m.timeMin) * m.pxPerMs;
-      if (todayX >= m.timeAreaLeft && todayX <= timeAreaRight) {
-        const tm = todayMarker('today', todayX, axisY, bottomY);
-        elements.push(...tm.elements);
-      }
-    }
+    // Layer 3: Today 标记线 → 已移至 Overlay 2（避免重复）
 
     // ─── Layer 4: Legend（左上角竖排，与标题同高）───
     if (config._legend) {
