@@ -754,3 +754,25 @@ Guard: All synced
 
 ### 迭代目标
 真实消费方调用 → 暴露问题 → 分类（引擎 bug / config 引导 / 缺能力）→ 修复/拓展核心能力 → verify-all
+
+## Gallery Vue 3 改造 + 底层修复 (2026-03-23)
+
+### 已完成
+- [x] `normalizeBoundText()` — wrapExcalidraw 后处理，按 Excalidraw 算法修正 ellipse/rect 容器内文字居中（全局生效）
+- [x] `stepCircle` textH 修正 — fontSize * lineHeight 匹配 Excalidraw
+- [x] gantt 依赖箭头路由 — 重叠 task 从 6 段折线改为 4 点 S-bend
+- [x] verify-all.js `--force-render` — 改了 generator 代码后重渲全部 PNG
+- [x] gallery 从硬编码 HTML → Vue 3 + Vite 工程（`gallery/` 目录）
+- [x] Vite 插件自动扫描 `output/png/` 目录，按文件名前缀分组，零手动同步
+- [x] 组件化：App / Sidebar / ImageSection（收起展开）/ Lightbox（zoom/pan）
+- [x] lightbox 修复：name-based 查找 + 加载过渡（不再显示上一张残影）
+
+### 待办（不紧急）
+- [ ] `gallery/package-lock.json` commit 或 gitignore
+- [ ] `/verify-visual` skill 实测完整流程（agent-browser 逐张检查）
+- [ ] `dependency-demo.json` dependencies 已清空，需要展示箭头时加回来
+
+### 关键文件
+- `lib/elements.js` — normalizeBoundText + BOUND_TEXT_PADDING
+- `gallery/` — Vue 3 + Vite 工程（npm run dev 启动）
+- `scripts/verify-all.js` — --force-render / --render / --sync-gallery

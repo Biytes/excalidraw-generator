@@ -15,6 +15,16 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { createRequire } from "module";
+import { execFile } from "child_process";
+import { promisify } from "util";
+import { writeFileSync, unlinkSync, existsSync } from "fs";
+import { tmpdir } from "os";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
+
+const execFileAsync = promisify(execFile);
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const require = createRequire(import.meta.url);
 
@@ -22,6 +32,7 @@ const require = createRequire(import.meta.url);
 const { validateConfig, suggestImprovements } = require("../lib/validate.js");
 const { checkFidelity, checkQuality } = require("../lib/validate-output.js");
 const { setColorTheme, listPalettes } = require("../lib/elements.js");
+const { applyOrganic } = require("../lib/organic.js");
 
 // ─── Generator 注册表 ───
 const GENERATORS = {
@@ -40,6 +51,42 @@ const GENERATORS = {
 };
 
 const GENERATOR_TYPES = Object.keys(GENERATORS);
+
+let _generating = false;
+
+// ─── CJK Auto-Layout ───
+const CJK_RE = /[\u4e00-\u9fff\u3400-\u4dbf\uF900-\uFAFF]/;
+
+/** 检测 config 中是否包含 CJK 文本 */
+function hasCJK(obj) {
+  if (!obj) return false;
+  if (typeof obj === 'string') return CJK_RE.test(obj);
+  if (Array.isArray(obj)) return obj.some(hasCJK);
+  if (typeof obj === 'object') return Object.values(obj).some(hasCJK);
+  return false;
+}
+
+/** CJK 场景下自动扩大 layout 参数（如果用户没手动指定） */
+const CJK_LAYOUT_BOOST = {
+  milestone: { cardW: 200 },
+  stepper:   { descMaxW: 200 },
+  gantt:     { labelWidth: 160, canvasWidth: 1600 },
+  mindmap:   { levelGap: 180 },
+  matrix:    { cellW: 400, itemFontSize: 14 },
+  barchart:  { canvasWidth: 900 },
+};
+
+function applyCJKLayout(type, config) {
+  if (!hasCJK(config)) return;
+  const boost = CJK_LAYOUT_BOOST[type];
+  if (!boost) return;
+  if (!config.layout) config.layout = {};
+  for (const [key, val] of Object.entries(boost)) {
+    if (config.layout[key] === undefined) {
+      config.layout[key] = val;
+    }
+  }
+}
 
 // ─── 最小 config 示例 ───
 const EXAMPLES = {
@@ -176,66 +223,82 @@ server.tool(
     config: z.record(z.any()).describe("图表配置 JSON"),
   },
   async ({ type, config }) => {
-    // 入口校验
-    const configErrors = validateConfig(type, config);
-    if (configErrors.length) {
-      return {
-        content: [{
-          type: "text",
-          text: `Config 校验失败:\n${configErrors.map(e => `  - ${e}`).join("\n")}`,
-        }],
-        isError: true,
-      };
+    if (_generating) {
+      return { content: [{ type: "text", text: "另一个生成任务正在进行中，请稍后重试" }], isError: true };
     }
-
-    // 配色主题（每次请求独立）
-    setColorTheme(config.colorTheme || 'default');
-
-    // 生成
-    const gen = GENERATORS[type];
-    let result;
+    _generating = true;
     try {
-      result = gen.fn(config);
-    } catch (err) {
+      // CJK 自动 layout 扩展
+      applyCJKLayout(type, config);
+
+      // 入口校验
+      const configErrors = validateConfig(type, config);
+      if (configErrors.length) {
+        return {
+          content: [{
+            type: "text",
+            text: `Config 校验失败:\n${configErrors.map(e => `  - ${e}`).join("\n")}`,
+          }],
+          isError: true,
+        };
+      }
+
+      // 配色主题（每次请求独立）
+      setColorTheme(config.colorTheme || 'default');
+
+      // 生成
+      const gen = GENERATORS[type];
+      let result;
+      try {
+        result = gen.fn(config);
+      } catch (err) {
+        return {
+          content: [{
+            type: "text",
+            text: `生成失败: ${err.message}\n${err.stack || ''}`,
+          }],
+          isError: true,
+        };
+      }
+
+      // organic 后处理（config.organic 存在时应用自然化）
+      if (config.organic && result.elements) {
+        result.elements = applyOrganic(result.elements, config.organic);
+      }
+
+      // 出口校验
+      const fidelityErrors = checkFidelity(type, config, result.elements);
+      const qualityIssues = checkQuality(result.elements);
+
+      if (fidelityErrors.length || qualityIssues.errors.length) {
+        return {
+          content: [{
+            type: "text",
+            text: `出口校验失败:\n${[...fidelityErrors, ...qualityIssues.errors].map(e => `  - ${e}`).join("\n")}`,
+          }],
+          isError: true,
+        };
+      }
+
+      const warnings = qualityIssues.warnings.length
+        ? `\n\n⚠️ 质量警告 (${qualityIssues.warnings.length}):\n${qualityIssues.warnings.map(w => `  - ${w}`).join("\n")}`
+        : "";
+
+      // 最佳实践建议（合法但可以更好的 config）
+      const suggestions = suggestImprovements(type, config);
+      const suggestText = suggestions.length
+        ? `\n\n💡 改进建议 (${suggestions.length}):\n${suggestions.map(s => `  - ${s}`).join("\n")}`
+        : "";
+
       return {
         content: [{
           type: "text",
-          text: `生成失败: ${err.message}`,
+          text: `生成成功: ${type}, ${result.elements.length} 个元素${warnings}${suggestText}\n\n${JSON.stringify(result)}`,
         }],
-        isError: true,
       };
+    } finally {
+      _generating = false;
     }
-
-    // 出口校验
-    const fidelityErrors = checkFidelity(type, config, result.elements);
-    const qualityIssues = checkQuality(result.elements);
-
-    if (fidelityErrors.length || qualityIssues.errors.length) {
-      return {
-        content: [{
-          type: "text",
-          text: `出口校验失败:\n${[...fidelityErrors, ...qualityIssues.errors].map(e => `  - ${e}`).join("\n")}`,
-        }],
-        isError: true,
-      };
-    }
-
-    const warnings = qualityIssues.warnings.length
-      ? `\n\n⚠️ 质量警告 (${qualityIssues.warnings.length}):\n${qualityIssues.warnings.map(w => `  - ${w}`).join("\n")}`
-      : "";
-
-    // 最佳实践建议（合法但可以更好的 config）
-    const suggestions = suggestImprovements(type, config);
-    const suggestText = suggestions.length
-      ? `\n\n💡 改进建议 (${suggestions.length}):\n${suggestions.map(s => `  - ${s}`).join("\n")}`
-      : "";
-
-    return {
-      content: [{
-        type: "text",
-        text: `生成成功: ${type}, ${result.elements.length} 个元素${warnings}${suggestText}\n\n${JSON.stringify(result)}`,
-      }],
-    };
   },
 );
 
@@ -293,6 +356,161 @@ server.tool(
         text: `校验通过 ✅${suggestText}`,
       }],
     };
+  },
+);
+
+// ─── Tool: render_to_png ───
+server.tool(
+  "render_to_png",
+  `将 .excalidraw JSON 渲染为 PNG 图片。
+
+传入 excalidraw JSON 字符串和可选的输出路径，返回 PNG 文件绝对路径。
+使用内置 Playwright 渲染器（scale=2）。`,
+  {
+    excalidraw_json: z.string().describe("完整的 .excalidraw JSON 字符串"),
+    output_path: z.string().optional().describe("PNG 输出路径。不传则自动生成临时路径"),
+    scale: z.number().optional().describe("缩放倍数，默认 2"),
+  },
+  async ({ excalidraw_json, output_path, scale }) => {
+    try {
+      const tmpFile = join(tmpdir(), `excalidraw-${Date.now()}.excalidraw`);
+      writeFileSync(tmpFile, excalidraw_json, "utf-8");
+
+      const pngPath = output_path || tmpFile.replace(".excalidraw", ".png");
+      const renderDir = join(__dirname, "..", "render");
+      const scaleArg = scale || 2;
+
+      await execFileAsync("uv", ["run", "python", "render_excalidraw.py", tmpFile, "--output", pngPath, "--scale", String(scaleArg)], { timeout: 30000, cwd: renderDir });
+
+      // 清理临时 excalidraw 文件
+      try { unlinkSync(tmpFile); } catch {}
+
+      if (!existsSync(pngPath)) {
+        throw new Error("渲染完成但 PNG 文件未生成");
+      }
+
+      return {
+        content: [{
+          type: "text",
+          text: JSON.stringify({ png_path: pngPath, scale: scaleArg }, null, 2),
+        }],
+      };
+    } catch (err) {
+      return {
+        content: [{
+          type: "text",
+          text: `渲染失败: ${err.message}\n${err.stack || ''}`,
+        }],
+        isError: true,
+      };
+    }
+  },
+);
+
+// ─── Tool: generate_and_render ───
+server.tool(
+  "generate_and_render",
+  `一步到位：JSON config → 生成 excalidraw → 渲染 PNG。
+相当于 generate_diagram + render_to_png 的组合，省去中间步骤。
+支持的 type: ${GENERATOR_TYPES.join(", ")}。`,
+  {
+    type: z.enum(GENERATOR_TYPES).describe("图表类型"),
+    config: z.record(z.any()).describe("图表配置 JSON"),
+    output_path: z.string().optional().describe("PNG 输出路径"),
+    scale: z.number().optional().describe("缩放倍数，默认 2"),
+  },
+  async ({ type, config, output_path, scale }) => {
+    if (_generating) {
+      return { content: [{ type: "text", text: "另一个生成任务正在进行中，请稍后重试" }], isError: true };
+    }
+    _generating = true;
+    try {
+      // CJK 自动 layout 扩展
+      applyCJKLayout(type, config);
+
+      // 入口校验
+      const configErrors = validateConfig(type, config);
+      if (configErrors.length) {
+        return {
+          content: [{
+            type: "text",
+            text: `Config 校验失败:\n${configErrors.map(e => `  - ${e}`).join("\n")}`,
+          }],
+          isError: true,
+        };
+      }
+
+      setColorTheme(config.colorTheme || 'default');
+
+      // 生成
+      const gen = GENERATORS[type];
+      let result;
+      try {
+        result = gen.fn(config);
+      } catch (err) {
+        return {
+          content: [{ type: "text", text: `生成失败: ${err.message}\n${err.stack || ''}` }],
+          isError: true,
+        };
+      }
+
+      // organic 后处理（config.organic 存在时应用自然化）
+      if (config.organic && result.elements) {
+        result.elements = applyOrganic(result.elements, config.organic);
+      }
+
+      // 出口校验
+      const fidelityErrors = checkFidelity(type, config, result.elements);
+      const qualityIssues = checkQuality(result.elements);
+
+      if (fidelityErrors.length || qualityIssues.errors.length) {
+        return {
+          content: [{
+            type: "text",
+            text: `出口校验失败:\n${[...fidelityErrors, ...qualityIssues.errors].map(e => `  - ${e}`).join("\n")}`,
+          }],
+          isError: true,
+        };
+      }
+
+      const warnings = qualityIssues.warnings;
+
+      // 渲染 PNG
+      try {
+        const tmpFile = join(tmpdir(), `excalidraw-${Date.now()}.excalidraw`);
+        writeFileSync(tmpFile, JSON.stringify(result), "utf-8");
+
+        const pngPath = output_path || tmpFile.replace(".excalidraw", ".png");
+        const renderDir = join(__dirname, "..", "render");
+        const scaleArg = scale || 2;
+
+        await execFileAsync("uv", ["run", "python", "render_excalidraw.py", tmpFile, "--output", pngPath, "--scale", String(scaleArg)], { timeout: 30000, cwd: renderDir });
+
+        try { unlinkSync(tmpFile); } catch {}
+
+        if (!existsSync(pngPath)) {
+          throw new Error("渲染完成但 PNG 文件未生成");
+        }
+
+        const warningText = warnings.length
+          ? `\n⚠️ 质量警告 (${warnings.length}):\n${warnings.map(w => `  - ${w}`).join("\n")}`
+          : "";
+
+        return {
+          content: [{
+            type: "text",
+            text: `生成+渲染成功: ${type}, ${result.elements.length} 个元素${warningText}\n\n${JSON.stringify({ png_path: pngPath, type, element_count: result.elements.length }, null, 2)}`,
+          }],
+        };
+      } catch (err) {
+        return {
+          content: [{ type: "text", text: `渲染失败: ${err.message}\n${err.stack || ''}` }],
+          isError: true,
+        };
+      }
+    } finally {
+      _generating = false;
+    }
   },
 );
 

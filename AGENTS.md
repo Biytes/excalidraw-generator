@@ -15,8 +15,8 @@ lib/elements.js     ← 元素工厂：9 个图形构造函数 + 工具函数（
 lib/components.js   ← 复合组件：17 个（card, titleBlock, cylinder, cloud...）
 lib/position.js     ← 相对定位：below/rightOf/anchor/distribute/stack/grid（消除手动坐标）
 lib/topology.js     ← 连线拓扑：fanOut/fanIn/chain/bus/tree/bidir（消除独立箭头反模式）
-lib/layout.js       ← 声明式布局引擎（gridPlace + timePlace，目前仅 flowchart 使用）
-lib/organic.js      ← 自然化（jitter, roughnessVar）
+lib/layout.js       ← 声明式布局引擎（gridPlace + timePlace + A* 路由，Path B 专用，暂无 generator 使用）
+lib/organic.js      ← 自然化（jitter, roughnessVar，通过 config.organic 在 MCP pipeline 中启用）
 lib/palettes.js     ← 21 套配色主题
 lib/cli.js          ← CLI 模板（12 个 generator 共享 runGenerator）
 generators/*.js     ← 12 个模板生成器（gantt/timeline/flowchart/...）
@@ -28,8 +28,11 @@ render/             ← Playwright 渲染器
 **能力边界说清楚**：
 - elements.js 不是"原子化组合引擎"，是 Excalidraw JSON 的构造函数（带默认值的工厂）
 - position.js 提供相对定位，但不是约束求解（不会自动布局，只是消除手算坐标）
-- topology.js 提供连线策略模板（fanOut 等），但不是智能路由（layout.js 的 A* 路由仅限 flowchart）
-- 主要使用路径是 MCP → 12 模板 → 配置驱动，自定义脚本是补充路径
+- topology.js 提供连线策略模板（fanOut 等），Path B 专用。generators 暂不使用（各自内置连线逻辑）
+- layout.js 是独立的声明式布局引擎（2400 行，含 A* 路由），Path B 专用。暂无 generator 使用
+- position.js 被 stepper/matrix 使用，其余 generator 仍用手动坐标
+- organic.js 通过 MCP pipeline 的 config.organic 启用，对所有 generator 生效
+- 主要使用路径是 MCP → 12 模板 → 配置驱动，自定义脚本（Path B）可用 layout.js/topology.js 等高级 API
 
 ### 数据流
 
@@ -55,7 +58,7 @@ render/             ← Playwright 渲染器
 
 | 类型 | 生成器 | 复杂度 | 说明 |
 |------|--------|--------|------|
-| gantt | gantt.js (~350行) | 最高 | Basic/Advanced 两层，ctx 模式 |
+| gantt | gantt.js (~730行) | 最高 | Basic/Advanced 两层，ctx 模式 |
 | timeline | timeline.js | 中等 | 阶段条 + 里程碑 |
 | flowchart | flowchart.js | 中等 | 支持 diamond 决策节点 |
 | layered | layered.js | 中等 | 支持 sublayers |
