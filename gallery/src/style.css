@@ -1,0 +1,74 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0a0a0a; color: #e0e0e0; }
+
+.app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ── Sidebar ── */
+.sidebar { width: 260px; background: #111; border-right: 1px solid #222; overflow-y: auto; flex-shrink: 0; padding: 20px 0; }
+.sidebar-title { font-size: 16px; font-weight: 700; color: #4dabf7; padding: 12px 20px 8px; letter-spacing: 0.5px; }
+.search-box { padding: 0 12px 12px; }
+.search-wrap { position: relative; }
+.search-input { width: 100%; background: #1a1a1a; border: 1px solid #333; color: #ccc; padding: 8px 32px 8px 10px; border-radius: 6px; font-size: 13px; outline: none; transition: border-color 0.2s; }
+.search-input:focus { border-color: #4dabf7; }
+.search-input::placeholder { color: #555; }
+.search-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #555; cursor: pointer; font-size: 16px; padding: 2px 4px; }
+.search-clear:hover { color: #aaa; }
+.search-kbd { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-size: 10px; color: #444; background: #222; border: 1px solid #333; border-radius: 3px; padding: 1px 5px; pointer-events: none; }
+.sidebar-item { display: flex; align-items: center; gap: 10px; padding: 8px 20px; font-size: 14px; color: #888; cursor: pointer; transition: all 0.15s; border-left: 3px solid transparent; min-width: 0; }
+.sidebar-item:hover { background: #1a1a1a; color: #ccc; }
+.sidebar-item.active { background: #1a2332; color: #4dabf7; border-left-color: #4dabf7; }
+.sidebar-item > span:not(.sidebar-count):not(.sidebar-dot) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-count { font-size: 11px; color: #444; margin-left: auto; background: #1a1a1a; padding: 1px 8px; border-radius: 10px; flex-shrink: 0; }
+.sidebar-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── Main ── */
+.main { flex: 1; overflow-y: auto; padding: 24px 32px; }
+.main-header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 20px; }
+.main-header h2 { font-size: 20px; font-weight: 600; color: #ccc; }
+.count { font-size: 13px; color: #555; }
+.no-result { text-align: center; color: #555; padding: 60px 20px; font-size: 14px; }
+
+/* ── Section ── */
+.section { margin-bottom: 48px; }
+.section-title { font-size: 15px; font-weight: 600; border-bottom: 1px solid #222; padding-bottom: 8px; margin-bottom: 16px; cursor: pointer; display: flex; align-items: center; gap: 8px; user-select: none; }
+.section-title:hover { filter: brightness(1.2); }
+.section-count { color: #555; font-weight: 400; font-size: 12px; }
+.section-toggle { font-size: 10px; transition: transform 0.2s; color: #555; }
+.section-toggle.collapsed { transform: rotate(-90deg); }
+
+/* ── Grid / Card ── */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+.card { background: #141414; border: 1px solid #222; border-radius: 8px; overflow: hidden; transition: all 0.3s; cursor: pointer; opacity: 0; transform: translateY(20px); animation: cardIn 0.4s ease forwards; }
+.card:hover { border-color: #4dabf7; transform: translateY(-2px); box-shadow: 0 4px 20px rgba(77,171,247,0.15); }
+@keyframes cardIn { to { opacity: 1; transform: translateY(0); } }
+.card:hover .card-actions { opacity: 1; }
+.card img { width: 100%; height: 260px; display: block; background: #fff; object-fit: contain; padding: 8px; }
+.card-info { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+.card-name { font-size: 14px; font-weight: 600; }
+.card-actions { display: flex; gap: 6px; opacity: 0; transition: opacity 0.2s; }
+.btn-icon { background: #222; border: 1px solid #333; color: #aaa; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.btn-icon:hover { background: #4dabf7; border-color: #4dabf7; color: #fff; }
+
+/* ── Lightbox ── */
+.lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 1000; flex-direction: column; }
+.lightbox.open { display: flex; }
+.lightbox-viewport { flex: 1; overflow: hidden; position: relative; cursor: grab; display: flex; align-items: center; justify-content: center; }
+.lightbox-viewport.dragging { cursor: grabbing; }
+.lightbox-viewport.zoomed { cursor: grab; }
+.lightbox-img-wrap { transform-origin: center center; transition: transform 0.2s ease; will-change: transform; }
+.lightbox-viewport.dragging .lightbox-img-wrap { transition: none; }
+.lightbox-img { display: block; max-width: 92vw; max-height: 82vh; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,0.6); background: #fff; user-select: none; -webkit-user-drag: none; transition: opacity 0.15s ease; }
+.lightbox-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #555; font-size: 14px; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+.lightbox-loading.show { opacity: 1; }
+.lightbox-bar { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 14px 20px; background: rgba(0,0,0,0.6); flex-shrink: 0; }
+.lightbox-name { font-size: 14px; color: #ccc; margin-right: auto; }
+.lightbox-counter { font-size: 12px; color: #555; }
+.lightbox-btn { background: #222; border: 1px solid #444; color: #ccc; padding: 7px 16px; border-radius: 6px; cursor: pointer; font-size: 12px; transition: all 0.2s; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.lightbox-btn:hover { background: #4dabf7; border-color: #4dabf7; color: #fff; }
+.lightbox-zoom-level { font-size: 11px; color: #666; min-width: 36px; text-align: center; }
+.lightbox-close { position: absolute; top: 16px; right: 24px; background: rgba(0,0,0,0.5); border: 1px solid #333; color: #888; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; transition: all 0.2s; font-size: 20px; z-index: 10; display: flex; align-items: center; justify-content: center; }
+.lightbox-close:hover { color: #fff; background: rgba(255,255,255,0.1); }
+.lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); color: #888; font-size: 24px; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; z-index: 10; }
+.lightbox-nav:hover { background: rgba(77,171,247,0.3); color: #fff; border-color: rgba(77,171,247,0.4); }
+.lightbox-prev { left: 16px; }
+.lightbox-next { right: 16px; }
