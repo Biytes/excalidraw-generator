@@ -18,6 +18,20 @@
 **[2026-03-22] Q: Excalidraw roundness 怎么用？**
 → A: arrow 设 `roundness: { type: 2 }` 让折线转角变圆弧曲线。**只对多段折线（3+ points）有意义**，2 点直线加 roundness 无视觉效果但可能引起不必要的弯曲。条件应用：`pts.length > 2 ? {type:2} : null`。
 
+**[2026-03-23] Q: Excalidraw ellipse 容器内文字垂直居中的公式是什么？**
+→ A: **和 rectangle 不一样。** ellipse 需要算内接矩形偏移：
+```
+BOUND_TEXT_PADDING = 5
+offsetY = (container.height / 2) × (1 - √2/2) + PADDING
+maxRectH = (container.height / 2) × √2 - PADDING × 2
+text.y = container.y + offsetY + (maxRectH - text.height) / 2
+```
+Rectangle 只需 `text.y = container.y + (container.height - text.height) / 2`。
+text.height 必须 = `fontSize × lineHeight`（默认 1.25），不是 `fontSize + 4`。
+
+**[2026-03-23] Q: verify-all.js 怎么强制重新渲染所有 PNG？**
+→ A: `node scripts/verify-all.js --force-render [--type TYPE]`。`--render` 只补缺失的，`--force-render` 全部重渲。改了 generator 代码后必须用 `--force-render`。渲染是本地 headless browser 截图，不消耗 LLM token。
+
 ## API 死路
 
 （暂无）
@@ -37,9 +51,9 @@
 
 ## 架构决策
 
-**[2026-03-22] gantt legend 定位：与标题顶部 + group label 左边缘对齐**
+**[2026-03-22] gantt legend 定位：与标题顶部 + 数据区左边缘（canvasLeft）对齐**
 - legendY = `ctx.titleY`（renderTitle 运行时捕获的 ctx.curY，动态值）
-- legendX = 10（与 group label 共用同一 x 坐标）
+- legendX = `ctx.canvasLeft`（= labelWidth + 20，与 bar 起始位置同一竖线）
 - 色块 16x14，文字 offset = 24px（16px 色块 + 8px gap），中文需要更大间距
 - 代码位置：`generators/gantt.js` renderLegend 函数
 
@@ -55,6 +69,21 @@
 - 新功能应在 layout+render 管线上做，不再给 generators 加功能
 - 当前阻塞：layout+render 出的图视觉质量不满意（真实 case 测试时）
 - 详细分析：`.claude/plans/synchronous-foraging-plum.md`
+
+**[2026-03-23] normalizeBoundText — 底层后处理统一修正文字居中**
+- wrapExcalidraw() 输出前调用 normalizeBoundText()，扫描所有 containerId 文字元素
+- 按容器类型（ellipse vs rectangle）重算 x/y/width/height
+- 解决了各 generator/component 各自计算居中、公式不一致的问题
+- 新增 generator 不需要关心居中算法，底层自动修正
+- 位置：`lib/elements.js` normalizeBoundText 函数
+
+**[2026-03-23] Gallery 从硬编码 HTML 迁移到 Vue 3 + Vite**
+- 旧方案：verify-all.js `--sync-gallery` 把 config 数据写死进 gallery.html 的 JS 数组
+- 新方案：`gallery/` 目录是独立 Vite + Vue 3 工程，Vite 插件扫描 `output/png/` 自动发现图片
+- 数据流：Vite plugin `scanPngs()` → `/api/files` (dev) 或 `<script id="png-data">` (build)
+- 分组规则：按文件名前缀自动分组（gantt-* → Gantt, mindmap-* → Mindmap）
+- 启动：`cd gallery && npm run dev`
+- 组件：App.vue / Sidebar.vue / ImageSection.vue（含收起展开）/ Lightbox.vue
 
 **[2026-03-22] 边标签保持独立 text，不用 text-on-arrow**
 - 决策：edge label 不设 `containerId`，保持独立 text 元素
@@ -73,6 +102,24 @@
 - 问题：原 offset 20px（色块宽 16 + gap 4），中文字体渲染后视觉上贴在一起
 - 修复：offset 改为 24px（色块宽 16 + gap 8）
 - 位置：`generators/gantt.js` renderLegend → `legendX + 24`
+
+**[2026-03-22] gallery lightbox 预览图片不一致**
+- 问题：点击卡片 A 打开 lightbox，显示的是上一次预览的图片 B（残影）
+- 根因 1：`<img>` 设 src 后，新图加载前旧图仍然可见
+- 根因 2：card.onclick 用 index 查 `visibleFiles[idx]`，数组重建后索引可能错位
+- 修复：(1) openLightbox 先 `img.opacity=0`，onload 后恢复 (2) card.onclick 改传 name 不传 index
+- 位置：`output/gallery.html`
+
+**[2026-03-22] gantt 依赖箭头路由：重叠 task 用 4 点 S-bend**
+- 问题：FS 依赖中 target.start < source.end（时间重叠），旧 6 段折线来回拐弯很丑
+- 修复：`[[0,0], [0,dy/2], [dx,dy/2], [dx,dy]]` — 4 点 S-bend，自然 S 形
+- 非重叠场景保持 Z-bend 不变
+- 位置：`generators/gantt.js` renderDependencies
+
+**[2026-03-22] gantt dependencies 是 opt-in 功能**
+- config 中有 `dependencies: [...]` 才渲染箭头，空数组或不写则不渲染
+- dependency-demo.json 已清空 dependencies（用户不想要连线）
+- renderDependencies 功能保留，其他 config 可按需启用
 
 **[2026-03-22] roundness 不能无脑全局加**
 - 问题：给所有 arrow 加 `roundness: {type:2}`，直线箭头出现微弯

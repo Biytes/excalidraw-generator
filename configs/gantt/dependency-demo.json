@@ -37,11 +37,5 @@
       ]
     }
   ],
-  "dependencies": [
-    { "from": "Wireframes", "to": "Visual Design" },
-    { "from": "Visual Design", "to": "Components" },
-    { "from": "Components", "to": "Integration" },
-    { "from": "API Dev", "to": "Integration" },
-    { "from": "Integration", "to": "Testing" }
-  ]
+  "dependencies": []
 }

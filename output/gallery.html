@@ -97,7 +97,9 @@
 
   .lightbox-img-wrap { transform-origin: center center; transition: transform 0.2s ease; will-change: transform; }
   .lightbox-viewport.dragging .lightbox-img-wrap { transition: none; }
-  .lightbox-img { display: block; max-width: 92vw; max-height: 82vh; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,0.6); background: #fff; user-select: none; -webkit-user-drag: none; }
+  .lightbox-img { display: block; max-width: 92vw; max-height: 82vh; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,0.6); background: #fff; user-select: none; -webkit-user-drag: none; transition: opacity 0.15s ease; }
+  .lightbox-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #555; font-size: 14px; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+  .lightbox-loading.show { opacity: 1; }
 
   .lightbox-bar { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 14px 20px; background: rgba(0,0,0,0.6); flex-shrink: 0; }
   .lightbox-name { font-size: 14px; color: #ccc; margin-right: auto; }
@@ -138,6 +140,7 @@
   <button class="lightbox-nav lightbox-next" onclick="navLightbox(1)">&#8250;</button>
 
   <div class="lightbox-viewport" id="lightboxViewport">
+    <div class="lightbox-loading" id="lightboxLoading">Loading...</div>
     <div class="lightbox-img-wrap" id="lightboxWrap">
       <img class="lightbox-img" id="lightboxImg" src="" alt="">
     </div>
@@ -352,12 +355,18 @@ const layoutTestGroups = [
     { name: 'mindmap-wallet-sdk-modules', desc: 'Wallet SDK Module Map' },
     { name: 'mindmap-xfunds-v2', desc: 'X-funds 资金中台重构' },
   ]},
+  { key: 'cfg-timeline', label: 'Config — Timeline', color: '#63e6be', items: [
+    { name: 'timeline-sdk-init-phases', desc: 'Wallet SDK Initialization Phases — 5 phases' },
+  ]},
+  { key: 'cfg-milestone', label: 'Config — Milestone', color: '#a9e34b', items: [
+    { name: 'milestone-xfund-progress', desc: '里程碑推进进度 — 5 items' },
+  ]},
   { key: 'cfg-stepper', label: 'Config — Stepper', color: '#ffd43b', items: [
-    { name: 'stepper-faka-release-flow', desc: '发卡上线流程' },
+    { name: 'stepper-faka-release-flow', desc: '发卡二期发布流程 — 5 steps' },
     { name: 'stepper-i18n-demo-flow', desc: 'i18n Plugin 演示流程 — 4 steps' },
     { name: 'stepper-onboarding', desc: 'User Onboarding Flow — 4 steps' },
-    { name: 'stepper-vt-wallet-meeting-flow', desc: 'VT 钱包会议流程' },
-    { name: 'stepper-xfunds-meeting-flow', desc: 'X-funds 会议流程' },
+    { name: 'stepper-vt-wallet-meeting-flow', desc: 'VT 钱包跟随 — 会议流程 — 5 steps' },
+    { name: 'stepper-xfunds-meeting-flow', desc: 'X-funds 资金中台 — 会议流程 — 5 steps' },
   ]},
   { key: 'cfg-flowchart', label: 'Config — Flowchart', color: '#f783ac', items: [
     { name: 'flowchart-i18n-export-import-loop', desc: '导出→导入闭环 Demo — 9 nodes, 8 edges' },
@@ -365,13 +374,7 @@ const layoutTestGroups = [
   ]},
   { key: 'cfg-barchart', label: 'Config — Barchart', color: '#ffa94d', items: [
     { name: 'barchart-api-response', desc: 'Wallet SDK — API Response Time' },
-    { name: 'barchart-api-response-formal', desc: 'Wallet SDK — API Response Time (formal)' },
-  ]},
-  { key: 'cfg-timeline', label: 'Config — Timeline', color: '#63e6be', items: [
-    { name: 'timeline-sdk-init-phases', desc: 'Wallet SDK Initialization Phases — 5 phases' },
-  ]},
-  { key: 'cfg-milestone', label: 'Config — Milestone', color: '#a9e34b', items: [
-    { name: 'milestone-xfund-progress', desc: '里程碑推进进度 — 5 items' },
+    { name: 'barchart-api-response-formal', desc: 'Wallet SDK — API Response Time' },
   ]},
   { key: 'cfg-table', label: 'Config — Table', color: '#e599f7', items: [
     { name: 'table-tech-comparison', desc: '技术方案对比' },
@@ -406,10 +409,10 @@ const fileTags = {
   'flowchart-i18n-export-import-loop': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':42},
   'flowchart-wallet-deposit-flow': {'complexity':'medium','style':'sketch','theme':'light','lang':'english','elements':49},
   'gantt-app-launch': {'complexity':'medium','style':'sketch','theme':'light','lang':'english','elements':57},
-  'gantt-complex-example': {'complexity':'complex','style':'sketch','theme':'dark','lang':'english','elements':152},
-  'gantt-complex-example-light': {'complexity':'complex','style':'sketch','theme':'light','lang':'english','elements':152},
+  'gantt-complex-example': {'complexity':'complex','style':'sketch','theme':'dark','lang':'english','elements':151},
+  'gantt-complex-example-light': {'complexity':'complex','style':'sketch','theme':'light','lang':'english','elements':151},
   'gantt-data-pipeline': {'complexity':'medium','style':'sketch','theme':'light','lang':'english','elements':59},
-  'gantt-dependency-demo': {'complexity':'medium','style':'sketch','theme':'light','lang':'english','elements':50},
+  'gantt-dependency-demo': {'complexity':'medium','style':'sketch','theme':'light','lang':'english','elements':45},
   'gantt-frontend-redesign': {'complexity':'medium','style':'sketch','theme':'light','lang':'english','elements':42},
   'gantt-meeting-gantt': {'complexity':'medium','style':'formal','theme':'light','lang':'chinese','elements':47},
   'gantt-meeting-schedule': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':48},
@@ -436,8 +439,8 @@ const fileTags = {
   'gantt-theme-vivid': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':57},
   'gantt-wallet-sdk': {'complexity':'medium','style':'sketch','theme':'light','lang':'english','elements':63},
   'gantt-wallet-sdk-dark': {'complexity':'medium','style':'sketch','theme':'dark','lang':'english','elements':63},
-  'gantt-xfund-complex': {'complexity':'complex','style':'sketch','theme':'light','lang':'chinese','elements':200},
-  'gantt-xfund-schedule': {'complexity':'complex','style':'sketch','theme':'light','lang':'chinese','elements':201},
+  'gantt-xfund-complex': {'complexity':'complex','style':'sketch','theme':'light','lang':'chinese','elements':186},
+  'gantt-xfund-schedule': {'complexity':'complex','style':'sketch','theme':'light','lang':'chinese','elements':180},
   'layered-wallet-sdk-arch': {'complexity':'medium','style':'sketch','theme':'light','lang':'english','elements':50},
   'matrix-i18n-vs-ally': {'complexity':'simple','style':'sketch','theme':'light','lang':'english','elements':23},
   'matrix-swot': {'complexity':'simple','style':'sketch','theme':'light','lang':'chinese','elements':23},
@@ -451,8 +454,11 @@ const fileTags = {
   'mindmap-wallet-sdk-modules': {'complexity':'medium','style':'sketch','theme':'light','lang':'english','elements':51},
   'mindmap-xfunds-v2': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':63},
   'profile-project-overview': {'complexity':'medium','style':'sketch','theme':'light','lang':'chinese','elements':53},
+  'stepper-faka-release-flow': {'complexity':'simple','style':'sketch','theme':'light','lang':'chinese','elements':35},
   'stepper-i18n-demo-flow': {'complexity':'simple','style':'sketch','theme':'light','lang':'chinese','elements':29},
   'stepper-onboarding': {'complexity':'simple','style':'sketch','theme':'light','lang':'english','elements':29},
+  'stepper-vt-wallet-meeting-flow': {'complexity':'simple','style':'sketch','theme':'light','lang':'chinese','elements':35},
+  'stepper-xfunds-meeting-flow': {'complexity':'simple','style':'sketch','theme':'light','lang':'chinese','elements':35},
   'table-tech-comparison': {'complexity':'simple','style':'sketch','theme':'light','lang':'chinese','elements':38},
   'timeline-sdk-init-phases': {'complexity':'simple','style':'sketch','theme':'light','lang':'english','elements':22},
 };
@@ -509,8 +515,11 @@ const verifyFiles = [
   'mindmap-wallet-sdk-modules',
   'mindmap-xfunds-v2',
   'profile-project-overview',
+  'stepper-faka-release-flow',
   'stepper-i18n-demo-flow',
   'stepper-onboarding',
+  'stepper-vt-wallet-meeting-flow',
+  'stepper-xfunds-meeting-flow',
   'table-tech-comparison',
   'timeline-sdk-init-phases',
 ];
@@ -571,10 +580,25 @@ function zoomTo(absolute, direction) {
   updateTransform();
 }
 
-function openLightbox(index) {
+function openLightbox(nameOrIndex) {
+  let name, index;
+  if (typeof nameOrIndex === 'string') {
+    name = nameOrIndex;
+    index = visibleFiles.indexOf(name);
+    if (index < 0) index = 0;
+  } else {
+    index = nameOrIndex;
+    name = visibleFiles[index];
+  }
   currentIndex = index;
-  const name = visibleFiles[index];
-  document.getElementById('lightboxImg').src = getPngPath(name);
+  const img = document.getElementById('lightboxImg');
+  const loading = document.getElementById('lightboxLoading');
+  // Hide old image immediately, show loading
+  img.style.opacity = '0';
+  loading.classList.add('show');
+  img.onload = () => { img.style.opacity = '1'; loading.classList.remove('show'); };
+  img.onerror = () => { img.style.opacity = '0.15'; loading.classList.remove('show'); };
+  img.src = getPngPath(name);
   document.getElementById('lightboxName').textContent = name;
   document.getElementById('lightboxCounter').textContent = `${index + 1} / ${visibleFiles.length}`;
   document.getElementById('lightbox').classList.add('open');
@@ -727,7 +751,7 @@ function buildCard(name, idx, desc) {
   card.className = 'card';
   card.dataset.type = type;
   card.style.animationDelay = `${idx * 0.03}s`;
-  card.onclick = () => openLightbox(idx);
+  card.onclick = () => openLightbox(name);
 
   const atomTags = meta ? meta.atoms.map(a => `<span class="tag atom">${a}</span>`).join('') : '';
   const compTags = meta ? meta.components.map(c => `<span class="tag comp">${c}</span>`).join('') : '';

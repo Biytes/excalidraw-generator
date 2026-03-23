@@ -46,7 +46,8 @@ const GENERATORS = {
 // ─── 参数解析 ───
 const args = process.argv.slice(2);
 const FLAG_QUICK = args.includes('--quick');
-const FLAG_RENDER = args.includes('--render');
+const FLAG_RENDER = args.includes('--render') || args.includes('--force-render');
+const FLAG_FORCE_RENDER = args.includes('--force-render');
 const FLAG_SYNC = args.includes('--sync-gallery');
 const typeIdx = args.indexOf('--type');
 const FILTER_TYPE = typeIdx >= 0 ? args[typeIdx + 1] : null;
@@ -159,13 +160,16 @@ function verifyOne(entry) {
 
 // ─── 渲染缺失 PNG ───
 function renderMissing(results) {
-  const missing = results.filter(r => r.status === 'pass' && !r.hasPng);
-  if (!missing.length) {
+  const toRender = FLAG_FORCE_RENDER
+    ? results.filter(r => r.status === 'pass')
+    : results.filter(r => r.status === 'pass' && !r.hasPng);
+  if (!toRender.length) {
     console.log('\n  All PNGs present');
     return;
   }
-  console.log(`\n  Rendering ${missing.length} missing PNGs...`);
-  for (const r of missing) {
+  const label = FLAG_FORCE_RENDER ? 'Re-rendering' : 'Rendering';
+  console.log(`\n  ${label} ${toRender.length} PNGs...`);
+  for (const r of toRender) {
     const input = path.join(OUTPUT_EXCALIDRAW, `${r.outName}.excalidraw`);
     const output = path.join(OUTPUT_PNG, `${r.outName}.png`);
     try {

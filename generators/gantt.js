@@ -564,9 +564,9 @@ function renderLegend(ctx, config) {
       }
     }
   }
-  // 与标题顶部平齐，左侧与 group label 对齐
+  // 与标题顶部平齐，左侧与数据区（canvasLeft）对齐
   const itemH = 20;
-  const legendX = 10;
+  const legendX = ctx.canvasLeft;
   const legendY = ctx.titleY || 20;
   legendItems.forEach((item, i) => {
     const c = getColor(item.color);
@@ -609,10 +609,10 @@ function renderDependencies(ctx, config) {
       const midX = dx * 0.5;
       pts = [[0, 0], [midX, 0], [midX, dy], [dx, dy]];
     } else {
-      // 反向或紧凑：目标在左侧或紧挨 — 绕行（5 段）
-      const dropY = Math.max(from.barH, to.barH) / 2 + 15;
-      const goDown = dy > 0 ? dropY : -dropY;
-      pts = [[0, 0], [15, 0], [15, goDown], [dx - 15, goDown], [dx - 15, dy], [dx, dy]];
+      // 重叠/反向：目标 start 在源 end 之前 — 4 点 S-bend
+      // 路径：源右端 → 垂直到行间中点 → 水平到目标 x → 垂直到目标
+      const halfDy = dy / 2;
+      pts = [[0, 0], [0, halfDy], [dx, halfDy], [dx, dy]];
     }
 
     const color = dep.color ? getColor(dep.color).stroke : depColor;
