@@ -767,10 +767,14 @@ Guard: All synced
 - [x] 组件化：App / Sidebar / ImageSection（收起展开）/ Lightbox（zoom/pan）
 - [x] lightbox 修复：name-based 查找 + 加载过渡（不再显示上一张残影）
 
+### 最近变更
+- [2026-03-26] gantt.js 虚线 z-order 修复：separators/columnLines/weeklyGrid 改 unshift 放底层 + legend 定位改用 phaseBottomY (`b481138`)
+
 ### 待办（不紧急）
 - [ ] `gallery/package-lock.json` commit 或 gitignore
 - [ ] `/verify-visual` skill 实测完整流程（agent-browser 逐张检查）
 - [ ] `dependency-demo.json` dependencies 已清空，需要展示箭头时加回来
+- [ ] output/ 目录纳入 git 管理（当前 .gitignore 排除，渲染输出不可恢复）
 
 ### 关键文件
 - `lib/elements.js` — normalizeBoundText + BOUND_TEXT_PADDING
