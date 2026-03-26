@@ -130,3 +130,23 @@ text.height 必须 = `fontSize × lineHeight`（默认 1.25），不是 `fontSiz
 - 问题：`renderEdge(e, result.positioned)` → undefined
 - 原因：`layout()` 返回 `{ nodes: Object.values(positioned), edges, ... }`，positioned 是内部变量不导出
 - 修复：从 `result.nodes` 构建 nodeMap：`result.nodes.forEach(n => { nodeMap[n.id] = n })`
+
+**[2026-03-26] gantt.js 虚线网格渲染在 bar 上层遮挡内容**
+- 问题：separators / columnLines / weeklyGrid 使用 `ctx.elements.push()` 添加元素，虚线渲染在 bar 上层
+- 根因：Excalidraw 按 elements 数组顺序渲染，后 push 的元素在视觉上层
+- 修复：改为 `ctx.elements.unshift()` 让网格线插入数组头部，渲染在最底层
+- 验证：用户截图确认虚线不再穿过 bar 区域
+
+**[2026-03-26] gantt.js renderLegend 与 renderPhases Y 坐标重叠**
+- 问题：renderLegend 在 renderPhases 之前调用，legend 不知道 phase 虚线框的底部位置，两者 Y 坐标撞车
+- 修复：(1) 调换调用顺序让 renderPhases 先执行 (2) renderPhases 末尾记录 `ctx.phaseBottomY` (3) legend 优先用 `phaseBottomY` 定位
+- 位置：`generators/gantt.js`
+
+**[2026-03-26] output/ 目录从未被 git 跟踪，渲染输出不可恢复**
+- 事实：output/ 从第一个 commit（a707d0b）起就在 `.gitignore` 中
+- 影响：所有渲染输出（PNG + .excalidraw）从未进入版本控制，每次 `--force-render` 覆盖旧文件且不可恢复
+- 注意：如需保留某次渲染结果做对比，必须手动备份
+
+## 约束决策
+
+**[2026-03-26] 约束: 虚线网格/分隔线用 unshift 放到 elements 数组头部** — Excalidraw 渲染按 elements 数组顺序决定 z-order，push 到末尾 = 视觉最上层。排除方案：降低 opacity（掩盖问题，bar 上仍有半透明线）、移除虚线（功能损失）。unshift 是唯一从根本解决 z-order 的方式。

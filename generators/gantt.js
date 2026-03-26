@@ -142,6 +142,7 @@ function renderPhases(ctx, config) {
     }));
   });
   ctx.curY += ctx.L.phaseH + ctx.L.phaseGap;
+  ctx.phaseBottomY = ctx.curY;  // 供 legend 定位：phases 下方
 }
 
 function renderColumns(ctx, config) {
@@ -481,7 +482,7 @@ function renderSeparators(ctx, config) {
   indices.forEach(i => {
     const y = ctx.groupBottoms[i];
     if (y === undefined) return;
-    ctx.elements.push(line(`sep_${i}`, x0, y - 4,
+    ctx.elements.unshift(line(`sep_${i}`, x0, y - 4,
       [[0, 0], [w, 0]],
       { stroke: sepColor, strokeWidth: ctx.L.separatorWidth,
         strokeStyle: ctx.L.axisExtend ? 'dashed' : 'solid', roughness: 0 }
@@ -500,7 +501,7 @@ function renderColumnLines(ctx, config) {
   const weekLineColor = isDark() ? '#444' : '#ddd';
   cols.forEach((col, i) => {
     const x = ctx.xOf(col.date);
-    ctx.elements.push(line(`colline_${i}`, x, vlTop,
+    ctx.elements.unshift(line(`colline_${i}`, x, vlTop,
       [[0, 0], [0, bottomY - vlTop + 20]],
       { stroke: colLineColor, strokeWidth: 1, strokeStyle: 'dashed', roughness: 0 }
     ));
@@ -515,7 +516,7 @@ function renderColumnLines(ctx, config) {
       const span = x1 - x0;
       for (let j = 1; j <= 3; j++) {
         const x = x0 + (span * j) / 4;
-        ctx.elements.push(line(`wl${weekIdx}`, x, ctx.axisY,
+        ctx.elements.unshift(line(`wl${weekIdx}`, x, ctx.axisY,
           [[0, 0], [0, bottomY - ctx.axisY]],
           { stroke: weekLineColor, strokeWidth: 1, strokeStyle: 'dashed', roughness: 0, opacity: 60 }
         ));
@@ -564,10 +565,10 @@ function renderLegend(ctx, config) {
       }
     }
   }
-  // 与标题顶部平齐，左侧与数据区（canvasLeft）对齐
+  // 有 phases 时放到 phases 下方（columns 旁），否则与标题顶部平齐
   const itemH = 20;
   const legendX = ctx.canvasLeft;
-  const legendY = ctx.titleY || 20;
+  const legendY = ctx.phaseBottomY || ctx.titleY || 20;
   legendItems.forEach((item, i) => {
     const c = getColor(item.color);
     ctx.elements.push(rect(`leg_r_${i}`, legendX, legendY + i * itemH, 16, 14, {
@@ -703,8 +704,8 @@ function generateGantt(config) {
   const ctx = createCtx(config);
 
   renderTitle(ctx, config);
-  renderLegend(ctx, config);
   renderPhases(ctx, config);
+  renderLegend(ctx, config);
   renderColumns(ctx, config);
   renderAxis(ctx);
   renderGroups(ctx, config);
