@@ -147,6 +147,13 @@ text.height 必须 = `fontSize × lineHeight`（默认 1.25），不是 `fontSiz
 - 影响：所有渲染输出（PNG + .excalidraw）从未进入版本控制，每次 `--force-render` 覆盖旧文件且不可恢复
 - 注意：如需保留某次渲染结果做对比，必须手动备份
 
+**[2026-03-27] CJK 字体回退模拟（opentype.js 离线环境）**
+- 问题：Virgil/Cascadia Code 不含 CJK glyph，opentype.js 返回 .notdef 的极小宽度（4 个中文字只算出 26px，应为 ~80px）
+- 浏览器行为：主字体无 glyph → 回退到 Xiaolai / PingFang / Noto Sans CJK
+- 离线解法：`font.charToGlyph(ch).index === 0` 检测缺失 → CJK 用 `fontSize × 1.0`（全角标准宽度），其他缺失字符用 `fontSize × 0.6`
+- CJK 范围判断：`_isCJKOrFullWidth(code)` 覆盖 U+2E80-9FFF / 假名 / 全角 ASCII / CJK 扩展 B-F
+- 位置：`lib/text-measure.js`
+
 ## 约束决策
 
 **[2026-03-26] 约束: 虚线网格/分隔线用 unshift 放到 elements 数组头部** — Excalidraw 渲染按 elements 数组顺序决定 z-order，push 到末尾 = 视觉最上层。排除方案：降低 opacity（掩盖问题，bar 上仍有半透明线）、移除虚线（功能损失）。unshift 是唯一从根本解决 z-order 的方式。
