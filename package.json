@@ -16,6 +16,10 @@
   "description": "AI-first Excalidraw composition engine — 12 templates, 21 color themes, MCP server",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.27.1",
+    "opentype.js": "^1.3.4",
     "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "wawoff2": "^2.0.1"
   }
 }
