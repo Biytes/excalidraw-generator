@@ -76,20 +76,21 @@ function generateFlowchart(config) {
     const c = getColor(node.color);
     const nodeId = node.id;
     const textId = `${nodeId}_t`;
-    const textLines = (node.text || '').split('\n').length;
+    const nodeLabel = node.label || node.text || '';
+    const textLines = nodeLabel.split('\n').length;
     const textH = textLines * 17;
 
     const nodeBg = c.fill || c.bg;
     const nodeTextColor = contrastText(nodeBg, c.stroke);
     if (pos.type === 'diamond') {
       elements.push(diamond(nodeId, pos.x, pos.y, pos.w, pos.h, { stroke: c.stroke, bg: nodeBg, textId }));
-      elements.push(text(textId, pos.x + pos.w / 2 - 60, pos.y + pos.h / 2 - textH / 2, 120, textH, node.text, {
+      elements.push(text(textId, pos.x + pos.w / 2 - 60, pos.y + pos.h / 2 - textH / 2, 120, textH, nodeLabel, {
         fontSize: node.fontSize || 14, color: nodeTextColor, containerId: nodeId,
         textAlign: 'center', verticalAlign: 'middle',
       }));
     } else {
       elements.push(rect(nodeId, pos.x, pos.y, pos.w, pos.h, { stroke: c.stroke, bg: nodeBg, textId }));
-      elements.push(text(textId, pos.x + 15, pos.y + pos.h / 2 - textH / 2, pos.w - 30, textH, node.text, {
+      elements.push(text(textId, pos.x + 15, pos.y + pos.h / 2 - textH / 2, pos.w - 30, textH, nodeLabel, {
         fontSize: node.fontSize || 14, color: nodeTextColor, containerId: nodeId,
         textAlign: 'center', verticalAlign: 'middle',
       }));
