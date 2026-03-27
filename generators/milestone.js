@@ -141,7 +141,7 @@ function generateMilestone(config) {
     if (item.date) {
       const dateId = `date_${i}`;
       const dateFontSize = 11;
-      const dateW = estimateTextWidth(item.date, dateFontSize) + 10;
+      const dateW = estimateTextWidth(item.date, dateFontSize, 3) + 10;
       let dateY;
       if (isTop) {
         dateY = L.axisY + L.dateOffsetY;

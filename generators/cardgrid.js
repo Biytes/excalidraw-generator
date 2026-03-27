@@ -103,7 +103,7 @@ function generateCardgrid(config) {
 
       // Title
       if (card.title) {
-        const titleW = estimateTextWidth(card.title, L.titleFontSize);
+        const titleW = estimateTextWidth(card.title, L.titleFontSize, 1);
         elements.push(text(`${cid}_title`, hx, hy + 2, titleW + 5, 22, card.title, {
           fontSize: L.titleFontSize, fontFamily: 1, color: c.stroke, textAlign: 'left',
         }));

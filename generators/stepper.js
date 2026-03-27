@@ -109,7 +109,7 @@ function generateStepper(config) {
     // ─── Step title ───
     let curY = L.circleY + r + L.titleGap;
     if (step.title) {
-      const titleW = estimateTextWidth(step.title, L.titleFontSize);
+      const titleW = estimateTextWidth(step.title, L.titleFontSize, 1);
       elements.push(text(`stitle_${i}`, cx - titleW / 2 - 5, curY, titleW + 10, 24, step.title, {
         fontSize: L.titleFontSize, fontFamily: 1,
         color: isGrey ? themeColor('muted') : themeColor('title'),

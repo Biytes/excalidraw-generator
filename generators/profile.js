@@ -115,7 +115,7 @@ function generateProfile(config) {
         // Icon
         const icon = step.icon || String(i + 1);
         const iconFs = icon.length > 1 ? 11 : 15;
-        const iconW = estimateTextWidth(icon, iconFs);
+        const iconW = estimateTextWidth(icon, iconFs, 1);
         elements.push(text(`${p}_icon`, cx - iconW / 2, circleY - iconFs * 0.5, iconW + 2, iconFs + 4, icon, {
           fontSize: iconFs, fontFamily: 1, color: c.stroke, textAlign: 'center',
         }));
@@ -123,7 +123,7 @@ function generateProfile(config) {
         // Title below
         let sy = circleY + r + L.stepGap;
         if (step.title) {
-          const tw = estimateTextWidth(step.title, 13);
+          const tw = estimateTextWidth(step.title, 13, 1);
           elements.push(text(`${p}_t`, cx - tw / 2 - 4, sy, tw + 8, 18, step.title, {
             fontSize: 13, fontFamily: 1, color: themeColor('title'), textAlign: 'center',
           }));
@@ -194,7 +194,7 @@ function generateProfile(config) {
             hx += 22;
           }
           if (card.title) {
-            elements.push(text(`${p}_title`, hx, hy, estimateTextWidth(card.title, 14) + 5, 20, card.title, {
+            elements.push(text(`${p}_title`, hx, hy, estimateTextWidth(card.title, 14, 1) + 5, 20, card.title, {
               fontSize: 14, fontFamily: 1, color: c.stroke, textAlign: 'left',
             }));
           }

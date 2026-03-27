@@ -107,7 +107,7 @@ function generateMatrix(config) {
   // X-axis labels at left/right ends
   if (hasXAxis) {
     if (config.xAxis.left) {
-      const lw = estimateTextWidth(config.xAxis.left, L.axisLabelFontSize);
+      const lw = estimateTextWidth(config.xAxis.left, L.axisLabelFontSize, 1);
       elements.push(text('xaxis_left', gridX - axisOverhang - lw - 8, centerY - 10, lw + 10, 22, config.xAxis.left, {
         fontSize: L.axisLabelFontSize, fontFamily: 1, color: themeColor('muted'), textAlign: 'right',
       }));
@@ -122,13 +122,13 @@ function generateMatrix(config) {
   // Y-axis labels at top/bottom ends
   if (hasYAxis) {
     if (config.yAxis.top) {
-      const tw = estimateTextWidth(config.yAxis.top, L.axisLabelFontSize);
+      const tw = estimateTextWidth(config.yAxis.top, L.axisLabelFontSize, 1);
       elements.push(text('yaxis_top', centerX - tw / 2, gridY - axisOverhang - 24, tw + 10, 22, config.yAxis.top, {
         fontSize: L.axisLabelFontSize, fontFamily: 1, color: themeColor('muted'), textAlign: 'center',
       }));
     }
     if (config.yAxis.bottom) {
-      const bw = estimateTextWidth(config.yAxis.bottom, L.axisLabelFontSize);
+      const bw = estimateTextWidth(config.yAxis.bottom, L.axisLabelFontSize, 1);
       elements.push(text('yaxis_bottom', centerX - bw / 2, gridY + gridTotalH + axisOverhang + 6, bw + 10, 22, config.yAxis.bottom, {
         fontSize: L.axisLabelFontSize, fontFamily: 1, color: themeColor('muted'), textAlign: 'center',
       }));
@@ -165,7 +165,7 @@ function generateMatrix(config) {
 
     // ─── Title (top-left for left column, top-right for right column) ───
     const titleText = q.title || '';
-    const titleW = estimateTextWidth(titleText, L.titleFontSize);
+    const titleW = estimateTextWidth(titleText, L.titleFontSize, 1);
     const titleX = isRight
       ? cellX + L.cellW - L.cellPad - titleW - 10
       : cellX + L.cellPad;
