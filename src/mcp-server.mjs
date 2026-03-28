@@ -100,13 +100,15 @@ const EXAMPLES = {
   flowchart: {
     title: "审批流程",
     nodes: [
-      { id: "start", type: "diamond", text: "开始" },
-      { id: "review", type: "rect", text: "审核" },
-      { id: "end", type: "diamond", text: "完成" },
+      { id: "start", label: "提交申请", color: "blue" },
+      { id: "check", type: "diamond", label: "审批通过?", color: "orange" },
+      { id: "approve", label: "执行", color: "green" },
+      { id: "reject", label: "驳回修改", color: "red" },
     ],
     edges: [
-      { from: "start", to: "review" },
-      { from: "review", to: "end" },
+      { from: "start", to: "check" },
+      { from: "check", to: "approve", label: "是" },
+      { from: "check", to: "reject", label: "否" },
     ],
   },
   barchart: {
@@ -303,21 +305,45 @@ server.tool(
 );
 
 // ─── Tool: list_generators ───
+const FIELD_HINTS = {
+  gantt: "groups[].tasks[]: name(必填), start/end(YYYY-MM-DD), status(done/active/pending), color | timeRange: [start, end] 数组",
+  flowchart: "nodes[]: id(必填), label(文本), type(rect/diamond), color | edges[]: from/to(node id), label(边标签) | diamond 节点自动分叉（否/no/false 走右侧分支）",
+  timeline: "phases[]: name(必填), color, start/end(可选日期)",
+  barchart: "data[]: label(必填), value(数值), color",
+  mindmap: "root: { text(必填), children[] } 递归结构",
+  layered: "layers[]: name(必填), color, items[{text}]",
+  milestone: "items[]: name(必填), date(显示文本), color",
+  stepper: "steps[]: title(必填), desc(描述), icon(序号), color, status(done/active/pending)",
+  cardgrid: "cards[]: title(必填), bullets[], tag, color | columns: 列数(默认2)",
+  matrix: "xAxis: {left, right}, yAxis: {top, bottom}, quadrants[4]: {title, items[], color}",
+  table: "headers: string[], rows: string[][]",
+  profile: "sections[]: {title, type(stepper/bullets/cardgrid), ...对应type的字段}",
+};
+
 server.tool(
   "list_generators",
-  "列出所有可用的图表类型、适用场景和最小 config 示例",
+  "列出所有可用的图表类型、适用场景、字段说明和最小 config 示例",
   {},
   async () => {
+    const commonOptions = {
+      _note: "以下为所有类型通用的可选字段",
+      style: "sketch(手绘风,默认) | formal(正式)",
+      colorTheme: `可选配色: ${listPalettes().join(", ")}`,
+      subtitle: "副标题(可选)",
+      colors: "blue, green, orange, purple, teal, red, yellow, gray, done, active, pending",
+    };
+
     const list = GENERATOR_TYPES.map(type => ({
       type,
       description: GENERATORS[type].desc,
+      fields: FIELD_HINTS[type],
       example: EXAMPLES[type],
     }));
 
     return {
       content: [{
         type: "text",
-        text: JSON.stringify(list, null, 2),
+        text: JSON.stringify({ commonOptions, generators: list }, null, 2),
       }],
     };
   },

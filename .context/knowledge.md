@@ -154,6 +154,12 @@ text.height 必须 = `fontSize × lineHeight`（默认 1.25），不是 `fontSiz
 - CJK 范围判断：`_isCJKOrFullWidth(code)` 覆盖 U+2E80-9FFF / 假名 / 全角 ASCII / CJK 扩展 B-F
 - 位置：`lib/text-measure.js`
 
+**[2026-03-27] 12 个 generator 的字段命名不一致是 AI 调用的第一个坑**
+- 问题：flowchart 的节点内容字段叫 `node.text`，其他 11 个 generator 全部用 `node.label`。AI 和人类都会自然写 `label` 导致节点文本为空
+- 修复：flowchart.js 加了 `node.label || node.text || ''` fallback
+- 教训：同一系统内语义相同的字段必须用同一个名字。如果不能统一，消费端必须做 fallback
+- 影响：未来新增 generator 必须用 `label`（12 个中 11 个用的名字）
+
 ## 约束决策
 
 **[2026-03-26] 约束: 虚线网格/分隔线用 unshift 放到 elements 数组头部** — Excalidraw 渲染按 elements 数组顺序决定 z-order，push 到末尾 = 视觉最上层。排除方案：降低 opacity（掩盖问题，bar 上仍有半透明线）、移除虚线（功能损失）。unshift 是唯一从根本解决 z-order 的方式。
