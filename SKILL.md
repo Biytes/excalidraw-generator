@@ -1,47 +1,101 @@
-# Excalidraw Composition Engine
+---
+name: excalidraw-generators
+description: |
+  Excalidraw 图表生成引擎 — 12 种模板，说一句话出一张图。
+  USE when: 用户说"画个图"/"架构图"/"甘特图"/"流程图"/"脑图"/"对比图"/"矩阵"
+  DO NOT use when: 数据折线图/饼图/散点图（用 chart-visualization）、飞书内嵌图（用 pretty-mermaid）
+---
 
-原子组件驱动的 Excalidraw 图表工具库。AI 读本文档后可生成任意类型的 .excalidraw 图表并渲染为 PNG。
+# Excalidraw 图表生成引擎
 
-## AI 决策树
+## 决策树
 
 ```
-用户需求
-  ↓
-判断图表类型
-  ├── 匹配 12 种模板？→ 路径 A：写 JSON config → node generators/<type>.js
-  │   省 token，30 行 config 出图。详见 docs/generators.md
-  │
-  ├── 不匹配 / 自定义？→ 路径 B：写 Node 脚本用原子/组件组装
-  │   灵活度最高，能做任意图。详见 docs/atoms.md
-  │
-  └── 不确定用什么图？→ 看概念→图形映射表
-      详见 docs/design.md
-  ↓
-生成 .excalidraw → 渲染 PNG
+用户想画图
+  ├── 排期/甘特/sprint/进度    → gantt
+  ├── 流程/审批/决策树         → flowchart
+  ├── 架构/分层/模块关系       → layered
+  ├── 脑图/知识结构/模块拆解   → mindmap
+  ├── 步骤/流水线/进度条       → stepper
+  ├── 方案对比/卡片展示        → cardgrid
+  ├── SWOT/优先级/2x2 矩阵    → matrix
+  ├── 时间线/阶段             → timeline
+  ├── 里程碑/关键节点          → milestone
+  ├── 数据对比/柱状图          → barchart
+  ├── 表格对比                → table
+  ├── 综合信息图（混排）       → profile
+  ├── 以上都不匹配            → 用原子组装（路径 B，见 docs/atoms.md）
+  └── 不确定画什么图           → 问用户，不猜
 ```
 
-## 选型直觉表
+## 铁律
 
-| 用户说了什么 | 用这个 generator | 为什么 |
-|-------------|-----------------|--------|
-| 排期/甘特/进度/sprint | `gantt` | 时间轴 + 分组任务条，支持今日线、依赖箭头 |
-| 流程/审批/决策树 | `flowchart` | 节点 + 有向边，支持菱形判断、分支、分组 |
-| 架构/分层/模块关系 | `layered` | 多层堆叠 + 层间箭头，支持 sublayer |
-| 时间线/阶段/生命周期 | `timeline` | 水平阶段条 + 注释 |
-| 数据对比/柱状图 | `barchart` | 柱状图 + Y 轴 + 标签 |
-| 模块拆解/知识结构/脑图 | `mindmap` | 树状展开 + 曲线连线 |
-| 里程碑/关键节点 | `milestone` | 时间线上的标记点 |
-| 步骤条/流水线/进度 | `stepper` | 横向步骤 + 图标 + 描述 |
-| 方案对比/卡片展示 | `cardgrid` | 网格卡片 + 标签 + 要点 |
-| SWOT/优先级矩阵/2x2 | `matrix` | 四象限 + 轴标签 |
-| 表格对比 | `table` | 行列表格，支持列宽 |
-| 综合信息图/多板块混排 | `profile` | stepper + cardgrid + bullets 混合 |
+1. **用户不写 JSON** — 用户用自然语言描述需求，AI 自动选模板 + 写 config + 渲染 PNG。用户不需要知道 config 格式。
+2. **默认 sketch 不写 style** — 手绘风格最好看。只有"对外汇报/正式 PPT"才加 `"style": "formal"`。
+3. **必须渲染 PNG** — 只生成 .excalidraw 不算完成，必须渲染成 PNG 并给用户绝对路径。
 
-## Quick Start — 最小 config
+## 所需上下文
 
-每个 generator 的最小可运行 config。存为 `configs/<type>/xxx.json`，然后 `node generators/<type>.js xxx` 即可生成。
+启动前必须知道：
+- **要画什么**（图表类型或用自然语言描述的场景）
+- **数据/内容**（要展示的项目、人员、步骤、对比项等）
 
-### gantt（推荐写法）
+可选但有助于更好的输出：
+- 风格偏好（sketch 默认 / formal）
+- 颜色偏好（可用色：blue green orange red purple teal yellow gray）
+- 主题（light 默认 / dark）
+
+缺失时：根据上下文推断图表类型，数据不足则追问。
+
+## 执行流程
+
+### Phase 1: 选模板
+
+**输入**：用户自然语言需求
+**步骤**：
+1. 根据决策树匹配模板类型
+2. 如果不确定 → 问用户（不猜）
+**输出**：确定的模板类型（12 种之一 或 路径 B 自定义）
+**门控**：
+- 匹配到模板 → Phase 2
+- 用户要折线图/饼图/散点图 → 告知不适合 Excalidraw，建议用 chart-visualization
+- 用户要飞书/GitHub 内嵌 → 建议用 pretty-mermaid
+
+### Phase 2: 写 config + 生成
+
+**输入**：模板类型 + 用户数据
+**步骤**：
+1. 按模板规格写 JSON config（参考下方最小示例）
+2. 存到 `configs/<type>/xxx.json`
+3. 运行：`node /Users/tanjinhai/.claude/skills/excalidraw-generators/generators/<type>.js xxx`
+4. 自动双层校验（入口 + 出口）
+**输出**：`.excalidraw` 文件
+**门控**：
+- 校验通过 → Phase 3
+- 校验报错 → 修 config 再跑（不改 generator 代码）
+- 3 次失败 → 升级（见升级路径）
+
+### Phase 3: 渲染 PNG
+
+**输入**：`.excalidraw` 文件
+**步骤**：
+1. 运行：`cd /Users/tanjinhai/.claude/skills/excalidraw-generators/render && uv run python render_excalidraw.py <file.excalidraw> --output <output.png>`
+2. 或一键：`bash /Users/tanjinhai/.claude/skills/excalidraw-generators/render.sh`
+**输出**：PNG 文件（绝对路径）
+**门控**：
+- PNG 生成成功 → 交付用户
+- 渲染失败 → 检查 Playwright/Chromium 是否可用 → 降级为输出 .excalidraw 让用户在 excalidraw.com 打开
+
+### Phase 4: 交付
+
+**输出给用户**：
+1. PNG 绝对路径（可 cmd+click 打开）
+2. .excalidraw 绝对路径（可编辑源文件）
+3. 一句话说明画了什么
+
+## 最小 config 示例（Top 5 最常用）
+
+### gantt — 排期/甘特图
 ```json
 {
   "title": "Sprint 1",
@@ -53,33 +107,24 @@
   ],
   "groups": [
     {
-      "name": "后端",
-      "color": "blue",
+      "name": "后端", "color": "blue",
       "tasks": [
         { "name": "Auth API", "start": "2026-03-10", "end": "2026-03-20" },
-        { "name": "Payment API", "start": "2026-03-20", "end": "2026-04-03" }
+        { "name": "Payment", "start": "2026-03-20", "end": "2026-04-03" }
       ]
     },
     {
-      "name": "前端",
-      "color": "green",
+      "name": "前端", "color": "green",
       "tasks": [
-        { "name": "UI Shell", "start": "2026-03-15", "end": "2026-03-28" },
-        { "name": "Core Features", "start": "2026-03-28", "end": "2026-04-10" }
+        { "name": "UI Shell", "start": "2026-03-15", "end": "2026-03-28" }
       ]
     }
   ]
 }
 ```
+要点：日期 YYYY-MM-DD | color 写在 group | 不写 style | 重叠任务自动拆行
 
-**gantt 关键点（LLM 必读）**：
-- **不写 style** — 默认 sketch 最好看，只有对外汇报才用 formal
-- **today 可选** — 图是静态的，只在需要标记当前进度时才加
-- **建议写 timeRange + months** — 否则时间轴自动推断效果差
-- **color 写在 group 上** — 自动继承给该组所有 task
-- **时间重叠的 task 会自动拆行** — 不需要手动指定 row
-
-### flowchart（最小 3 节点 2 边）
+### flowchart — 流程/决策树
 ```json
 {
   "title": "审批流程",
@@ -90,36 +135,25 @@
   ],
   "edges": [
     { "from": "start", "to": "review" },
-    { "from": "review", "to": "end" }
+    { "from": "review", "to": "end", "label": "通过" }
   ]
 }
 ```
+要点：每个 node 必须有唯一 id | edge 的 from/to 引用 node id | diamond=判断 rect=操作
 
-### barchart
+### layered — 架构/分层图
 ```json
 {
-  "title": "Q1 数据",
-  "data": [
-    { "label": "模块 A", "value": 120 },
-    { "label": "模块 B", "value": 340 },
-    { "label": "模块 C", "value": 200 }
+  "title": "系统架构",
+  "layers": [
+    { "name": "UI", "color": "blue", "items": [{ "text": "H5" }, { "text": "Web" }] },
+    { "name": "SDK", "color": "green", "items": [{ "text": "核心" }, { "text": "适配" }] },
+    { "name": "API", "color": "orange", "items": [{ "text": "REST" }, { "text": "gRPC" }] }
   ]
 }
 ```
 
-### timeline
-```json
-{
-  "title": "项目阶段",
-  "phases": [
-    { "name": "调研", "color": "blue" },
-    { "name": "开发", "color": "orange" },
-    { "name": "上线", "color": "green" }
-  ]
-}
-```
-
-### mindmap
+### mindmap — 脑图/知识结构
 ```json
 {
   "title": "技术栈",
@@ -132,56 +166,9 @@
   }
 }
 ```
+要点：root 必须是对象不是字符串 | 支持无限层嵌套
 
-### layered
-```json
-{
-  "title": "系统架构",
-  "layers": [
-    { "name": "UI", "color": "blue", "items": [{ "text": "H5" }, { "text": "Web" }] },
-    { "name": "SDK", "color": "green", "items": [{ "text": "核心" }, { "text": "适配" }] },
-    { "name": "API", "color": "orange", "items": [{ "text": "REST" }, { "text": "gRPC" }] }
-  ]
-}
-```
-
-### milestone
-```json
-{
-  "title": "里程碑",
-  "items": [
-    { "name": "Kickoff", "date": "3.1", "color": "blue" },
-    { "name": "内测", "date": "4.15", "color": "orange" },
-    { "name": "正式上线", "date": "5.1", "color": "green" }
-  ]
-}
-```
-
-### stepper
-```json
-{
-  "title": "注册流程",
-  "steps": [
-    { "icon": "1", "title": "注册", "color": "blue", "desc": "手机号注册" },
-    { "icon": "2", "title": "验证", "color": "orange", "desc": "实名认证" },
-    { "icon": "3", "title": "完成", "color": "green", "desc": "开始使用" }
-  ]
-}
-```
-
-### cardgrid
-```json
-{
-  "title": "方案对比",
-  "columns": 2,
-  "cards": [
-    { "title": "方案 A", "color": "blue", "bullets": ["优点 1", "优点 2"] },
-    { "title": "方案 B", "color": "green", "bullets": ["优点 1", "优点 2"] }
-  ]
-}
-```
-
-### matrix
+### matrix — SWOT/优先级矩阵
 ```json
 {
   "title": "优先级矩阵",
@@ -195,235 +182,99 @@
   ]
 }
 ```
+要点：必须 4 个 quadrants
 
-### table
-```json
-{
-  "title": "方案对比",
-  "headers": ["维度", "方案 A", "方案 B"],
-  "rows": [
-    ["成本", "高", "低"],
-    ["时间", "8 周", "4 周"],
-    ["风险", "中", "低"]
-  ]
-}
-```
+其余 7 种模板的 config：见 [docs/generators.md](/Users/tanjinhai/.claude/skills/excalidraw-generators/docs/generators.md)
 
-### profile
-```json
-{
-  "title": "项目概览",
-  "sections": [
-    {
-      "title": "阶段", "type": "stepper",
-      "steps": [
-        { "icon": "1", "title": "调研", "color": "green" },
-        { "icon": "2", "title": "开发", "color": "orange" }
-      ]
-    },
-    {
-      "title": "风险", "type": "bullets",
-      "items": ["风险点 A", "风险点 B"]
-    }
-  ]
-}
-```
+## 反例库（AI 易犯错误）
 
-## 常见错误（LLM 易犯）
-
-| 错误 | 正确写法 | 校验规则 |
+| 错误 | 正确做法 | 校验规则 |
 |------|---------|---------|
-| gantt 日期写 `"3/20"` | `"2026-03-20"`（YYYY-MM-DD） | DATE_RE |
-| flowchart edge 引用不存在的 id | `from`/`to` 必须在 `nodes[].id` 中存在 | id 引用检查 |
-| flowchart node 没有 `id` | 每个 node 必须有唯一 `id` | required + unique |
-| barchart value 写字符串 `"120"` | `120`（number 类型） | type check |
-| color 拼错 `"bule"` | `"blue"`（会建议纠正） | fuzzy match |
-| style 写 `"hand"` | `"sketch"` 或 `"formal"` | enum check |
-| 不需要写 style 却写了 formal | **不写 style**（默认 sketch，更好看） | 只有正式汇报/PPT 才用 formal |
-| matrix 只给 3 个象限 | 必须 4 个 `quadrants` | length check |
-| table rows 列数不一致 | 每行列数 = headers 列数 | column count |
-| mindmap root 直接给字符串 | `"root": { "text": "..." }` 必须是对象 | type check |
-| profile section type 拼错 | `"stepper"` / `"cardgrid"` / `"bullets"` | enum check |
+| 日期写 `"3/20"` | `"2026-03-20"` YYYY-MM-DD | DATE_RE |
+| flowchart edge 引用不存在的 id | from/to 必须在 nodes[].id 中 | id 引用检查 |
+| barchart value 写字符串 `"120"` | `120`（number） | type check |
+| color 拼错 `"bule"` | `"blue"` | fuzzy match 会建议纠正 |
+| 不需要写 style 却写了 formal | **不写 style**（默认 sketch 最好看） | 铁律 2 |
+| mindmap root 给字符串 | `"root": { "text": "..." }` 必须对象 | type check |
+| matrix 只给 3 个象限 | 必须 4 个 quadrants | length check |
+| 只生成 .excalidraw 不渲染 PNG | 必须渲染 PNG + 给绝对路径 | 铁律 3 |
+| 用户要折线图却用 barchart | 告知不适合，推荐 chart-visualization | 决策树 |
 
-## 验证协议
+## 不适合 Excalidraw 的图表
 
-每次生成都会自动执行两层校验（集成在 `lib/cli.js` 的 `runGenerator` 中）：
-
-1. **入口校验**（`lib/validate.js`）：config 字段合法性 → 不合法直接拒绝，报错定位到具体字段
-2. **出口校验**（`lib/validate-output.js`）：
-   - **Fidelity**：config 说了什么 → 输出有没有（文本匹配、元素数量）
-   - **Quality**：NaN/零尺寸/节点重叠/文字溢出/越界（Purchase 美学指标）
-
-校验 error → 阻断输出。校验 warning → 输出但报告。
-
-**如果看到校验错误**：先修 config（字段名、类型、值域），不要改 generator 代码。
-
-## 路径 A：12 种模板生成器
-
-| 类型 | 适用场景 | config 行数 |
-|------|---------|-------------|
-| `gantt` | 项目排期、sprint 规划 | ~30 |
-| `timeline` | 阶段条、生命周期 | ~15 |
-| `flowchart` | 业务流程、决策树 | ~25 |
-| `layered` | 系统架构、模块分层 | ~30 |
-| `barchart` | 数据对比、统计 | ~15 |
-| `mindmap` | 模块拆解、知识结构 | ~20 |
-| `milestone` | 里程碑、关键节点 | ~15 |
-| `stepper` | 步骤条、进度展示 | ~20 |
-| `cardgrid` | 卡片网格、方案对比 | ~20 |
-| `matrix` | 2x2 矩阵、SWOT | ~15 |
-| `table` | 对比表格 | ~15 |
-| `profile` | 复合信息图（混排 stepper+card+bullets） | ~30 |
-
-完整 config 规格：[docs/generators.md](docs/generators.md)
-
-### 不适合 Excalidraw 的图表
-
-| 类型 | 替代方案 |
+| 需求 | 推荐工具 |
 |------|---------|
+| 折线图/趋势图 | chart-visualization 或 Mermaid xychart |
+| 散点图 | chart-visualization / ECharts |
+| 饼图 | chart-visualization |
 | 词云 | Vega |
-| 折线图 | Mermaid xychart |
-| 散点图 | ECharts |
-| 饼图 | 堆叠柱状图 |
+| 飞书/GitHub 内嵌 | pretty-mermaid（Mermaid 原生支持） |
 
-## 路径 B：原子组装
+## 示例：从自然语言到图
 
-9 个原子 + 17 个组件，可自由组装任意图表。
+**用户说**："画个 wallet SDK 迁移的甘特图，4 个人并行，时间 2 周"
 
-### 原子（lib/elements.js）
+**AI 执行**：
+1. 决策树 → gantt
+2. 写 config：4 个 group（每人一组），时间范围 2 周，今日线标注
+3. `node generators/gantt.js wallet-migration`
+4. 渲染 PNG
+5. 交付：
+   - PNG：`/Users/tanjinhai/.claude/skills/excalidraw-generators/output/png/gantt-wallet-migration.png`
+   - 源文件：`/Users/tanjinhai/.claude/skills/excalidraw-generators/output/excalidraw/gantt-wallet-migration.excalidraw`
 
-| 原子 | 签名 | 用途 |
-|------|------|------|
-| `text` | `(id, x, y, w, h, str, o)` | 文本 |
-| `rect` | `(id, x, y, w, h, o)` | 矩形 |
-| `diamond` | `(id, x, y, w, h, o)` | 菱形 |
-| `line` | `(id, x, y, pts, o)` | 线段/折线/多边形 |
-| `arrow` | `(id, x, y, pts, o)` | 箭头 |
-| `ellipse` | `(id, x, y, w, h, o)` | 椭圆/圆 |
-| `pill` | `(id, x, y, w, h, o)` | 胶囊形 |
-| `hexagon` | `(id, x, y, w, h, o)` | 六边形 |
-| `parallelogram` | `(id, x, y, w, h, o)` | 平行四边形 |
+## 高级功能参考
 
-### 组件（lib/components.js）
+详细文档按需查阅，不用全读：
 
-| 组件 | 用途 |
-|------|------|
-| `titleBlock` | 居中标题 + 副标题 |
-| `tagBadge` | 彩色标签 |
-| `card` | 卡片（图标+标题+标签+要点） |
-| `legend` | 图例行 |
-| `sectionHeader` | 段落标题 + 装饰线 |
-| `labeledArrow` | 带标签箭头 |
-| `titledBox` | 带标题栏容器 |
-| `highlightGroup` | 高亮框 |
-| `stepCircle` | 步骤圆圈 |
-| `cylinder` | 数据库圆柱 |
-| `cloud` | 云朵形状 |
-| `elbowConnector` | 直角折线连接 |
-| `curvedArrow` | S 形曲线箭头 |
-| `dashedBoundary` | 虚线分组框 |
-| `nodeGroup` | 标题+虚线框分组 |
-| `statusBadge` | 状态徽章 |
-| `imagePlaceholder` | 图片占位框 |
-
-完整 API + 组装示例：[docs/atoms.md](docs/atoms.md)
-
-## 设计思维
-
-概念→图形映射、视觉模式、设计原则：[docs/design.md](docs/design.md)
-
-## Layout Config 编写
-
-声明式布局引擎的 config 编写规范、路径分析、反模式：[docs/layout-config-guide.md](docs/layout-config-guide.md)
-
-## 功能清单 & 验证矩阵
-
-| 文档 | 覆盖 |
-|------|------|
-| [docs/flowchart-capabilities.md](docs/flowchart-capabilities.md) | flowchart 引擎（拓扑/路由/节点/边/分组） |
-| [docs/gantt-capabilities.md](docs/gantt-capabilities.md) | gantt 甘特图（时间轴/任务条/阶段/分组） |
-| [docs/generator-capabilities.md](docs/generator-capabilities.md) | 其余 10 个 generator 总览 |
+| 文档 | 内容 | 什么时候看 |
+|------|------|-----------|
+| [docs/generators.md](/Users/tanjinhai/.claude/skills/excalidraw-generators/docs/generators.md) | 12 种模板完整 config 规格 | 写 config 时查字段 |
+| [docs/atoms.md](/Users/tanjinhai/.claude/skills/excalidraw-generators/docs/atoms.md) | 9 原子 + 17 组件 API | 自定义图表（路径 B）|
+| [docs/design.md](/Users/tanjinhai/.claude/skills/excalidraw-generators/docs/design.md) | 概念→图形映射、视觉模式 | 不确定该用什么图时 |
+| [docs/layout-config-guide.md](/Users/tanjinhai/.claude/skills/excalidraw-generators/docs/layout-config-guide.md) | 声明式布局引擎 | 微调间距/大小 |
 
 ## 全局选项
 
-### 风格（style）
+| 选项 | 值 | 说明 |
+|------|------|------|
+| style | `"sketch"`（默认）/ `"formal"` | **不写 = sketch，绝大多数场景用默认** |
+| theme | `"light"`（默认）/ `"dark"` | 颜色自动适配 |
+| color | blue/green/orange/red/purple/teal/yellow/gray | 通用色板 |
+| layout | `{ ... }` | 覆盖默认布局参数（高级） |
 
-| style | 效果 | 适合 |
-|-------|------|------|
-| `"sketch"`（默认，推荐） | 手绘线条、等宽字体、圆角 | 日常沟通、周会、内部文档。**不写 style 就是 sketch，绝大多数场景用默认即可** |
-| `"formal"` | 直线、无衬线字体、直角 | 仅用于：对外汇报、正式 PPT、打印 |
+## 设计评审铁律
 
-### 主题（theme）
+影响模板视觉的变更必须走评审：
+1. 生成 2-3 个版本 → 渲染 PNG
+2. 让用户看并说"这个可以"
+3. 确认后才改 generator 代码
 
-`"light"`（默认）或 `"dark"`，颜色自动适配。
+**不允许**：只出一版就问行不行 | 跳过评审直接改代码
 
-### 颜色
+## 质量检查清单
 
-`blue` `green` `orange` `red` `purple` `teal` `yellow` `gray` `done` `active` `pending`
+产出 excalidraw 图后逐项自验：
+- [ ] 图表类型匹配用户意图
+- [ ] 标题和标签文字无截断、无重叠
+- [ ] 颜色主题一致（不混用多套色）
+- [ ] PNG 已渲染成功（不只有 .excalidraw JSON）
+- [ ] 给用户的路径是绝对路径（cmd+click 可打开）
+- [ ] 飞书场景：PNG 可直接上传
 
-每个颜色有 `{ stroke, bg, bgLight, text }` 四值，通过 `getColor(name)` 获取。
+## 升级路径
 
-### 布局覆盖
+| 卡住场景 | 处理 |
+|---------|------|
+| config 校验报错 | 修 config（字段名/类型/值域），不改 generator 代码 |
+| 3 次校验失败 | 读完整 config 规格 docs/generators.md，对照字段逐个修 |
+| render 失败 | 检查 `uv` 和 Playwright 是否可用：`cd render && uv run python render_excalidraw.py --help` |
+| 模板不匹配需求 | 切到路径 B 原子组装（docs/atoms.md），或降级用 pretty-mermaid |
+| Chromium 不可用 | 输出 .excalidraw 文件，让用户在 excalidraw.com 手动打开 |
 
-所有 generator 支持 `"layout": { ... }` 覆盖默认参数。
+## 可组合性
 
-## 设计评审流程（铁律）
-
-**任何影响模板输出的视觉变更，必须走评审流程：**
-
-1. **原型** — 生成 2-3 个版本 → 输出到 `output/excalidraw/` → 渲染 PNG 到 `output/png-drafts/`
-2. **展示** — 更新 gallery.html 的 "Pending Review" 区 → 告知用户可看
-3. **评审** — 用户在 Gallery 中浏览对比 → 明确说"这个可以"才进下一步
-4. **定稿** — 确认版本 → 更新 generator 代码 → 清理废弃版本 → 更新正式产物
-
-**不允许**：生成后直接改 generator 代码（跳过评审）、只出一版就问行不行。
-
-**变更追踪（铁律）**：代码改动后 re-render 时，必须明确列出哪些图片发生了变化（文件名 + 变化原因）。不允许"全部重新渲染但不告诉用户哪些变了"。
-
-完整 SOP：`~/.claude/memory/sops/excalidraw-design-review.md`
-
-## 使用方式
-
-```bash
-SKILL_DIR=~/.claude/skills/excalidraw-generators
-
-# 路径 A：模板生成
-node $SKILL_DIR/generators/gantt.js wallet-sdk       # 指定 config
-node $SKILL_DIR/generators/barchart.js               # 某类型全部
-
-# 路径 B：原子组装（AI 写脚本）
-node my-custom-diagram.js                            # 自定义脚本
-
-# 渲染 PNG
-cd $SKILL_DIR/render && uv run python render_excalidraw.py <file.excalidraw>
-
-# 一键全部
-bash $SKILL_DIR/render.sh
-```
-
-## 目录结构
-
-```
-excalidraw-generators/
-├── SKILL.md                ← 你正在读的文件
-├── docs/
-│   ├── generators.md       ← 12 种模板 config 详细规格
-│   ├── atoms.md            ← 原子 + 组件 API 参考
-│   ├── design.md           ← 设计思维 + 视觉模式
-│   └── layout-config-guide.md ← 声明式布局 config 编写指南
-├── lib/
-│   ├── elements.js         ← 原子层（9 原子 + 5 工具函数）
-│   ├── components.js       ← 组件层（17 组件）
-│   ├── organic.js          ← 自然化引擎
-│   └── cli.js              ← CLI 模板
-├── generators/             ← 12 个模板生成器
-├── configs/                ← JSON 配置
-├── scripts/                ← 资产管理（catalog, to-library, verify-asset）
-├── render/                 ← Playwright 渲染器
-├── references/             ← 遗留参考文件（已被原子层替代）
-├── assets/                 ← 资产目录
-├── output/
-│   ├── excalidraw/         ← .excalidraw 产物
-│   └── png/                ← PNG 产物
-└── render.sh               ← 一键生成 + 渲染
-```
+- 输入格式：自然语言 或 JSON config
+- 输出格式：.excalidraw 文件 + PNG 文件 + 绝对路径
+- 可被调用方：team-build / quality-inspector / 人工
+- 依赖：Node.js, Python (uv), Playwright
