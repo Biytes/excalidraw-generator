@@ -242,10 +242,14 @@ ${filesCode},
   // 只输出有 config 的 type
   const activeTypes = TYPE_ORDER.filter(t => passed.some(r => r.type === t));
 
+  // 分离 test-round 条目
+  const testRoundItems = passed.filter(r => r.name.startsWith('test-round-'));
+  const normalPassed = passed.filter(r => !r.name.startsWith('test-round-'));
+
   const configGroupsCode = activeTypes.map(type => {
     const color = TYPE_COLORS[type] || '#888';
     const label = `Config — ${type.charAt(0).toUpperCase() + type.slice(1)}`;
-    const items = passed
+    const items = normalPassed
       .filter(r => r.type === type)
       .sort((a, b) => a.outName.localeCompare(b.outName))
       .map(r => {
@@ -256,10 +260,24 @@ ${filesCode},
         return `    { name: '${r.outName}', desc: '${desc.replace(/'/g, "\\'")}' }`;
       })
       .join(',\n');
+    if (!items) return null;
     return `  { key: 'cfg-${type}', label: '${label}', color: '${color}', items: [\n${items},\n  ]}`;
-  }).join(',\n');
+  }).filter(Boolean).join(',\n');
 
-  const configBlock = `// === AUTO-CONFIG-START\n${configGroupsCode},\n  // === AUTO-CONFIG-END`;
+  // Test Round 独立分组
+  let testRoundGroupCode = '';
+  if (testRoundItems.length > 0) {
+    const trItems = testRoundItems
+      .sort((a, b) => a.outName.localeCompare(b.outName))
+      .map(r => {
+        const desc = `${r.type} — ${r.config.title || r.name}`;
+        return `    { name: '${r.outName}', desc: '${desc.replace(/'/g, "\\'")}' }`;
+      })
+      .join(',\n');
+    testRoundGroupCode = `,\n  { key: 'test-round', label: 'Test Round', color: '#ff922b', items: [\n${trItems},\n  ]}`;
+  }
+
+  const configBlock = `// === AUTO-CONFIG-START\n${configGroupsCode}${testRoundGroupCode},\n  // === AUTO-CONFIG-END`;
 
   // 读 gallery.html
   let html = fs.readFileSync(GALLERY_PATH, 'utf-8');
