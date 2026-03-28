@@ -192,7 +192,7 @@ if (!noRender && excFiles.length > 0) {
   console.log(`\n🎨 渲染 PNG...\n`);
   let renderOk = 0;
   for (const { type, excFile } of excFiles) {
-    const pngFile = path.join(PNG_DIR, `test-round-${type}.png`);
+    const pngFile = path.join(PNG_DIR, `${type}-test-round-${type}.png`);
     try {
       execFileSync('uv', ['run', 'python', 'render_excalidraw.py', excFile, '--output', pngFile, '--scale', '2'], {
         cwd: RENDER_DIR, timeout: 30000, stdio: 'pipe',
