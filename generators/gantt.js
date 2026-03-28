@@ -565,18 +565,18 @@ function renderLegend(ctx, config) {
       }
     }
   }
-  // 有 phases 时放到 phases 下方（columns 旁），否则与标题顶部平齐
-  const itemH = 20;
-  const legendX = ctx.canvasLeft;
-  const legendY = ctx.phaseBottomY || ctx.titleY || 20;
+  // legend 放到标题左侧（不与内容区重叠）
+  const itemH = 24;
+  const legendX = 60;
+  const legendY = (ctx.titleY || 20) + 10;
   legendItems.forEach((item, i) => {
     const c = getColor(item.color);
-    ctx.elements.push(rect(`leg_r_${i}`, legendX, legendY + i * itemH, 16, 14, {
+    ctx.elements.push(rect(`leg_r_${i}`, legendX, legendY + i * itemH, 18, 16, {
       stroke: c.stroke, bg: c.fill || c.bg, strokeWidth: 1, roughness: 0,
     }));
-    const labelW = item.label.length * 7.5 + 4;
-    ctx.elements.push(text(`leg_t_${i}`, legendX + 24, legendY + i * itemH - 1, labelW, 16, item.label, {
-      fontSize: 11, color: themeColor('label'),
+    const labelW = item.label.length * 9 + 6;
+    ctx.elements.push(text(`leg_t_${i}`, legendX + 26, legendY + i * itemH - 1, labelW, 18, item.label, {
+      fontSize: 13, color: themeColor('label'),
     }));
   });
 }
