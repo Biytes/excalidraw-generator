@@ -8,7 +8,8 @@
   },
   "scripts": {
     "test": "node tests/run.js",
-    "verify": "node scripts/verify-all.js"
+    "verify": "node scripts/verify-all.js",
+    "test-round": "node scripts/test-round.js"
   },
   "keywords": [],
   "author": "",
