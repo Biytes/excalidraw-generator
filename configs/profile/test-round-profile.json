@@ -1,0 +1,40 @@
+{
+  "title": "项目健康度报告",
+  "sections": [
+    {
+      "title": "进度",
+      "type": "stepper",
+      "steps": [
+        {
+          "icon": "1",
+          "title": "需求",
+          "color": "green"
+        },
+        {
+          "icon": "2",
+          "title": "开发",
+          "color": "green"
+        },
+        {
+          "icon": "3",
+          "title": "测试",
+          "color": "orange"
+        },
+        {
+          "icon": "4",
+          "title": "上线",
+          "color": "gray"
+        }
+      ]
+    },
+    {
+      "title": "风险项",
+      "type": "bullets",
+      "items": [
+        "第三方 API 不稳定",
+        "设计稿延期 3 天",
+        "测试人力不足"
+      ]
+    }
+  ]
+}

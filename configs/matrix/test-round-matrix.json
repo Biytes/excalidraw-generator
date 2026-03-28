@@ -1,0 +1,44 @@
+{
+  "title": "需求优先级矩阵",
+  "xAxis": {
+    "left": "低价值",
+    "right": "高价值"
+  },
+  "yAxis": {
+    "top": "低成本",
+    "bottom": "高成本"
+  },
+  "quadrants": [
+    {
+      "title": "立即做",
+      "color": "green",
+      "items": [
+        "性能优化",
+        "缓存策略"
+      ]
+    },
+    {
+      "title": "快速试错",
+      "color": "blue",
+      "items": [
+        "A/B 测试",
+        "新手引导"
+      ]
+    },
+    {
+      "title": "规划排期",
+      "color": "orange",
+      "items": [
+        "微服务拆分",
+        "多语言"
+      ]
+    },
+    {
+      "title": "暂不投入",
+      "color": "gray",
+      "items": [
+        "区块链集成"
+      ]
+    }
+  ]
+}

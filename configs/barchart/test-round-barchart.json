@@ -1,0 +1,35 @@
+{
+  "title": "各模块代码行数",
+  "data": [
+    {
+      "label": "gantt.js",
+      "value": 720,
+      "color": "blue"
+    },
+    {
+      "label": "flowchart.js",
+      "value": 280,
+      "color": "green"
+    },
+    {
+      "label": "mindmap.js",
+      "value": 200,
+      "color": "orange"
+    },
+    {
+      "label": "components.js",
+      "value": 1260,
+      "color": "purple"
+    },
+    {
+      "label": "elements.js",
+      "value": 540,
+      "color": "teal"
+    },
+    {
+      "label": "layout.js",
+      "value": 850,
+      "color": "red"
+    }
+  ]
+}

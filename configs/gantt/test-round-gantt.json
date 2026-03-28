@@ -1,0 +1,60 @@
+{
+  "title": "Q2 产品迭代",
+  "subtitle": "Product Sprint Plan",
+  "timeRange": [
+    "2026-04-01",
+    "2026-06-30"
+  ],
+  "colorTheme": "pastel",
+  "groups": [
+    {
+      "name": "前端",
+      "color": "blue",
+      "tasks": [
+        {
+          "name": "Vue3 迁移",
+          "start": "2026-04-01",
+          "end": "2026-04-25",
+          "status": "active"
+        },
+        {
+          "name": "组件库升级",
+          "start": "2026-04-28",
+          "end": "2026-05-16"
+        }
+      ]
+    },
+    {
+      "name": "后端",
+      "color": "green",
+      "tasks": [
+        {
+          "name": "API 重构",
+          "start": "2026-04-07",
+          "end": "2026-05-02"
+        },
+        {
+          "name": "性能优化",
+          "start": "2026-05-05",
+          "end": "2026-05-30"
+        }
+      ]
+    },
+    {
+      "name": "测试",
+      "color": "orange",
+      "tasks": [
+        {
+          "name": "E2E 覆盖",
+          "start": "2026-05-12",
+          "end": "2026-06-06"
+        },
+        {
+          "name": "UAT 验收",
+          "start": "2026-06-09",
+          "end": "2026-06-27"
+        }
+      ]
+    }
+  ]
+}

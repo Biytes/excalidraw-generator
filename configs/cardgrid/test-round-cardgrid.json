@@ -1,0 +1,37 @@
+{
+  "title": "技术选型对比",
+  "columns": 3,
+  "colorTheme": "ocean",
+  "cards": [
+    {
+      "title": "Vue 3",
+      "tag": "推荐",
+      "color": "green",
+      "bullets": [
+        "组合式 API",
+        "性能提升 2x",
+        "生态完善"
+      ]
+    },
+    {
+      "title": "React 19",
+      "tag": "备选",
+      "color": "blue",
+      "bullets": [
+        "Hooks 成熟",
+        "社区最大",
+        "RSC 支持"
+      ]
+    },
+    {
+      "title": "Svelte 5",
+      "tag": "观望",
+      "color": "orange",
+      "bullets": [
+        "编译时框架",
+        "最小 bundle",
+        "生态偏小"
+      ]
+    }
+  ]
+}

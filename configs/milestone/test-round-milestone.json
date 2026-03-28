@@ -1,0 +1,30 @@
+{
+  "title": "2026 关键里程碑",
+  "items": [
+    {
+      "name": "立项评审",
+      "date": "1月",
+      "color": "blue"
+    },
+    {
+      "name": "技术方案确定",
+      "date": "2月",
+      "color": "purple"
+    },
+    {
+      "name": "Alpha 内测",
+      "date": "4月",
+      "color": "orange"
+    },
+    {
+      "name": "Beta 公测",
+      "date": "6月",
+      "color": "green"
+    },
+    {
+      "name": "正式上线",
+      "date": "8月",
+      "color": "red"
+    }
+  ]
+}

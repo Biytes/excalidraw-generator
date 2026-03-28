@@ -1,0 +1,51 @@
+{
+  "title": "订单处理流程",
+  "nodes": [
+    {
+      "id": "s",
+      "label": "新订单",
+      "color": "blue"
+    },
+    {
+      "id": "pay",
+      "label": "支付成功?",
+      "type": "diamond",
+      "color": "orange"
+    },
+    {
+      "id": "ship",
+      "label": "发货处理",
+      "color": "green"
+    },
+    {
+      "id": "fail",
+      "label": "支付失败通知",
+      "color": "red"
+    },
+    {
+      "id": "done",
+      "label": "订单完成",
+      "color": "green"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s",
+      "to": "pay"
+    },
+    {
+      "from": "pay",
+      "to": "ship",
+      "label": "是"
+    },
+    {
+      "from": "pay",
+      "to": "fail",
+      "label": "否"
+    },
+    {
+      "from": "ship",
+      "to": "done"
+    }
+  ]
+}

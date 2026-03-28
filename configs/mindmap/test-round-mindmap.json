@@ -1,0 +1,56 @@
+{
+  "title": "前端技术栈",
+  "colorTheme": "ocean",
+  "root": {
+    "text": "前端",
+    "children": [
+      {
+        "text": "框架",
+        "children": [
+          {
+            "text": "Vue 3"
+          },
+          {
+            "text": "React 19"
+          },
+          {
+            "text": "Svelte 5"
+          }
+        ]
+      },
+      {
+        "text": "构建",
+        "children": [
+          {
+            "text": "Vite"
+          },
+          {
+            "text": "Turbopack"
+          }
+        ]
+      },
+      {
+        "text": "状态管理",
+        "children": [
+          {
+            "text": "Pinia"
+          },
+          {
+            "text": "Zustand"
+          }
+        ]
+      },
+      {
+        "text": "测试",
+        "children": [
+          {
+            "text": "Vitest"
+          },
+          {
+            "text": "Playwright"
+          }
+        ]
+      }
+    ]
+  }
+}

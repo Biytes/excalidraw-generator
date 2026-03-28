@@ -1,0 +1,50 @@
+{
+  "title": "系统架构分层",
+  "layers": [
+    {
+      "name": "表现层",
+      "color": "blue",
+      "items": [
+        {
+          "text": "H5 App"
+        },
+        {
+          "text": "Web Portal"
+        },
+        {
+          "text": "小程序"
+        }
+      ]
+    },
+    {
+      "name": "业务层",
+      "color": "green",
+      "items": [
+        {
+          "text": "订单服务"
+        },
+        {
+          "text": "用户服务"
+        },
+        {
+          "text": "支付服务"
+        }
+      ]
+    },
+    {
+      "name": "基础设施",
+      "color": "orange",
+      "items": [
+        {
+          "text": "MySQL"
+        },
+        {
+          "text": "Redis"
+        },
+        {
+          "text": "Kafka"
+        }
+      ]
+    }
+  ]
+}

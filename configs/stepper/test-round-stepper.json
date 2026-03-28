@@ -1,0 +1,35 @@
+{
+  "title": "CI/CD 流水线",
+  "steps": [
+    {
+      "title": "Lint",
+      "desc": "ESLint + Prettier",
+      "color": "blue",
+      "status": "done"
+    },
+    {
+      "title": "Test",
+      "desc": "Vitest 单元测试",
+      "color": "blue",
+      "status": "done"
+    },
+    {
+      "title": "Build",
+      "desc": "Vite 构建",
+      "color": "green",
+      "status": "done"
+    },
+    {
+      "title": "Deploy",
+      "desc": "推送到 Staging",
+      "color": "orange",
+      "status": "active"
+    },
+    {
+      "title": "Verify",
+      "desc": "E2E 冒烟测试",
+      "color": "gray",
+      "status": "pending"
+    }
+  ]
+}
